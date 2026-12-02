@@ -18,13 +18,14 @@ import {
 	split,
 	subscription,
 	transaction,
+	transferList,
 	user,
 	warranty,
 	wish,
 } from "@spendid/db";
 import type { FileStore } from "@spendid/server";
 import { minorDigits } from "@spendid/shared";
-import { desc, eq, or, sql } from "drizzle-orm";
+import { asc, desc, eq, or, sql } from "drizzle-orm";
 
 const EXT: Record<string, string> = {
 	"image/jpeg": "jpg",
@@ -207,14 +208,17 @@ export async function gatherExport(db: Db, store: FileStore, userId: string) {
 			.from(budget)
 			.innerJoin(category, eq(category.id, budget.categoryId))
 			.where(eq(budget.userId, userId)),
+		// Every period's list, oldest first; each applies from `startsOn`.
 		transfers: await db
 			.select({
+				startsOn: transferList.startsOn,
 				name: monthlyTransfer.name,
 				amountMinor: monthlyTransfer.amountMinor,
 			})
 			.from(monthlyTransfer)
+			.innerJoin(transferList, eq(transferList.id, monthlyTransfer.listId))
 			.where(eq(monthlyTransfer.userId, userId))
-			.orderBy(monthlyTransfer.position),
+			.orderBy(asc(transferList.startsOn), asc(monthlyTransfer.position)),
 		cycles: await db
 			.select({
 				startsOn: payCycle.startsOn,

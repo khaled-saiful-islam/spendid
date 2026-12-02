@@ -84,7 +84,7 @@ export function PlanPage() {
 					<TransfersSection
 						currency={summary.homeCurrency}
 						incomeMinor={summary.incomeMinor}
-						kind={summary.period.kind}
+						period={summary.period}
 					/>
 				)}
 

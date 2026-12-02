@@ -59,4 +59,11 @@ export const msG: Record<string, string> = {
 	"No limit any more. {amount} spent so far this cycle.":
 		"Tiada had lagi. {amount} dibelanjakan setakat ini dalam kitaran ini.",
 	"{amount} a cycle": "{amount} setiap kitaran",
+	"This cycle · {dates}": "Kitaran ini · {dates}",
+	"This month · {month}": "Bulan ini · {month}",
+	"Earlier cycles": "Kitaran sebelum ini",
+	"Earlier months": "Bulan sebelum ini",
+	"No transfers": "Tiada pindahan",
+	"Couldn't load earlier transfers.":
+		"Tidak dapat memuatkan pindahan sebelum ini.",
 };

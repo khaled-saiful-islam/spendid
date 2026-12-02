@@ -14,6 +14,7 @@ import { t } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { ApiError } from "@/lib/http";
 import { moneyApi, refreshMoney, transfersQuery } from "@/lib/money-api";
+import { periodLabel, TransferHistory } from "./TransferHistory";
 import {
 	blankDraft,
 	draftsTotal,
@@ -152,17 +153,18 @@ export function TransfersLoading({
 	);
 }
 
-/** Plan page, pay yourself first: the saved list, editable in place. */
+/** Plan page, pay yourself first: this period's list, editable in place; earlier ones view only. */
 export function TransfersSection({
 	currency,
 	incomeMinor,
-	kind,
+	period,
 }: {
 	currency: string;
 	incomeMinor: number;
-	/** Transfers go out each period: a month, or the person's cycle. */
-	kind: PeriodKind;
+	/** Transfers go out each period: a month, or the person's cycle. Each has its own list. */
+	period: { kind: PeriodKind; start: string; end: string };
 }) {
+	const { kind } = period;
 	const queryClient = useQueryClient();
 	const { data: saved, isError, refetch } = useQuery(transfersQuery);
 	const [drafts, setDrafts] = useState<TransferDraft[] | null>(null);
@@ -221,6 +223,11 @@ export function TransfersSection({
 						void save();
 					}}
 				>
+					<p className="text-[0.9rem] text-ink-soft">
+						{kind === "cycle"
+							? t("This cycle · {dates}", { dates: periodLabel(period) })
+							: t("This month · {month}", { month: periodLabel(period) })}
+					</p>
 					<TransfersEditor
 						currency={currency}
 						drafts={rows}
@@ -277,6 +284,7 @@ export function TransfersSection({
 					</div>
 				</form>
 			)}
+			<TransferHistory currency={currency} kind={kind} />
 		</section>
 	);
 }

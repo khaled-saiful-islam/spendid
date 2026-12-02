@@ -22,6 +22,7 @@ export * from "./split";
 export * from "./subscription-brands";
 export * from "./subscriptions";
 export * from "./transactions";
+export * from "./transfers";
 export * from "./voice";
 
 export const APP_NAME = "Spendid";

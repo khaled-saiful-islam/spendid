@@ -11,6 +11,7 @@ import type {
 	TransactionPatch,
 	Transfer,
 	TransferInput,
+	TransferPeriod,
 } from "@spendid/shared";
 import {
 	infiniteQueryOptions,
@@ -75,6 +76,12 @@ export const budgetsQuery = queryOptions({
 export const transfersQuery = queryOptions({
 	queryKey: ["transfers"],
 	queryFn: () => api<Transfer[]>("/api/transfers"),
+});
+
+/** Earlier periods' transfers, view only. Under "transfers", so a save refreshes it too. */
+export const transferHistoryQuery = queryOptions({
+	queryKey: ["transfers", "history"],
+	queryFn: () => api<TransferPeriod[]>("/api/transfers/history"),
 });
 
 export const goalsQuery = queryOptions({

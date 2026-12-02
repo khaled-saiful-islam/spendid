@@ -1,10 +1,4 @@
-import {
-	type Db,
-	goal,
-	monthlyTransfer,
-	profile,
-	transaction,
-} from "@spendid/db";
+import { type Db, goal, profile, transaction } from "@spendid/db";
 import {
 	addDays,
 	type BudgetMethod,
@@ -15,11 +9,12 @@ import {
 	reservedSavings,
 	type Summary,
 } from "@spendid/shared";
-import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { recurringFor } from "../insights/charges";
 import { onLocalDays } from "./local-days";
 import { type PeriodBounds, periodBounds } from "./period";
 import { toDto } from "./transactions.repository";
+import { transfersFor } from "./transfers.repository";
 
 export interface MonthBounds {
 	today: string;
@@ -128,17 +123,9 @@ export function createSummaryService(db: Db) {
 					start: bounds.start,
 					end: bounds.end,
 				}),
-				db
-					.select({
-						name: monthlyTransfer.name,
-						amountMinor: monthlyTransfer.amountMinor,
-					})
-					.from(monthlyTransfer)
-					.where(eq(monthlyTransfer.userId, userId))
-					.orderBy(
-						asc(monthlyTransfer.position),
-						asc(monthlyTransfer.createdAt),
-					),
+				transfersFor(db, userId, bounds.end).then((list) =>
+					list.map(({ name, amountMinor }) => ({ name, amountMinor })),
+				),
 			]);
 
 		const spentBeforeTodayMinor = Number(totals[0]?.before ?? 0);

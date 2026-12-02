@@ -138,6 +138,11 @@ export async function moneyRoutes(
 		data: await deps.plan.transfers(uid(req)),
 	}));
 
+	app.get("/transfers/history", async (req) => ({
+		success: true,
+		data: await deps.plan.transferHistory(uid(req)),
+	}));
+
 	app.put("/transfers", async (req) => {
 		await deps.plan.setTransfers(
 			uid(req),

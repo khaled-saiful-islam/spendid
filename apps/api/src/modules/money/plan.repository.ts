@@ -1,10 +1,4 @@
-import {
-	budget,
-	type Db,
-	goal,
-	goalDeposit,
-	monthlyTransfer,
-} from "@spendid/db";
+import { budget, type Db, goal, goalDeposit } from "@spendid/db";
 import {
 	type BudgetInput,
 	type Goal,
@@ -14,11 +8,12 @@ import {
 	goalMonthlyNeeded,
 	type Transfer,
 	type TransferInput,
-	TransfersInputSchema,
+	type TransferPeriod,
 } from "@spendid/shared";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { badRequest, notFound } from "../../http/app-error";
 import { periodBounds } from "./period";
+import { createTransfersRepository } from "./transfers.repository";
 
 type GoalRow = typeof goal.$inferSelect;
 
@@ -47,6 +42,7 @@ export function createPlanRepository(db: Db) {
 	}
 	const ownedGoal = (userId: string, id: string) =>
 		and(eq(goal.userId, userId), eq(goal.id, id), isNull(goal.archivedAt));
+	const transferLists = createTransfersRepository(db);
 
 	return {
 		async budgets(
@@ -159,32 +155,17 @@ export function createPlanRepository(db: Db) {
 			return goalDto(row, (await neededFor(userId))(row));
 		},
 
-		/** Pay yourself first: what goes out when salary lands, in the order listed. */
-		async transfers(userId: string): Promise<Transfer[]> {
-			return db
-				.select({
-					id: monthlyTransfer.id,
-					name: monthlyTransfer.name,
-					amountMinor: monthlyTransfer.amountMinor,
-				})
-				.from(monthlyTransfer)
-				.where(eq(monthlyTransfer.userId, userId))
-				.orderBy(asc(monthlyTransfer.position), asc(monthlyTransfer.createdAt));
-		},
+		/** Pay yourself first: this period's transfers, in the order listed. */
+		transfers: (userId: string): Promise<Transfer[]> =>
+			transferLists.current(userId),
 
-		/** Replaces the whole list at once, so it never shows half-saved. */
-		async setTransfers(userId: string, raw: TransferInput[]): Promise<void> {
-			const list = TransfersInputSchema.parse(raw);
-			await db.transaction(async (tx) => {
-				await tx
-					.delete(monthlyTransfer)
-					.where(eq(monthlyTransfer.userId, userId));
-				if (list.length > 0)
-					await tx
-						.insert(monthlyTransfer)
-						.values(list.map((t, position) => ({ userId, ...t, position })));
-			});
-		},
+		/** Replaces this period's list; earlier periods keep theirs. */
+		setTransfers: (userId: string, list: TransferInput[]): Promise<void> =>
+			transferLists.set(userId, list),
+
+		/** Earlier periods' transfers, newest first. View only. */
+		transferHistory: (userId: string): Promise<TransferPeriod[]> =>
+			transferLists.history(userId),
 
 		async archiveGoal(userId: string, id: string): Promise<void> {
 			const [row] = await db

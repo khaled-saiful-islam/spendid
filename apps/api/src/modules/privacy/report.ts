@@ -399,13 +399,18 @@ export function renderReport(
 		);
 
 	if (data.transfers.length > 0) {
-		r.section("Monthly transfers");
+		r.section("Transfers");
 		r.table(
 			[
+				{ label: "From", width: 2 },
 				{ label: "Transfer", width: 3 },
-				{ label: "Each month", width: 2, align: "right" },
+				{ label: "Each period", width: 2, align: "right" },
 			],
-			data.transfers.map((x) => [x.name, money(x.amountMinor, home)]),
+			data.transfers.map((x) => [
+				x.startsOn,
+				x.name,
+				money(x.amountMinor, home),
+			]),
 		);
 	}
 

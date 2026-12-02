@@ -150,6 +150,26 @@ export const goal = pgTable(
 	],
 );
 
+/**
+ * Pay yourself first: one transfer list per period, by the day it starts. A period uses the
+ * latest list starting on or before its last day, so a new period starts as a copy of the last.
+ * A list with no transfers is a period where the person removed them all.
+ */
+export const transferList = pgTable(
+	"transfer_list",
+	{
+		id: id(),
+		userId: text()
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		startsOn: date({ mode: "string" }).notNull(),
+		createdAt: createdAt(),
+	},
+	(t) => [
+		uniqueIndex("transfer_list_user_starts_idx").on(t.userId, t.startsOn),
+	],
+);
+
 /** Pay yourself first: money sent out when salary lands (savings, family, ASB). Home currency. */
 export const monthlyTransfer = pgTable(
 	"monthly_transfer",
@@ -158,6 +178,10 @@ export const monthlyTransfer = pgTable(
 		userId: text()
 			.notNull()
 			.references(() => user.id, { onDelete: "cascade" }),
+		/** The period's list this belongs to. */
+		listId: uuid()
+			.notNull()
+			.references(() => transferList.id, { onDelete: "cascade" }),
 		name: text().notNull(),
 		amountMinor: bigint({ mode: "number" }).notNull(),
 		/** Order the person listed them in. */
@@ -166,6 +190,7 @@ export const monthlyTransfer = pgTable(
 	},
 	(t) => [
 		index("monthly_transfer_user_idx").on(t.userId),
+		index("monthly_transfer_list_idx").on(t.listId),
 		check("monthly_transfer_amount_positive", sql`${t.amountMinor} > 0`),
 	],
 );
