@@ -25,6 +25,25 @@ describe("periodPace", () => {
 		expect(p?.evenDayMinor).toBe(80_00);
 	});
 
+	it("leaves bills still due out of the even day, as safe-to-spend does", () => {
+		const p = periodPace({
+			...base,
+			reservedMinor: 600_00,
+			bills: { minor: 300_00 },
+			dailyMinor: [10_00],
+		});
+		expect(p?.evenDayMinor).toBe(70_00);
+	});
+
+	it("never makes the even day negative when bills outweigh the money", () => {
+		const p = periodPace({
+			...base,
+			bills: { minor: 5000_00 },
+			dailyMinor: [],
+		});
+		expect(p?.evenDayMinor).toBe(0);
+	});
+
 	it("sees the money running out when spending outruns the budget", () => {
 		const p = periodPace({ ...base, dailyMinor: [200_00, 200_00] });
 		expect(p?.pace.runsOutOn).not.toBeNull();

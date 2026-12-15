@@ -129,7 +129,8 @@ test("pay yourself first: transfers set in setup show everywhere, and the sums a
 	expectSumsUp(s);
 
 	await page.getByRole("button", { name: "Let's go" }).click();
-	await expect(page.getByText(/800\.50 for transfers/)).toBeVisible();
+	await expect(page).toHaveURL(/\/app\/?$/);
+	await expect(page.getByRole("slider", { name: "Spending day by day" })).toBeVisible();
 
 	await page.goto("/app/plan");
 	const hero = page.getByRole("region", { name: "Pay yourself first" });

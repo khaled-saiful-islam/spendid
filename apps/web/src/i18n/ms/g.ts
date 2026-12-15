@@ -37,8 +37,6 @@ export const msG: Record<string, string> = {
 	"Next: {dates}, salary {amount}.": "Seterusnya: {dates}, gaji {amount}.",
 	"Looks right": "Betul",
 	"Your new cycle is set.": "Kitaran baharu anda sudah ditetapkan.",
-	"Keep today to the essentials. Your next cycle starts {date}.":
-		"Hari ini belanja yang perlu sahaja. Kitaran seterusnya bermula {date}.",
 	"This cycle is over budget by": "Kitaran ini melebihi bajet sebanyak",
 	"Where your cycle is heading": "Ke mana kitaran anda menuju",
 	"At this pace, you'll finish the cycle with {amount} to spare.":

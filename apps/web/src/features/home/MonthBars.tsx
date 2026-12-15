@@ -6,25 +6,26 @@ import { cn } from "@/lib/cn";
 import { shortDay } from "@/lib/period-words";
 import { formatDay } from "@/lib/time";
 import { useWidth } from "@/lib/use-width";
+import { periodPace } from "./flow";
 
 const BARS_H = 72;
 /** Matches the bars' `gap-[2px]`, so the line's points sit on each bar's centre. */
 const GAP = 2;
 
 /**
- * Every day of the period as a bar against your daily amount (the dashed line): green under
- * it, red over it, grey for nothing spent, stubs for days to come, today ringed. The line is
- * the average a day so far, on the bars' scale: it falls when a day costs less than the
- * average, and while it sits under the dashed line the period is on track. Tap a bar, or drag
- * across the chart, to read that day. Sits at the bottom of the safe-to-spend card.
+ * Every day of the period as a bar against its fair share (the dashed line: the period's
+ * money spread evenly over its days). Green under it, red over it, grey for nothing spent,
+ * stubs for days to come, today ringed. The share is fixed for the period, so a day keeps its
+ * colour; today's own amount is the big number above. The line is the average a day so far:
+ * under the dashed line, the period is on track. Tap a bar, or drag, to read that day.
  */
 export function MonthBars({ summary }: { summary: Summary }) {
 	const reduce = useReducedMotion();
 	const [box, W] = useWidth<HTMLDivElement>(300);
 	const { period, dailyMinor, homeCurrency } = summary;
 	const money = (m: number) => formatMinor(m, homeCurrency);
-	const dailyAmount = summary.safe.dailyAllowanceMinor;
-	const top = Math.max(dailyAmount * 1.6, ...dailyMinor, 1);
+	const share = periodPace(summary)?.evenDayMinor ?? 0;
+	const top = Math.max(share * 1.6, ...dailyMinor, 1);
 	const todayN = dailyMinor.length;
 	const [picked, setPicked] = useState(todayN - 1);
 
@@ -111,11 +112,11 @@ export function MonthBars({ summary }: { summary: Summary }) {
 				onPointerMove={scrub}
 				onKeyDown={step}
 			>
-				{dailyAmount > 0 && (
+				{share > 0 && (
 					<span
 						aria-hidden="true"
 						className="absolute inset-x-0 border-t border-dashed border-ink/25"
-						style={{ bottom: (dailyAmount / top) * BARS_H }}
+						style={{ bottom: (share / top) * BARS_H }}
 					/>
 				)}
 				<div
@@ -125,7 +126,7 @@ export function MonthBars({ summary }: { summary: Summary }) {
 					{Array.from({ length: period.days }, (_, i) => {
 						const v = dailyMinor[i];
 						const future = v === undefined;
-						const over = dailyAmount > 0 && (v ?? 0) > dailyAmount;
+						const over = share > 0 && (v ?? 0) > share;
 						return (
 							<motion.span
 								// biome-ignore lint/suspicious/noArrayIndexKey: one bar per day of the period
@@ -203,22 +204,22 @@ export function MonthBars({ summary }: { summary: Summary }) {
 			<p className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[0.78rem] text-ink-soft">
 				<span className="inline-flex items-center gap-1.5">
 					<span className="size-2.5 rounded-[2px] bg-jade" aria-hidden="true" />
-					{t("Under your daily amount")}
+					{t("Under")}
 				</span>
 				<span className="inline-flex items-center gap-1.5">
 					<span
 						className="size-2.5 rounded-[2px] bg-coral"
 						aria-hidden="true"
 					/>
-					{t("Over it")}
+					{t("Over")}
 				</span>
-				{dailyAmount > 0 && (
+				{share > 0 && (
 					<span data-money className="inline-flex items-center gap-1.5">
 						<span
 							className="w-4 border-t border-dashed border-ink/40"
 							aria-hidden="true"
 						/>
-						{t("Your daily amount, {amount}", { amount: money(dailyAmount) })}
+						{t("Fair share, {amount} a day", { amount: money(share) })}
 					</span>
 				)}
 				<span className="inline-flex items-center gap-1.5">

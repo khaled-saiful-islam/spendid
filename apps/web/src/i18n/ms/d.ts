@@ -48,8 +48,6 @@ export const msD: Record<string, string> = {
 	"Neither of you will see anything of the other any more, and shared jars between you stop. Your own money stays exactly as it is. We'll let {name} know.":
 		"Anda berdua tidak lagi nampak apa-apa milik satu sama lain, dan balang bersama antara anda dihentikan. Wang anda sendiri kekal seperti biasa. Kami akan maklumkan {name}.",
 	"New goal: {name}.": "Matlamat baharu: {name}.",
-	"No stress — tomorrow starts fresh at about {amount}.":
-		"Jangan risau, esok bermula semula dengan kira-kira {amount}.",
 	"Open it on this device to finish setting up.":
 		"Buka pada peranti ini untuk melengkapkan tetapan.",
 	"Open the link for {name}": "Buka pautan untuk {name}",
@@ -130,7 +128,6 @@ export const msD: Record<string, string> = {
 	"your email": "e-mel anda",
 	"{amount} a month to make it by {date}.":
 		"{amount} sebulan untuk capai menjelang {date}.",
-	"{amount} for savings": "{amount} untuk simpanan",
 	"{amount} less than {month}.": "{amount} kurang daripada {month}.",
 	"{amount} more than {month}.": "{amount} lebih daripada {month}.",
 	"{amount} not spent thanks to waiting":
@@ -191,7 +188,6 @@ export const msD: Record<string, string> = {
 		"Anda akan kongsi {level}. Tamat dalam 1 hari.",
 	"You'll share {level}. Ends in {n} days.":
 		"Anda akan kongsi {level}. Tamat dalam {n} hari.",
-	"{amount} a day for the next day": "{amount} sehari untuk esok",
 	"{amount} a day for the next {n} days":
 		"{amount} sehari untuk {n} hari akan datang",
 	"{amount} more than all of last month":
@@ -204,9 +200,6 @@ export const msD: Record<string, string> = {
 		"{n} orang dalam bulatan anda. Kedua-dua pihak sentiasa nampak apa yang dikongsi.",
 	"1 item, total {amount}": "1 barang, jumlah {amount}",
 	"{n} items, total {amount}": "{n} barang, jumlah {amount}",
-	"{amount} for a bill still due": "{amount} untuk satu bil yang belum dibayar",
-	"{amount} for {n} bills still due":
-		"{amount} untuk {n} bil yang belum dibayar",
 	"{name} split this with you, {date}. Your share: {amount}":
 		"{name} membahagi ini dengan anda, {date}. Bahagian anda: {amount}",
 	"{name} split this with you, {date}. Your share: {amount}, paid":

@@ -14,8 +14,6 @@ export const msH: Record<string, string> = {
 	"Last day": "Hari terakhir",
 	"{n} more due": "{n} lagi perlu dibayar",
 	"All expenses": "Semua perbelanjaan",
-	"{daily}, minus {spent} spent today.":
-		"{daily}, tolak {spent} yang dibelanjakan hari ini.",
 
 	"{late} overdue · {soon} due soon": "{late} lewat · {soon} hampir tiba",
 
@@ -225,13 +223,13 @@ export const msH: Record<string, string> = {
 	"Someone in your circle added to a shared jar":
 		"Seseorang dalam bulatan anda menambah ke balang kongsi",
 	"Just now": "Baru sahaja",
-	"Under your daily amount": "Bawah jumlah harian anda",
-	"Over it": "Melebihinya",
 	"1 bill overdue": "1 bil tertunggak",
 	"{n} bills overdue": "{n} bil tertunggak",
 	"{name} is ahead of the cycle: {used}% used with {gone}% of the cycle gone.":
 		"{name} mendahului kitaran: {used}% digunakan, {gone}% kitaran sudah berlalu.",
 	"Spending day by day": "Perbelanjaan hari demi hari",
-	"Kept aside first: {kept}.": "Diketepikan dahulu: {kept}.",
 	Example: "Contoh",
+	Under: "Bawah",
+	Over: "Lebih",
+	"Fair share, {amount} a day": "Bahagian adil, {amount} sehari",
 };

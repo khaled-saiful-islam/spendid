@@ -79,7 +79,6 @@ export const msF: Record<string, string> = {
 	Kid: "Anak",
 	"Last 7 days": "7 hari lepas",
 	"Today: {amount}": "Hari ini: {amount}",
-	"Your daily amount, {amount}": "Jumlah harian anda, {amount}",
 	"Spent today": "Dibelanjakan hari ini",
 	"Over this month": "Terlebih bulan ini",
 	"Left this month": "Baki bulan ini",
@@ -315,7 +314,6 @@ export const msF: Record<string, string> = {
 	"Savings, family, ASB, a loan: add each one. You can change them later on Plan.":
 		"Simpanan, keluarga, ASB, pinjaman: tambah satu demi satu. Anda boleh mengubahnya kemudian di halaman Rancangan.",
 	"Transfers and savings": "Pindahan dan simpanan",
-	"{amount} for transfers": "{amount} untuk pindahan",
 	"{amount} sent out first in transfers":
 		"{amount} dihantar dahulu sebagai pindahan",
 	"No plan yet": "Belum ada rancangan",

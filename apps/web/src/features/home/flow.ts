@@ -4,7 +4,7 @@ export interface PeriodPace {
 	pace: Pace;
 	/** Money for spending this period: income after the set-aside. */
 	budgetMinor: number;
-	/** An even day's share of that money. */
+	/** An even day's share of that money once bills still due are paid. */
 	evenDayMinor: number;
 }
 
@@ -27,5 +27,11 @@ export function periodPace(s: PaceInput): PeriodPace | null {
 		daysInMonth: days,
 		billsDueMinor: s.bills.minor,
 	});
-	return { pace, budgetMinor, evenDayMinor: Math.round(budgetMinor / days) };
+	// Bills still due come out first, as they do for safe-to-spend, so an average under this
+	// share is the same as being on track for the period.
+	const evenDayMinor = Math.max(
+		0,
+		Math.round((budgetMinor - s.bills.minor) / days),
+	);
+	return { pace, budgetMinor, evenDayMinor };
 }
