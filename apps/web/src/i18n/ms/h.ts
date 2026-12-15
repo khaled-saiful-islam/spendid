@@ -21,8 +21,8 @@ export const msH: Record<string, string> = {
 
 	// Home: the spending chart
 	Spending: "Perbelanjaan",
-	"{date}: {spent} spent, {total} so far":
-		"{date}: {spent} dibelanjakan, {total} setakat ini",
+	"{date}: {spent} spent, averaging {average} a day":
+		"{date}: {spent} dibelanjakan, purata {average} sehari",
 	"Spent each day": "Belanja setiap hari",
 	"Running total": "Jumlah terkumpul",
 	"Spending this period: each day as a bar, the running total as a line, against your budget.":
@@ -159,7 +159,6 @@ export const msH: Record<string, string> = {
 	New: "Baharu",
 
 	// Home: stat tiles and the pace chart
-	"Spent so far": "Dibelanjakan setakat ini",
 	"{n} more": "{n} lagi",
 	"Each day": "Setiap hari",
 	"Over an even day": "Melebihi purata sehari",

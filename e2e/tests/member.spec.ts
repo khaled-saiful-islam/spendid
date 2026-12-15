@@ -326,7 +326,7 @@ test("challenges: start one, see its days, then stop it", async ({ page }) => {
 test("Home's month chart reads any day so far, by arrow keys or a tap", async ({ page }) => {
 	await page.goto("/app");
 	const chart = page.getByRole("slider", { name: "Spending day by day" });
-	await expect(chart).toHaveAttribute("aria-valuetext", /^Today: .+ spent, .+ so far$/);
+	await expect(chart).toHaveAttribute("aria-valuetext", /^Today: .+ spent, averaging .+ a day$/);
 	await chart.focus();
 	await page.keyboard.press("Home");
 	await expect(chart).toHaveAttribute("aria-valuenow", "1");

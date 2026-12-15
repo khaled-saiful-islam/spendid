@@ -13,9 +13,10 @@ const GAP = 2;
 
 /**
  * Every day of the period as a bar against your daily amount (the dashed line): green under
- * it, red over it, grey for nothing spent, stubs for days to come, today ringed. A line over
- * the bars climbs with the period's running total. Tap a bar, or drag across the chart, to
- * read that day. Sits at the bottom of the safe-to-spend card.
+ * it, red over it, grey for nothing spent, stubs for days to come, today ringed. The line is
+ * the average a day so far, on the bars' scale: it falls when a day costs less than the
+ * average, and while it sits under the dashed line the period is on track. Tap a bar, or drag
+ * across the chart, to read that day. Sits at the bottom of the safe-to-spend card.
  */
 export function MonthBars({ summary }: { summary: Summary }) {
 	const reduce = useReducedMotion();
@@ -27,20 +28,16 @@ export function MonthBars({ summary }: { summary: Summary }) {
 	const todayN = dailyMinor.length;
 	const [picked, setPicked] = useState(todayN - 1);
 
-	// The running total on each day so far, on its own scale so it rises over the bars.
-	let running = 0;
-	const totals = dailyMinor.map((v) => {
-		running += v;
-		return running;
+	// The average a day up to each day. Same scale as the bars and the dashed line, so the
+	// three read against each other (an average never tops the biggest day, so it fits).
+	let sum = 0;
+	const averages = dailyMinor.map((v, i) => {
+		sum += v;
+		return sum / (i + 1);
 	});
-	const topTotal = Math.max(running, 1) * 1.08;
 	const col = (W - GAP * (period.days - 1)) / period.days;
-	const points = totals.map(
-		(v, i) =>
-			[
-				i * (col + GAP) + col / 2,
-				BARS_H - (v / topTotal) * (BARS_H - 4),
-			] as const,
+	const points = averages.map(
+		(v, i) => [i * (col + GAP) + col / 2, BARS_H - (v / top) * BARS_H] as const,
 	);
 	const path = points
 		.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`)
@@ -56,10 +53,10 @@ export function MonthBars({ summary }: { summary: Summary }) {
 	const pick = (i: number) => setPicked(Math.min(Math.max(i, 0), todayN - 1));
 	const readout =
 		picked >= 0
-			? t("{date}: {spent} spent, {total} so far", {
+			? t("{date}: {spent} spent, averaging {average} a day", {
 					date: dateWords(picked),
 					spent: money(dailyMinor[picked] ?? 0),
-					total: money(totals[picked] ?? 0),
+					average: money(Math.round(averages[picked] ?? 0)),
 				})
 			: "";
 
@@ -229,7 +226,7 @@ export function MonthBars({ summary }: { summary: Summary }) {
 						className="h-0.5 w-4 rounded bg-(--chart-1)"
 						aria-hidden="true"
 					/>
-					{t("Spent so far")}
+					{t("Daily average")}
 				</span>
 			</p>
 		</figure>
