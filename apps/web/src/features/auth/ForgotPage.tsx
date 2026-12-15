@@ -34,7 +34,7 @@ export function ForgotPage() {
 			footer={
 				<Link
 					to="/signin"
-					className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4"
+					className="font-semibold text-accent underline-offset-4 hover:underline"
 				>
 					{t("Back to sign in")}
 				</Link>

@@ -45,11 +45,7 @@ export function Reveal({
 	const step = (i: number) => (reduce ? 0 : 1.5 + i * 0.25);
 
 	return (
-		<div className="bg-scales fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-plum-950 px-4 py-10 text-plum-50">
-			<div
-				aria-hidden="true"
-				className="pointer-events-none absolute inset-x-0 top-0 h-[60dvh] bg-[radial-gradient(60%_50%_at_50%_30%,rgb(255_178_36/0.28),transparent_70%)]"
-			/>
+		<div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-bg px-4 py-10 text-ink">
 			<div
 				className="relative mx-auto w-full max-w-md text-center"
 				role="status"
@@ -62,7 +58,7 @@ export function Reveal({
 					transition={{
 						type: "spring",
 						stiffness: 140,
-						damping: 12,
+						damping: 24,
 						mass: 1.1,
 					}}
 					onAnimationComplete={() => buzz("success")}
@@ -70,7 +66,7 @@ export function Reveal({
 					<SpendidCoin size="lg" state="idle" className="size-24!" />
 				</motion.div>
 				<motion.p
-					className="mt-6 font-semibold text-plum-200"
+					className="mt-6 font-medium text-ink-soft"
 					initial={reduce ? false : { opacity: 0 }}
 					animate={{ opacity: 1 }}
 					transition={{ delay: reduce ? 0 : 0.9 }}
@@ -80,14 +76,14 @@ export function Reveal({
 						: t("Today you can safely spend")}
 				</motion.p>
 				<motion.p
-					className="num mt-2 font-display text-[clamp(3rem,15vw,4.6rem)] leading-none font-extrabold text-marigold"
+					className="num mt-1 text-[clamp(3rem,15vw,4.4rem)] leading-none font-bold tracking-[-0.035em]"
 					initial={reduce ? false : { opacity: 0, scale: 0.8 }}
 					animate={{ opacity: 1, scale: 1 }}
 					transition={{
 						delay: reduce ? 0 : 1,
 						type: "spring",
 						stiffness: 200,
-						damping: 16,
+						damping: 29,
 					}}
 				>
 					{hasIncome ? (
@@ -99,17 +95,17 @@ export function Reveal({
 						"–"
 					)}
 				</motion.p>
-				<ul className="mx-auto mt-8 max-w-[34ch] space-y-2.5 text-left">
+				<ul className="mt-8 divide-y divide-line overflow-hidden rounded-panel bg-surface text-left shadow-lift">
 					{facts.map((f, i) => (
 						<motion.li
 							key={f}
-							className="flex items-start gap-3 text-plum-100"
+							className="flex items-start gap-3 px-4 py-3"
 							initial={reduce ? false : { opacity: 0, x: -12 }}
 							animate={{ opacity: 1, x: 0 }}
 							transition={{ delay: step(i) }}
 						>
 							<span
-								className="mt-2 size-2 shrink-0 rounded-full bg-marigold"
+								className="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent"
 								aria-hidden="true"
 							/>
 							{f}
@@ -124,7 +120,7 @@ export function Reveal({
 					<button
 						type="button"
 						onClick={onGo}
-						className={buttonClass("coin", "lg", "mt-10 w-full")}
+						className={buttonClass("coin", "lg", "mt-8 w-full")}
 						data-autofocus
 					>
 						{t("Let's go")}

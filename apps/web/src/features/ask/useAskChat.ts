@@ -10,7 +10,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { t } from "@/i18n";
 import { askThreadsApi, streamAsk, THREADS_KEY } from "@/lib/ask-api";
-import { ApiError, api } from "@/lib/http";
+import { api } from "@/lib/http";
 import { receiptPhoto } from "@/lib/receipt-photo";
 import { receiptsApi } from "@/lib/receipts-api";
 import { uuid } from "@/lib/uuid";
@@ -34,55 +34,45 @@ const MAX_KEPT = ASK_THREAD_MAX_MESSAGES;
 const HISTORY_SENT = 6;
 const SAVE_DELAY_MS = 600;
 
-function load(key: string): ChatMessage[] {
+interface LegacyChat {
+	messages: ChatMessage[];
+	/** The account chat it was open as, when this device knew it. */
+	id: string | null;
+}
+
+/** The chat this device cached before chats lived only on the account (older versions kept one). */
+function takeLegacyChat(key: string, currentKey: string): LegacyChat {
 	try {
 		const raw = localStorage.getItem(key);
-		const parsed = raw ? (JSON.parse(raw) as ChatMessage[]) : [];
-		return Array.isArray(parsed)
-			? parsed.filter((m) => m.status !== "streaming")
+		const id = localStorage.getItem(currentKey);
+		localStorage.removeItem(key);
+		localStorage.removeItem(currentKey);
+		const parsed: unknown = raw ? JSON.parse(raw) : [];
+		const messages = Array.isArray(parsed)
+			? (parsed as ChatMessage[]).filter((m) => m.status !== "streaming")
 			: [];
+		return { messages, id };
 	} catch {
-		return [];
+		return { messages: [], id: null };
 	}
 }
 
-function save(key: string, messages: ChatMessage[]): void {
-	try {
-		localStorage.setItem(
-			key,
-			JSON.stringify(
-				messages.filter((m) => m.status !== "streaming").slice(-MAX_KEPT),
-			),
-		);
-	} catch {
-		// Storage full or blocked: the chat still works for this visit.
-	}
-}
-
-function readCurrentId(key: string): string {
-	try {
-		const saved = localStorage.getItem(key);
-		if (saved) return saved;
-	} catch {
-		// Storage blocked: a fresh id still works for this visit.
-	}
-	return uuid();
-}
-
-function hasStoredId(key: string): boolean {
-	try {
-		return localStorage.getItem(key) !== null;
-	} catch {
+/**
+ * Moves a cached chat to the account. A chat the account already has is only topped up when
+ * the cache holds more (its last answer may never have been saved). One the account no longer
+ * has was deleted, so it isn't brought back.
+ */
+async function keepLegacyChat({ messages, id }: LegacyChat): Promise<boolean> {
+	const stored = toStored(messages);
+	if (stored.length === 0) return false;
+	if (id === null) {
+		await askThreadsApi.save(uuid(), stored);
 		return true;
 	}
-}
-
-function writeCurrentId(key: string, id: string): void {
-	try {
-		localStorage.setItem(key, id);
-	} catch {
-		// Storage blocked: the chat is still saved on the server.
-	}
+	const saved = await askThreadsApi.get(id);
+	if (saved.messages.length >= stored.length) return false;
+	await askThreadsApi.save(id, stored);
+	return true;
 }
 
 /** What the server keeps: finished messages only, trimmed to the stored limits. */
@@ -190,69 +180,97 @@ function historyText(m: ChatMessage): string {
 }
 
 /**
- * One Ask Spendid conversation. It's cached on this device for an instant start and saved to
- * the person's account, so New chat keeps earlier chats in History on every device.
+ * One Ask Spendid conversation, saved to the person's account so it stays in Chats on every
+ * device. Opening Ask always starts on a new chat: its home page, with suggestions.
  */
 export function useAskChat(userId: string) {
 	const key = `spendid-ask:${userId}`;
 	const currentKey = `spendid-ask-current:${userId}`;
 	const queryClient = useQueryClient();
-	// Whether this device already knew its open chat (if not, its cache predates saved chats).
-	const hadThreadId = useRef(hasStoredId(currentKey));
-	const [threadId, setThreadId] = useState(() => readCurrentId(currentKey));
-	const [messages, setMessages] = useState<ChatMessage[]>(() => load(key));
+	const [threadId, setThreadId] = useState(() => uuid());
+	const [messages, setMessages] = useState<ChatMessage[]>([]);
 	const [saveFailed, setSaveFailed] = useState(false);
 	const controller = useRef<AbortController | null>(null);
 	// Only changes made here are saved: opening or deleting a chat must never re-save it.
 	const dirty = useRef(false);
+	// The chat as it stands, kept beside the state so it can still be saved after Ask closes
+	// (an answer finishing after the person left, or New chat right after one).
+	const latest = useRef<ChatMessage[]>([]);
+	const thread = useRef(threadId);
+	const mounted = useRef(false);
 	const busy = messages.at(-1)?.status === "streaming";
 
-	useEffect(() => save(key, messages), [key, messages]);
-	useEffect(() => writeCurrentId(currentKey, threadId), [currentKey, threadId]);
-
-	// On load: a chat cached before chats were saved to the account is kept, once. A chat
-	// that's gone from the account (deleted here or on another device) is let go, not revived.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: only on first mount
-	useEffect(() => {
-		if (messages.length === 0) return;
-		askThreadsApi.get(threadId).catch((error: unknown) => {
-			if (!(error instanceof ApiError && error.status === 404)) return;
-			if (hadThreadId.current) {
-				dirty.current = false;
-				setMessages([]);
-				setThreadId(uuid());
-			} else {
-				dirty.current = true;
-				setMessages((ms) => [...ms]);
-			}
-		});
+	/** Changes the chat; a change made here is saved shortly after. */
+	const update = useCallback((fn: (ms: ChatMessage[]) => ChatMessage[]) => {
+		dirty.current = true;
+		latest.current = fn(latest.current);
+		setMessages(latest.current);
 	}, []);
+
+	/** Shows another chat (or a new, empty one) without saving it again. */
+	const show = useCallback((id: string, ms: ChatMessage[]) => {
+		dirty.current = false;
+		latest.current = ms;
+		thread.current = id;
+		setMessages(ms);
+		setThreadId(id);
+	}, []);
+
+	/** Saves what changed now, finished messages only. Safe to call after Ask has closed. */
+	const flush = useCallback(() => {
+		if (!dirty.current) return;
+		const stored = toStored(latest.current);
+		if (stored.length === 0) return;
+		dirty.current = false;
+		askThreadsApi
+			.save(thread.current, stored)
+			.then(() => {
+				if (mounted.current) setSaveFailed(false);
+				return queryClient.invalidateQueries({ queryKey: THREADS_KEY });
+			})
+			.catch(() => {
+				if (mounted.current) setSaveFailed(true);
+			});
+	}, [queryClient]);
+
+	// Leaving Ask saves what's there. No abort: React may mount twice in development, and
+	// leaving mid-answer should simply let it finish (send saves it then). Stop cancels.
+	useEffect(() => {
+		mounted.current = true;
+		return () => {
+			mounted.current = false;
+			flush();
+		};
+	}, [flush]);
+
+	// A chat cached by an older version of the app moves to the account once, so it isn't lost.
+	useEffect(() => {
+		keepLegacyChat(takeLegacyChat(key, currentKey))
+			.then((moved) =>
+				moved
+					? queryClient.invalidateQueries({ queryKey: THREADS_KEY })
+					: undefined,
+			)
+			.catch(() => {
+				// Not moved: it was only ever on this device, and Ask still works.
+			});
+	}, [key, currentKey, queryClient]);
 
 	// Save finished chats to the account, shortly after the last change.
 	useEffect(() => {
 		if (busy || messages.length === 0 || !dirty.current) return;
-		const timer = setTimeout(() => {
-			if (!dirty.current) return;
-			dirty.current = false;
-			askThreadsApi
-				.save(threadId, toStored(messages))
-				.then(() => {
-					setSaveFailed(false);
-					return queryClient.invalidateQueries({
-						queryKey: THREADS_KEY,
-					});
-				})
-				.catch(() => setSaveFailed(true));
-		}, SAVE_DELAY_MS);
+		const timer = setTimeout(flush, SAVE_DELAY_MS);
 		return () => clearTimeout(timer);
-	}, [busy, messages, threadId, queryClient]);
-	// No abort on unmount: React may mount twice in development, and leaving mid-answer
-	// should simply let it finish. The Stop button cancels on purpose.
+	}, [busy, messages, flush]);
 
-	const patchLast = useCallback((fn: (m: ChatMessage) => ChatMessage) => {
-		dirty.current = true;
-		setMessages((ms) => [...ms.slice(0, -1), fn(ms.at(-1) as ChatMessage)]);
-	}, []);
+	/** Changes one message; a no-op once the chat it belonged to is gone (New chat, another chat). */
+	const patch = useCallback(
+		(id: string, fn: (m: ChatMessage) => ChatMessage) => {
+			if (!latest.current.some((m) => m.id === id)) return;
+			update((ms) => ms.map((m) => (m.id === id ? fn(m) : m)));
+		},
+		[update],
+	);
 
 	const send = useCallback(
 		async (question: string, tone?: "roast" | "hype", attachment?: File) => {
@@ -263,8 +281,8 @@ export function useAskChat(userId: string) {
 				.slice(-HISTORY_SENT)
 				.map((m) => ({ role: m.role, text: historyText(m) }));
 			const now = Date.now();
-			dirty.current = true;
-			setMessages((ms) => [
+			const answerId = `a${now}`;
+			update((ms) => [
 				...ms,
 				{
 					id: `u${now}`,
@@ -276,7 +294,7 @@ export function useAskChat(userId: string) {
 					status: "done",
 				},
 				{
-					id: `a${now}`,
+					id: answerId,
 					role: "assistant",
 					text: "",
 					steps: attachment ? [t("Reading your receipt…")] : [],
@@ -295,28 +313,29 @@ export function useAskChat(userId: string) {
 					);
 					receiptId = uploaded.id;
 					// Show the photo on the question as soon as it's uploaded.
-					setMessages((ms) =>
-						ms.map((m) => (m.id === `u${now}` ? { ...m, receiptId } : m)),
-					);
+					patch(`u${now}`, (m) => ({ ...m, receiptId }));
 					await readReceipt(uploaded.id, abort.signal);
 				}
 				await streamAsk(
 					{ question: q, history, tone, receiptId },
 					(e) => {
 						if (e.type === "step")
-							patchLast((m) =>
+							patch(answerId, (m) =>
 								m.steps.includes(e.label)
 									? m
 									: { ...m, steps: [...m.steps, e.label] },
 							);
 						if (e.type === "token")
-							patchLast((m) => ({ ...m, text: m.text + e.text }));
+							patch(answerId, (m) => ({ ...m, text: m.text + e.text }));
 						if (e.type === "chart")
-							patchLast((m) => ({ ...m, charts: [...m.charts, e.chart] }));
+							patch(answerId, (m) => ({
+								...m,
+								charts: [...m.charts, e.chart],
+							}));
 						if (e.type === "drafts")
-							patchLast((m) => ({ ...m, drafts: e.drafts }));
+							patch(answerId, (m) => ({ ...m, drafts: e.drafts }));
 						if (e.type === "actions")
-							patchLast((m) => ({
+							patch(answerId, (m) => ({
 								...m,
 								actions: e.actions.map((action) => ({
 									action,
@@ -324,16 +343,20 @@ export function useAskChat(userId: string) {
 								})),
 							}));
 						if (e.type === "error")
-							patchLast((m) => ({ ...m, text: e.message, status: "error" }));
+							patch(answerId, (m) => ({
+								...m,
+								text: e.message,
+								status: "error",
+							}));
 						if (e.type === "done")
-							patchLast((m) => ({
+							patch(answerId, (m) => ({
 								...m,
 								status: m.status === "error" ? "error" : "done",
 							}));
 					},
 					abort.signal,
 				);
-				patchLast((m) =>
+				patch(answerId, (m) =>
 					m.status === "streaming"
 						? {
 								...m,
@@ -343,7 +366,7 @@ export function useAskChat(userId: string) {
 						: m,
 				);
 			} catch (error) {
-				patchLast((m) => ({
+				patch(answerId, (m) => ({
 					...m,
 					status: "error",
 					text:
@@ -353,66 +376,61 @@ export function useAskChat(userId: string) {
 				}));
 			} finally {
 				void queryClient.invalidateQueries({ queryKey: ["ai-status"] });
+				// Ask closed while the answer came in: nothing else will save it now.
+				if (!mounted.current) flush();
 			}
 		},
-		[busy, messages, patchLast, queryClient],
+		[busy, messages, patch, update, flush, queryClient],
 	);
 
 	const stop = useCallback(() => controller.current?.abort(), []);
 	/** Starts a new chat; the current one stays in History. */
 	const clear = useCallback(() => {
 		controller.current?.abort();
-		dirty.current = false;
-		setMessages([]);
-		setThreadId(uuid());
-	}, []);
+		flush();
+		show(uuid(), []);
+	}, [flush, show]);
 	/** Opens a saved chat from History. */
-	const open = useCallback(async (id: string) => {
-		controller.current?.abort();
-		const thread = await askThreadsApi.get(id);
-		dirty.current = false;
-		setThreadId(thread.id);
-		setMessages(thread.messages as ChatMessage[]);
-	}, []);
+	const open = useCallback(
+		async (id: string) => {
+			controller.current?.abort();
+			flush();
+			const saved = await askThreadsApi.get(id);
+			show(saved.id, saved.messages as ChatMessage[]);
+		},
+		[flush, show],
+	);
 	/** Deletes a saved chat; deleting the open one starts a new chat. */
 	const remove = useCallback(
 		async (id: string) => {
-			if (id === threadId) {
+			if (id === thread.current) {
 				// Leave the chat first, so nothing can save it again while it's deleted.
 				controller.current?.abort();
-				dirty.current = false;
-				setMessages([]);
-				setThreadId(uuid());
+				show(uuid(), []);
 			}
 			await askThreadsApi.remove(id);
 			await queryClient.invalidateQueries({ queryKey: THREADS_KEY });
 		},
-		[queryClient, threadId],
+		[queryClient, show],
 	);
-	const markDraftsSaved = useCallback((id: string) => {
-		dirty.current = true;
-		setMessages((ms) =>
-			ms.map((m) => (m.id === id ? { ...m, drafts: [] } : m)),
-		);
-	}, []);
+	const markDraftsSaved = useCallback(
+		(id: string) => patch(id, (m) => ({ ...m, drafts: [] })),
+		[patch],
+	);
 
 	const resolveAction = useCallback(
-		(id: string, index: number, status: ActionStatus) => {
-			dirty.current = true;
-			setMessages((ms) =>
-				ms.map((m) =>
-					m.id === id && m.actions
-						? {
-								...m,
-								actions: m.actions.map((a, i) =>
-									i === index ? { ...a, status } : a,
-								),
-							}
-						: m,
-				),
-			);
-		},
-		[],
+		(id: string, index: number, status: ActionStatus) =>
+			patch(id, (m) =>
+				m.actions
+					? {
+							...m,
+							actions: m.actions.map((a, i) =>
+								i === index ? { ...a, status } : a,
+							),
+						}
+					: m,
+			),
+		[patch],
 	);
 
 	return {

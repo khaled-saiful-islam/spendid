@@ -165,27 +165,19 @@ export function OnboardingPage({ me }: { me: Me }) {
 		);
 
 	return (
-		<div className="bg-scales relative min-h-dvh overflow-hidden bg-plum-950 text-plum-50">
-			<div
-				aria-hidden="true"
-				className="pointer-events-none absolute -top-40 right-[-20%] h-[38rem] w-[38rem] rounded-full bg-[radial-gradient(closest-side,rgb(255_178_36/0.22),transparent)]"
-			/>
-			<div
-				aria-hidden="true"
-				className="pointer-events-none absolute bottom-[-30%] left-[-25%] h-[40rem] w-[40rem] rounded-full bg-[radial-gradient(closest-side,rgb(122_79_196/0.35),transparent)]"
-			/>
-			<div className="relative mx-auto grid grid-cols-1 min-h-dvh max-w-6xl gap-6 px-4 pt-5 pb-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center lg:gap-12 lg:py-10">
+		<div className="min-h-dvh bg-bg text-ink">
+			<div className="mx-auto grid grid-cols-1 min-h-dvh max-w-6xl gap-6 px-4 pt-5 pb-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center lg:gap-12 lg:py-10">
 				<div className="flex flex-wrap items-center justify-between gap-3 lg:col-span-2">
-					<Logo className="text-plum-50" />
+					<Logo />
 					<div className="ml-auto flex items-center gap-3">
-						<span className="text-[0.95rem] font-medium text-plum-200">
+						<span className="text-[0.95rem] font-medium text-ink-soft">
 							{t("Step {n} of {total}", { n: step + 1, total: STEPS.length })}
 						</span>
 						{editing && (
 							<button
 								type="button"
 								onClick={leave}
-								className="inline-flex h-11 items-center gap-1.5 rounded-full border-2 border-plum-300/40 px-4 font-semibold text-plum-50 hover:bg-plum-50/10"
+								className="inline-flex h-11 items-center gap-1.5 rounded-full px-4 font-semibold text-accent hover:bg-accent-soft"
 							>
 								<X className="size-4" aria-hidden="true" />
 								{t("Cancel")}
@@ -205,15 +197,15 @@ export function OnboardingPage({ me }: { me: Me }) {
 					/>
 				</div>
 
-				<div className="flex flex-col rounded-panel bg-surface p-5 text-ink shadow-lift sm:p-8 lg:order-1 lg:min-h-[36rem]">
+				<div className="flex flex-col rounded-panel bg-surface p-5 shadow-lift sm:p-8 lg:order-1 lg:min-h-[36rem]">
 					<div className="grid grid-cols-3 gap-2" aria-hidden="true">
 						{STEPS.map((st, i) => (
 							<span
 								key={st.title}
-								className="h-1.5 overflow-hidden rounded-full bg-line"
+								className="h-1.5 overflow-hidden rounded-full bg-surface-2"
 							>
 								<motion.span
-									className="block h-full bg-marigold"
+									className="block h-full bg-accent"
 									initial={false}
 									animate={{ width: i <= step ? "100%" : "0%" }}
 								/>
@@ -232,9 +224,9 @@ export function OnboardingPage({ me }: { me: Me }) {
 								initial={{ opacity: 0, x: 40 }}
 								animate={{ opacity: 1, x: 0 }}
 								exit={{ opacity: 0, x: -40 }}
-								transition={{ type: "spring", stiffness: 300, damping: 30 }}
+								transition={{ type: "spring", stiffness: 300, damping: 35 }}
 							>
-								<h1 className="text-[clamp(2rem,6vw,2.6rem)] leading-tight font-extrabold">
+								<h1 className="text-[clamp(1.9rem,6vw,2.4rem)] leading-tight font-bold tracking-[-0.025em]">
 									{current.title}
 								</h1>
 								<p className="mt-2 mb-8 text-[1.05rem] text-ink-soft">
@@ -290,8 +282,9 @@ export function OnboardingPage({ me }: { me: Me }) {
 									</div>
 								)}
 								{step > 0 && (
-									<div className="mt-6 rounded-panel bg-plum-900 lg:hidden">
+									<div className="mt-6 lg:hidden">
 										<LivePreview
+											inset
 											name={name}
 											currency={homeCurrency}
 											incomeMinor={incomeMinor}

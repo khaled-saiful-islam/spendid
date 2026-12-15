@@ -52,7 +52,7 @@ export function Toggle({
 			/>
 			<span
 				aria-hidden="true"
-				className="relative h-8 w-14 shrink-0 rounded-full bg-surface-2 ring-1 ring-line transition-colors peer-checked:bg-jade peer-focus-visible:outline-3 peer-focus-visible:outline-marigold after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-6"
+				className="relative h-8 w-14 shrink-0 rounded-full bg-ink/20 transition-colors peer-checked:bg-accent peer-focus-visible:outline-3 peer-focus-visible:outline-accent after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-6"
 			/>
 		</label>
 	);
@@ -91,7 +91,7 @@ export function EmailSettings() {
 	return (
 		<section
 			aria-labelledby="email-heading"
-			className="rounded-panel border border-line bg-surface p-5 sm:p-6"
+			className="rounded-panel bg-surface shadow-lift p-5 sm:p-6"
 		>
 			<SectionHeader
 				id="email-heading"
@@ -113,9 +113,9 @@ export function EmailSettings() {
 					/>
 				))}
 			</div>
-			<div className="mt-4 space-y-1 rounded-tile bg-bg px-4">
+			<div className="mt-4 space-y-1 rounded-tile bg-surface-2 px-4">
 				<Toggle
-					icon={<EyeOff className="size-4 text-plum-500" aria-hidden="true" />}
+					icon={<EyeOff className="size-4 text-accent" aria-hidden="true" />}
 					label={t("Hide amounts in emails")}
 					about={t(
 						"Shows RM ••• instead of numbers, for shared inboxes and lock screens.",
@@ -124,10 +124,10 @@ export function EmailSettings() {
 					onChange={(on) => void save({ hideAmounts: on })}
 				/>
 			</div>
-			<fieldset className="mt-4 rounded-tile bg-bg px-4 py-3">
+			<fieldset className="mt-4 rounded-tile bg-surface-2 px-4 py-3">
 				<legend className="sr-only">{t("Quiet hours")}</legend>
 				<p className="flex items-center gap-2 font-semibold">
-					<Moon className="size-4 text-plum-500" aria-hidden="true" />{" "}
+					<Moon className="size-4 text-accent" aria-hidden="true" />{" "}
 					{t("Quiet hours")}
 				</p>
 				<p className="text-[0.9rem] text-ink-soft">
@@ -143,7 +143,7 @@ export function EmailSettings() {
 							onChange={(e) =>
 								void save({ quietStart: Number(e.target.value) })
 							}
-							className="h-11 rounded-full border-2 border-line bg-surface px-3 outline-none focus:border-plum-500"
+							className="h-11 rounded-full border border-line bg-surface px-3 outline-none focus:border-accent focus:ring-4 focus:ring-accent/15"
 						>
 							{HOURS.map((h) => (
 								<option key={h} value={h}>
@@ -157,7 +157,7 @@ export function EmailSettings() {
 						<select
 							value={data.quietEnd}
 							onChange={(e) => void save({ quietEnd: Number(e.target.value) })}
-							className="h-11 rounded-full border-2 border-line bg-surface px-3 outline-none focus:border-plum-500"
+							className="h-11 rounded-full border border-line bg-surface px-3 outline-none focus:border-accent focus:ring-4 focus:ring-accent/15"
 						>
 							{HOURS.map((h) => (
 								<option key={h} value={h}>

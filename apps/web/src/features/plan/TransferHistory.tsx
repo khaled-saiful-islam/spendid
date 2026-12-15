@@ -4,59 +4,91 @@ import {
 	type TransferPeriod,
 } from "@spendid/shared";
 import { useQuery } from "@tanstack/react-query";
+import { ChevronRight } from "lucide-react";
+import { useState } from "react";
 import { MaybeAlert } from "@/components/form/Alert";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { t } from "@/i18n";
 import { transferHistoryQuery } from "@/lib/money-api";
-import { cycleDates } from "@/lib/period-words";
-import { appToday, formatDay } from "@/lib/time";
+import { PeriodSheet } from "./PeriodSheet";
+import { periodLabel, signedMoney } from "./TransferParts";
+import { transferColor } from "./transfer-drafts";
+import { comparePeriods } from "./transfer-history";
 
-/** "25 Nov → 24 Dec" for a cycle, "November 2026" for a month. */
-export function periodLabel(
-	period: { kind: PeriodKind; start: string; end: string },
-	today: string = appToday(),
-): string {
-	return period.kind === "cycle"
-		? cycleDates(period.start, period.end, today)
-		: formatDay(period.start, { month: "long", year: "numeric" });
-}
-
-function EarlierPeriod({
+function PeriodRow({
 	period,
+	before,
 	currency,
+	onOpen,
 }: {
 	period: TransferPeriod;
+	before?: TransferPeriod;
 	currency: string;
+	onOpen: () => void;
 }) {
+	const { rows, totalChangeMinor } = comparePeriods(period, before);
+	const count = period.transfers.length;
 	return (
-		<li className="space-y-1.5 border-t border-line pt-3 first:border-0 first:pt-0">
-			<div className="flex items-baseline justify-between gap-3">
-				<span className="font-semibold">{periodLabel(period)}</span>
-				<span data-money className="num font-semibold">
-					{formatMinor(period.totalMinor, currency)}
-				</span>
-			</div>
-			{period.transfers.length === 0 ? (
-				<p className="text-[0.9rem] text-ink-soft">{t("No transfers")}</p>
-			) : (
-				<ul className="space-y-1">
-					{period.transfers.map((x) => (
-						<li
-							key={x.id}
-							className="flex justify-between gap-3 text-[0.9rem] text-ink-soft"
-						>
-							<span className="min-w-0 truncate">{x.name}</span>
+		<li>
+			<button
+				type="button"
+				onClick={onOpen}
+				className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-surface-2/60"
+			>
+				<span className="min-w-0 flex-1">
+					<span className="flex items-baseline justify-between gap-3">
+						<span className="truncate font-medium">{periodLabel(period)}</span>
+						<span data-money className="num shrink-0 font-semibold">
+							{formatMinor(period.totalMinor, currency)}
+						</span>
+					</span>
+					<span className="mt-0.5 flex items-baseline justify-between gap-3 text-[0.84rem] text-ink-soft">
+						<span>
+							{count === 0
+								? t("No transfers")
+								: count === 1
+									? t("1 transfer")
+									: t("{n} transfers", { n: count })}
+						</span>
+						{totalChangeMinor !== null && totalChangeMinor !== 0 && (
 							<span data-money className="num shrink-0">
-								{formatMinor(x.amountMinor, currency)}
+								{t("{change} on the one before", {
+									change: signedMoney(totalChangeMinor, currency),
+								})}
 							</span>
-						</li>
-					))}
-				</ul>
-			)}
+						)}
+					</span>
+					{rows.length > 0 && (
+						<span className="mt-2.5 block space-y-1.5">
+							{rows.map((r, i) => (
+								<span
+									key={r.id}
+									className="flex items-center gap-2 text-[0.92rem]"
+								>
+									<span
+										aria-hidden="true"
+										className="size-2 shrink-0 rounded-full"
+										style={{ backgroundColor: transferColor(i) }}
+									/>
+									<span className="min-w-0 flex-1 truncate">{r.name}</span>
+									<span data-money className="num shrink-0 text-ink-soft">
+										{formatMinor(r.amountMinor, currency)}
+									</span>
+								</span>
+							))}
+						</span>
+					)}
+				</span>
+				<ChevronRight
+					className="size-4 shrink-0 text-ink-faint"
+					aria-hidden="true"
+				/>
+			</button>
 		</li>
 	);
 }
 
-/** Pay yourself first: what went out in earlier periods. View only; hidden until there are any. */
+/** Pay yourself first: what went out in earlier periods, each one tap from its full list. */
 export function TransferHistory({
 	currency,
 	kind,
@@ -65,6 +97,9 @@ export function TransferHistory({
 	kind: PeriodKind;
 }) {
 	const { data, isError, refetch } = useQuery(transferHistoryQuery);
+	const [openIndex, setOpenIndex] = useState<number | null>(null);
+	const title = kind === "cycle" ? t("Earlier cycles") : t("Earlier months");
+
 	if (isError)
 		return (
 			<div className="flex flex-wrap items-center gap-3">
@@ -75,27 +110,39 @@ export function TransferHistory({
 				<button
 					type="button"
 					onClick={() => void refetch()}
-					className="h-11 rounded-full px-4 font-semibold text-plum-500 hover:bg-surface-2"
+					className="h-11 rounded-full px-4 font-semibold text-accent hover:bg-accent-soft"
 				>
 					{t("Try again")}
 				</button>
 			</div>
 		);
 	if (!data || data.length === 0) return null;
+
+	const open = openIndex === null ? undefined : data[openIndex];
 	return (
-		<details className="rounded-panel border border-line bg-surface p-3 sm:p-4">
-			<summary className="flex min-h-11 cursor-pointer items-center font-semibold">
-				{kind === "cycle" ? t("Earlier cycles") : t("Earlier months")}
-			</summary>
-			<ul className="mt-3 space-y-3">
-				{data.map((period) => (
-					<EarlierPeriod
+		<section aria-labelledby="earlier-title" className="space-y-2.5 pt-2">
+			<SectionHeader
+				id="earlier-title"
+				title={title}
+				sub={t("What went out before. These lists can't be changed.")}
+			/>
+			<ul className="divide-y divide-line overflow-hidden rounded-panel bg-surface shadow-lift">
+				{data.map((period, i) => (
+					<PeriodRow
 						key={period.start}
 						period={period}
+						before={data[i + 1]}
 						currency={currency}
+						onOpen={() => setOpenIndex(i)}
 					/>
 				))}
 			</ul>
-		</details>
+			<PeriodSheet
+				period={open}
+				before={openIndex === null ? undefined : data[openIndex + 1]}
+				currency={currency}
+				onClose={() => setOpenIndex(null)}
+			/>
+		</section>
 	);
 }

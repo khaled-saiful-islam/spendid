@@ -117,7 +117,7 @@ export function ScanCamera({
 
 	return (
 		<div
-			className="fixed inset-0 z-[70] flex flex-col bg-plum-950 text-white"
+			className="fixed inset-0 z-[70] flex flex-col bg-black text-white"
 			role="dialog"
 			aria-modal="true"
 			aria-label={t("Scan a receipt")}
@@ -144,9 +144,8 @@ export function ScanCamera({
 							{points && (
 								<motion.polygon
 									points={points}
-									fill="rgb(255 178 36 / 0.16)"
-									stroke="var(--color-marigold)"
-									strokeWidth={4}
+									className="fill-accent/15 stroke-accent"
+									strokeWidth={3}
 									strokeLinejoin="round"
 									initial={false}
 									animate={{ opacity: 1 }}
@@ -167,8 +166,8 @@ export function ScanCamera({
 							{uploading && !reduce && (
 								<motion.span
 									aria-hidden="true"
-									className="absolute inset-x-0 h-16 bg-linear-to-b from-transparent via-marigold/50 to-transparent"
-									animate={{ top: ["-10%", "100%"] }}
+									className="absolute inset-x-0 h-0.5 bg-accent"
+									animate={{ top: ["0%", "100%"] }}
 									transition={{
 										repeat: Number.POSITIVE_INFINITY,
 										duration: 1.4,
@@ -182,14 +181,14 @@ export function ScanCamera({
 				{(status === "denied" || status === "no-camera") && !photo && (
 					<div className="absolute inset-0 grid place-items-center p-8 text-center">
 						<div className="max-w-xs space-y-4">
-							<p className="font-display text-[1.4rem] font-bold">
+							<p className="text-[1.4rem] font-semibold tracking-[-0.01em]">
 								{!window.isSecureContext
 									? t("The camera needs a secure address")
 									: status === "denied"
 										? t("Spendid needs your camera")
 										: t("No camera found")}
 							</p>
-							<p className="text-plum-200">
+							<p className="text-white/75">
 								{!window.isSecureContext
 									? t(
 											"Browsers only open the camera on https addresses. Pick a photo, screenshot or PDF instead; your phone can still take a photo from here.",
@@ -219,14 +218,14 @@ export function ScanCamera({
 						type="button"
 						onClick={onClose}
 						aria-label={t("Close camera")}
-						className="grid size-12 place-items-center rounded-full bg-black/40 backdrop-blur"
+						className="grid size-12 place-items-center rounded-full bg-black/50"
 					>
 						<X className="size-6" />
 					</button>
 					{!photo && (
 						<span
 							aria-live="polite"
-							className="rounded-full bg-black/45 px-4 py-2 text-[0.95rem] font-medium backdrop-blur"
+							className="rounded-full bg-black/55 px-4 py-2 text-[0.95rem] font-medium"
 						>
 							{hint}
 						</span>
@@ -238,7 +237,7 @@ export function ScanCamera({
 							aria-label={
 								scanner.torch.on ? t("Turn light off") : t("Turn light on")
 							}
-							className="grid size-12 place-items-center rounded-full bg-black/40 backdrop-blur"
+							className="grid size-12 place-items-center rounded-full bg-black/50"
 						>
 							{scanner.torch.on ? (
 								<FlashlightOff className="size-6" />
@@ -252,7 +251,7 @@ export function ScanCamera({
 				</div>
 			</div>
 
-			<div className="bg-plum-950 px-6 pt-4 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+			<div className="bg-black px-6 pt-4 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
 				{!photo && error && (
 					<div className="mx-auto mb-3 max-w-md">
 						<MaybeAlert tone="error" message={error} />
@@ -273,7 +272,7 @@ export function ScanCamera({
 							type="button"
 							onClick={scanner.retake}
 							disabled={uploading}
-							className="inline-flex h-11 w-full items-center justify-center gap-2 font-medium text-plum-200"
+							className="inline-flex h-11 w-full items-center justify-center gap-2 font-medium text-white/75 hover:text-white"
 						>
 							<RotateCcw className="size-4" aria-hidden="true" /> {t("Retake")}
 						</button>
@@ -314,7 +313,7 @@ export function ScanCamera({
 									cy="38"
 									r="34"
 									fill="none"
-									stroke="var(--color-marigold)"
+									stroke="var(--accent)"
 									strokeWidth="5"
 									strokeLinecap="round"
 									strokeDasharray={RING}
@@ -328,10 +327,8 @@ export function ScanCamera({
 							onClick={() => scanner.setAutoCapture(!scanner.autoCapture)}
 							aria-pressed={scanner.autoCapture}
 							className={cn(
-								"grid size-14 place-items-center rounded-full text-[0.7rem] font-semibold",
-								scanner.autoCapture
-									? "bg-marigold text-plum-900"
-									: "bg-white/10",
+								"grid size-14 place-items-center rounded-full text-[0.75rem] font-semibold",
+								scanner.autoCapture ? "bg-accent text-white" : "bg-white/10",
 							)}
 						>
 							<Sparkles className="size-5" aria-hidden="true" />

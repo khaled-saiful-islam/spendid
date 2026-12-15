@@ -101,7 +101,11 @@ function PushActions({
 			<button
 				type="button"
 				onClick={() => void sendTest()}
-				className={buttonClass("ghost", "md", "border-2 border-line")}
+				className={buttonClass(
+					"ghost",
+					"md",
+					"bg-accent-soft text-accent hover:bg-accent-soft/70",
+				)}
 			>
 				<Send className="size-[1.1rem]" aria-hidden="true" />
 				{t("Send a test")}
@@ -142,19 +146,16 @@ export function PushSwitch({ compact = false }: { compact?: boolean }) {
 		return (
 			<section
 				aria-labelledby="push-nudge-heading"
-				className="mb-3 flex items-start gap-3 rounded-tile border border-line bg-surface-2/60 p-3"
+				className="mb-3 flex items-start gap-3 rounded-tile bg-surface-2 p-3"
 			>
 				<span
-					className="grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-rose-300 to-red-400 text-white"
+					className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent"
 					aria-hidden="true"
 				>
 					<Icon className="size-[1.1rem]" />
 				</span>
 				<div className="min-w-0 flex-1">
-					<h3
-						id="push-nudge-heading"
-						className="font-sans text-[1rem] font-bold"
-					>
+					<h3 id="push-nudge-heading" className="text-[1rem] font-semibold">
 						{t("Notifications on this phone")}
 					</h3>
 					<p className="mt-0.5 text-[0.9rem] leading-snug text-ink-soft">
@@ -169,7 +170,7 @@ export function PushSwitch({ compact = false }: { compact?: boolean }) {
 	return (
 		<section
 			aria-labelledby="push-heading"
-			className="rounded-panel border border-line bg-surface p-5 sm:p-6"
+			className="rounded-panel bg-surface p-5 shadow-lift sm:p-6"
 		>
 			<SectionHeader
 				id="push-heading"
@@ -193,9 +194,9 @@ function DailyReminders() {
 	const { data, save } = useNotificationPrefs();
 	if (!data) return null;
 	return (
-		<div className="mt-4 divide-y divide-line rounded-tile bg-bg px-4">
+		<div className="mt-4 divide-y divide-line rounded-tile bg-surface-2 px-4">
 			<Toggle
-				icon={<Sunrise className="size-4 text-plum-500" aria-hidden="true" />}
+				icon={<Sunrise className="size-4 text-accent" aria-hidden="true" />}
 				label={t("Morning summary")}
 				about={t(
 					"At 8 am: what you spent yesterday, and how this month or cycle is going. On your phone and in the bell, never by email.",
@@ -204,7 +205,7 @@ function DailyReminders() {
 				onChange={(on) => void save({ morningRecap: on })}
 			/>
 			<Toggle
-				icon={<Moon className="size-4 text-plum-500" aria-hidden="true" />}
+				icon={<Moon className="size-4 text-accent" aria-hidden="true" />}
 				label={t("Evening reminder")}
 				about={t(
 					"At 8 pm: how today went, and a nudge to add anything you missed. On your phone and in the bell, never by email.",

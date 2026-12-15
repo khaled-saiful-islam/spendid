@@ -21,7 +21,7 @@ export function PageHeader({
 			<div className="flex min-w-0 flex-1 items-center gap-3">
 				{lead}
 				<div className="min-w-0">
-					<h1 className="text-[1.75rem] leading-tight font-bold break-words sm:text-[2rem]">
+					<h1 className="text-[1.85rem] leading-tight font-bold tracking-[-0.022em] break-words sm:text-[2.1rem]">
 						{title}
 					</h1>
 					{sub && (

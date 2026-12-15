@@ -61,7 +61,7 @@ function ExpenseDeleteBody({ action }: { action: ActionOf<"expense-delete"> }) {
 	return (
 		<Row
 			visual={
-				<IconTile tone="coral">
+				<IconTile tone="over">
 					<Trash2 className="size-7" aria-hidden="true" />
 				</IconTile>
 			}

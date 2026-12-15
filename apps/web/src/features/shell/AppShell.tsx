@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { Sparkles } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { useEffect } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { HideMoneyToggle } from "@/components/system/HideMoneyToggle";
@@ -11,6 +11,7 @@ import { getLang, setLang, t } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { meQuery } from "@/lib/me";
 import { useSharedIntoSpendid } from "@/lib/shared-in";
+import { requestNewChat } from "../ask/new-chat";
 import { CaptureHost } from "../capture/CaptureHost";
 import { useResumeInvite } from "../family/useResumeInvite";
 import { useLiveEvents } from "../live/useLiveEvents";
@@ -19,24 +20,34 @@ import { AccountCard } from "./AccountCard";
 import { AddButton } from "./AddButton";
 import { ASK_ITEM, NAV_ITEMS, type NavItem } from "./nav";
 
+/** Ask always opens on a new chat; tapping it while there goes back to that start. */
+function onAskClick(): void {
+	if (window.location.pathname.startsWith("/app/ask")) requestNewChat();
+}
+
 function NavLink({ item, compact }: { item: NavItem; compact?: boolean }) {
 	const Icon = item.icon;
 	return (
 		<Link
 			to={item.to}
 			activeOptions={{ exact: item.to === "/app" }}
+			onClick={item.to === "/app/ask" ? onAskClick : undefined}
 			className={cn(
-				"group flex items-center rounded-full font-medium text-ink-soft transition-colors",
+				"group flex items-center font-medium text-ink-soft transition-colors",
 				compact
-					? "h-14 flex-1 flex-col justify-center gap-0.5 text-[0.72rem]"
-					: "h-12 gap-3 px-4 hover:bg-surface-2 hover:text-ink",
+					? "h-14 flex-1 flex-col justify-center gap-1 text-[0.7rem] tracking-[0.01em]"
+					: "h-11 gap-3 rounded-xl px-3 text-ink-soft hover:bg-surface-2 hover:text-ink",
 			)}
 			activeProps={{
-				className: compact ? "text-ink" : "bg-surface-2 text-ink",
+				className: compact ? "text-accent" : "bg-surface-2 text-ink",
 			}}
 		>
 			<Icon
-				className="size-6 group-data-[status=active]:text-plum-500"
+				className={cn(
+					compact ? "size-6" : "size-5",
+					"group-data-[status=active]:text-accent",
+				)}
+				strokeWidth={compact ? 1.9 : 2}
 				aria-hidden="true"
 			/>
 			{item.label}
@@ -61,7 +72,7 @@ function MeLink() {
 		>
 			<span
 				aria-hidden="true"
-				className="grid size-10 shrink-0 place-items-center rounded-full bg-plum-900 font-display font-bold text-marigold dark:bg-plum-50 dark:text-plum-900"
+				className="grid size-9 shrink-0 place-items-center rounded-full bg-plum-200 text-[0.85rem] font-semibold text-ink dark:bg-plum-800"
 			>
 				{initials || "?"}
 			</span>
@@ -94,7 +105,7 @@ export function AppShell() {
 
 	return (
 		<div className="min-h-dvh md:grid md:grid-cols-[16rem_1fr]">
-			<aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r border-line p-5 md:flex">
+			<aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r border-line bg-surface p-5 md:flex">
 				<div className="flex items-center justify-between gap-2">
 					<Link to="/app" aria-label={t("Spendid home")}>
 						<Logo />
@@ -114,7 +125,7 @@ export function AppShell() {
 			</aside>
 
 			<div className="min-w-0 pb-28 md:pb-0">
-				<header className="flex items-center justify-between gap-2 px-4 pt-4 md:hidden">
+				<header className="flex items-center justify-between gap-2 px-4 pt-safe md:hidden">
 					<Link to="/app" aria-label={t("Spendid home")} className="shrink-0">
 						{/* Under 400px wide (most Android phones are 360) the coin alone, so the
 						    five buttons fit without pushing the page sideways. */}
@@ -124,9 +135,10 @@ export function AppShell() {
 						<Link
 							to="/app/ask"
 							aria-label={t("Ask Spendid")}
-							className="grid size-11 place-items-center rounded-full text-plum-500 hover:bg-surface-2 data-[status=active]:bg-surface-2"
+							onClick={onAskClick}
+							className="grid size-11 place-items-center rounded-full text-accent hover:bg-surface-2 data-[status=active]:bg-accent-soft"
 						>
-							<Sparkles className="size-5" />
+							<MessageCircle className="size-5" />
 						</Link>
 						<NoticesBell />
 						<HideMoneyToggle />
@@ -146,9 +158,9 @@ export function AppShell() {
 
 			<nav
 				aria-label={t("Main")}
-				className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/90 px-2 pb-safe backdrop-blur-xl md:hidden"
+				className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/85 px-2 pb-[max(env(safe-area-inset-bottom),0.25rem)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
 			>
-				<div className="mx-auto flex max-w-md items-end">
+				<div className="mx-auto flex max-w-md items-center">
 					{first && <NavLink item={first} compact />}
 					{second && <NavLink item={second} compact />}
 					<div className="flex flex-1 justify-center">

@@ -34,7 +34,7 @@ function Frame({
 	children: ReactNode;
 }) {
 	return (
-		<div className="bg-scales grid min-h-dvh place-items-center px-6 py-10">
+		<div className="grid min-h-dvh place-items-center bg-bg px-6 py-10">
 			<motion.div
 				initial={{ opacity: 0, y: 12 }}
 				animate={{ opacity: 1, y: 0 }}
@@ -42,7 +42,9 @@ function Frame({
 			>
 				<Logo className="justify-center" />
 				<div className="mt-8">{art}</div>
-				<h1 className="mt-6 text-[2rem] font-extrabold">{title}</h1>
+				<h1 className="mt-6 text-[1.75rem] font-bold tracking-[-0.02em]">
+					{title}
+				</h1>
 				<p className="mt-2 text-ink-soft">{body}</p>
 				<div className="mt-8 flex flex-wrap justify-center gap-2">
 					{children}
@@ -80,10 +82,10 @@ function NextTry({
 				<span
 					className={
 						busy
-							? "size-2 animate-ping rounded-full bg-jade"
+							? "size-2 rounded-full bg-safe motion-safe:animate-ping"
 							: online
-								? "size-2 rounded-full bg-marigold"
-								: "size-2 animate-pulse rounded-full bg-coral"
+								? "size-2 rounded-full bg-accent"
+								: "size-2 rounded-full bg-over motion-safe:animate-pulse"
 					}
 				/>
 				{busy
@@ -95,7 +97,7 @@ function NextTry({
 			{online && !busy && left !== null && (
 				<div className="mx-auto mt-2 h-1.5 w-40 overflow-hidden rounded-full bg-surface-2">
 					<motion.div
-						className="h-full rounded-full bg-marigold"
+						className="h-full rounded-full bg-accent"
 						initial={{ width: "100%" }}
 						animate={{ width: "0%" }}
 						transition={{ duration: total, ease: "linear" }}
@@ -165,7 +167,7 @@ export function RouteNotFound() {
 	return (
 		<Frame
 			art={
-				<div className="mx-auto grid size-20 place-items-center rounded-full bg-surface text-plum-500 shadow-lift">
+				<div className="mx-auto grid size-20 place-items-center rounded-full bg-accent-soft text-accent">
 					<MapPinOff className="size-9" aria-hidden="true" />
 				</div>
 			}

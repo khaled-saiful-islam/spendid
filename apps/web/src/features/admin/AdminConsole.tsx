@@ -40,7 +40,7 @@ export function AdminConsole({ me }: { me: Me }) {
 			<header className="flex items-center justify-between gap-3">
 				<span className="flex items-center gap-3">
 					<Logo />
-					<span className="rounded-full bg-plum-900 px-2.5 py-1 text-[0.75rem] font-semibold text-marigold dark:bg-plum-50 dark:text-plum-900">
+					<span className="rounded-full bg-accent-soft px-2.5 py-1 text-[0.75rem] font-semibold text-accent">
 						Admin
 					</span>
 				</span>
@@ -60,7 +60,7 @@ export function AdminConsole({ me }: { me: Me }) {
 
 			<div className="mt-8 flex flex-wrap items-end justify-between gap-3">
 				<div>
-					<h1 className="text-[clamp(2rem,6vw,2.6rem)] font-extrabold">
+					<h1 className="text-[clamp(1.9rem,6vw,2.4rem)] font-bold tracking-[-0.02em]">
 						Hello, {me.user.name}
 					</h1>
 					<p className="mt-1 flex items-center gap-2 text-ink-soft">
@@ -91,7 +91,7 @@ export function AdminConsole({ me }: { me: Me }) {
 						{tab === t.id && (
 							<motion.span
 								layoutId="admin-tab"
-								className="absolute inset-x-2 -bottom-px h-1 rounded-full bg-marigold"
+								className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-accent"
 							/>
 						)}
 					</button>

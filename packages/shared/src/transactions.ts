@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CATEGORY_ICONS, CATEGORY_TINTS } from "./categories";
 import { PeriodSchema } from "./cycle";
 import { BUDGET_METHODS, CurrencyCodeSchema } from "./profile";
 
@@ -11,8 +12,23 @@ export const CategorySchema = z.object({
 	icon: z.string(),
 	tint: z.string(),
 	kind: z.enum(["need", "want", "saving"]),
+	/** True for a category this person made; the defaults are shared by everyone. */
+	own: z.boolean(),
 });
 export type Category = z.infer<typeof CategorySchema>;
+
+/** A category someone adds or changes. */
+export const CategoryInputSchema = z.object({
+	name: z
+		.string()
+		.trim()
+		.min(1, "Name your category")
+		.max(30, "Keep the name under 30 characters"),
+	icon: z.enum(CATEGORY_ICONS),
+	tint: z.enum(CATEGORY_TINTS),
+	kind: z.enum(["need", "want", "saving"]),
+});
+export type CategoryInput = z.infer<typeof CategoryInputSchema>;
 
 export const ENTRY_SOURCES = ["manual", "voice", "photo", "chat"] as const;
 
@@ -100,6 +116,8 @@ export const SummarySchema = z.object({
 				merchant: z.string(),
 				day: z.string(),
 				amountMinor: z.number(),
+				/** Was due before today (a missed payment, counted as due today). */
+				late: z.boolean().optional(),
 			}),
 		),
 	}),

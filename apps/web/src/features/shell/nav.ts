@@ -1,8 +1,8 @@
 import {
 	House,
 	type LucideIcon,
+	MessageCircle,
 	ReceiptText,
-	Sparkles,
 	Target,
 	UsersRound,
 } from "lucide-react";
@@ -26,5 +26,5 @@ export const NAV_ITEMS: NavItem[] = [
 export const ASK_ITEM: NavItem = {
 	to: "/app/ask",
 	label: t("Ask Spendid"),
-	icon: Sparkles,
+	icon: MessageCircle,
 };

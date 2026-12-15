@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { SlidersHorizontal } from "lucide-react";
 import { buttonClass } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -13,6 +12,7 @@ import {
 import { useCategoryMap } from "../money/TransactionRow";
 import { METHODS } from "../onboarding/options";
 import { SubscriptionsDoorway } from "../subscriptions/DueSoonCard";
+import { CategoriesDoorway } from "./CategoriesDoorway";
 import { Challenges } from "./Challenges";
 import { GoalsSection } from "./GoalsSection";
 import { ImpulsePause } from "./ImpulsePause";
@@ -31,16 +31,16 @@ export function PlanPage() {
 	const plan = usePlanSheet();
 
 	if (!summary)
-		return <div className="h-64 animate-pulse rounded-panel bg-surface-2" />;
+		return <div className="h-64 animate-pulse rounded-panel bg-surface" />;
 	const method = METHODS.find((m) => m.id === summary.method);
 
 	return (
-		<div className="space-y-5">
+		<div className="space-y-6">
 			<PageHeader title={t("Your plan")} />
 			{plan.sheet}
 
 			{summary.incomeMinor !== null && summary.method === null ? (
-				<section className="rounded-panel border-2 border-dashed border-line p-5">
+				<section className="rounded-panel bg-surface p-5 shadow-lift">
 					<p className="font-semibold">{t("You haven't picked a plan yet.")}</p>
 					<p className="mt-1 text-[0.95rem] text-ink-soft">
 						{t(
@@ -56,7 +56,7 @@ export function PlanPage() {
 					</button>
 				</section>
 			) : summary.incomeMinor === null ? (
-				<section className="rounded-panel border-2 border-dashed border-line p-5">
+				<section className="rounded-panel bg-surface p-5 shadow-lift">
 					<p className="font-semibold">
 						{t("Add your monthly income to plan your budget.")}
 					</p>
@@ -94,11 +94,9 @@ export function PlanPage() {
 						<SectionHeader
 							id="limits-heading"
 							title={t("Limits by category")}
-							icon={SlidersHorizontal}
-							tint="cyan"
 							sub={t("Tap an amount to change it")}
 						/>
-						<div className="rounded-panel border border-line bg-surface p-3 sm:p-4">
+						<div className="rounded-panel bg-surface p-3 shadow-lift sm:p-4">
 							<CategoryBudgets
 								summary={summary}
 								categories={categories}
@@ -120,6 +118,7 @@ export function PlanPage() {
 				<WarrantyVault />
 			</div>
 			<ImpulsePause />
+			<CategoriesDoorway />
 		</div>
 	);
 }

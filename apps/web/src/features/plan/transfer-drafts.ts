@@ -14,16 +14,21 @@ export interface TransferDraft {
 	amount: string;
 }
 
-/** Colours for transfers in bars and dots, in list order (jade is "to spend"). */
+/** Category tints the transfers take in turn (they follow the theme in light and dark). */
+const TRANSFER_TINTS = ["teal", "violet", "amber", "pink", "sky"] as const;
+// Written out in full so Tailwind sees each class.
 export const TRANSFER_FILLS = [
-	"bg-marigold",
-	"bg-orange-400",
-	"bg-pink-400",
-	"bg-sky",
-	"bg-plum-300",
+	"bg-(--tint-teal)",
+	"bg-(--tint-violet)",
+	"bg-(--tint-amber)",
+	"bg-(--tint-pink)",
+	"bg-(--tint-sky)",
 ];
-export const transferFill = (i: number) =>
-	TRANSFER_FILLS[i % TRANSFER_FILLS.length] ?? "bg-marigold";
+export const transferFill = (i: number): string =>
+	TRANSFER_FILLS[i % TRANSFER_FILLS.length] ?? "bg-(--tint-teal)";
+/** The same colour as a CSS value, for inline styles. */
+export const transferColor = (i: number): string =>
+	`var(--tint-${TRANSFER_TINTS[i % TRANSFER_TINTS.length] ?? "teal"})`;
 
 let nextKey = 0;
 export const blankDraft = (): TransferDraft => ({
@@ -32,11 +37,20 @@ export const blankDraft = (): TransferDraft => ({
 	amount: "",
 });
 
+/** A saved amount as an editable number: "300.50", or "500" when there are no cents. */
+function draftAmount(minor: number, cur: string): string {
+	const digits = minorDigits(cur);
+	const unit = 10 ** digits;
+	return minor % unit === 0
+		? String(minor / unit)
+		: (minor / unit).toFixed(digits);
+}
+
 export function toDrafts(list: Transfer[], cur: string): TransferDraft[] {
 	return list.map((x) => ({
 		key: x.id,
 		name: x.name,
-		amount: String(x.amountMinor / 10 ** minorDigits(cur)),
+		amount: draftAmount(x.amountMinor, cur),
 	}));
 }
 

@@ -74,7 +74,9 @@ export function VoiceCapture() {
 				/>
 			</div>
 			<div aria-live="polite">
-				<p className="font-display text-[1.6rem] font-bold">{title}</p>
+				<p className="text-[1.4rem] font-semibold tracking-[-0.01em]">
+					{title}
+				</p>
 				<AnimatePresence mode="wait">
 					{listening && !hearing && caught && (
 						<motion.p
@@ -128,7 +130,11 @@ export function VoiceCapture() {
 						<button
 							type="button"
 							onClick={capture.openType}
-							className={buttonClass("ghost", "md", "border-2 border-line")}
+							className={buttonClass(
+								"ghost",
+								"md",
+								"bg-surface-2 hover:bg-plum-100 dark:hover:bg-plum-700",
+							)}
 						>
 							{t("Type it instead")}
 						</button>

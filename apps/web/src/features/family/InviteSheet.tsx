@@ -6,7 +6,19 @@ import {
 	type ShareLevel,
 } from "@spendid/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Copy, Mail, Share2 } from "lucide-react";
+import {
+	Baby,
+	Check,
+	Copy,
+	Gem,
+	Heart,
+	House,
+	type LucideIcon,
+	Mail,
+	Share2,
+	UserRound,
+	UsersRound,
+} from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { MaybeAlert } from "@/components/form/Alert";
 import { Field } from "@/components/form/Field";
@@ -20,13 +32,13 @@ import { familyApi, refreshFamily } from "@/lib/family-api";
 import { ApiError } from "@/lib/http";
 import { LevelPicker } from "./parts";
 
-const RELATION_EMOJI: Record<Relation, string> = {
-	spouse: "💍",
-	partner: "💞",
-	parent: "🧓",
-	child: "🧒",
-	sibling: "🧑‍🤝‍🧑",
-	other: "🏡",
+const RELATION_ICONS: Record<Relation, LucideIcon> = {
+	spouse: Gem,
+	partner: Heart,
+	parent: UserRound,
+	child: Baby,
+	sibling: UsersRound,
+	other: House,
 };
 
 function InviteForm({ onCreated }: { onCreated: (r: InviteCreated) => void }) {
@@ -65,25 +77,32 @@ function InviteForm({ onCreated }: { onCreated: (r: InviteCreated) => void }) {
 			<fieldset>
 				<legend className="mb-2 font-semibold">{t("They're my…")}</legend>
 				<div className="grid grid-cols-3 gap-2">
-					{RELATIONS.map((r) => (
-						<button
-							key={r}
-							type="button"
-							aria-pressed={relation === r}
-							onClick={() => setRelation(r)}
-							className={cn(
-								"flex flex-col items-center gap-1 rounded-tile border-2 px-2 py-3 font-semibold transition-[transform,background-color,border-color] active:scale-95",
-								relation === r
-									? "border-plum-500 bg-plum-500/10"
-									: "border-line hover:bg-surface-2",
-							)}
-						>
-							<span className="text-[1.6rem]" aria-hidden="true">
-								{RELATION_EMOJI[r]}
-							</span>
-							<span className="text-[0.92rem]">{t(RELATION_LABELS[r])}</span>
-						</button>
-					))}
+					{RELATIONS.map((r) => {
+						const Icon = RELATION_ICONS[r];
+						return (
+							<button
+								key={r}
+								type="button"
+								aria-pressed={relation === r}
+								onClick={() => setRelation(r)}
+								className={cn(
+									"flex flex-col items-center gap-1.5 rounded-tile border px-2 py-3 font-medium transition-[transform,background-color,border-color] active:scale-95",
+									relation === r
+										? "border-accent bg-accent-soft text-accent"
+										: "border-line hover:bg-surface-2",
+								)}
+							>
+								<Icon
+									className={cn(
+										"size-6",
+										relation === r ? "text-accent" : "text-ink-soft",
+									)}
+									aria-hidden="true"
+								/>
+								<span className="text-[0.92rem]">{t(RELATION_LABELS[r])}</span>
+							</button>
+						);
+					})}
 				</div>
 			</fieldset>
 			<LevelPicker
@@ -144,14 +163,14 @@ function InviteReady({
 				<QrCode text={created.url} label={t("QR code for the invite link")} />
 			</div>
 			{created.invite.email && (
-				<p className="inline-flex items-center gap-2 rounded-full bg-jade/12 px-4 py-2 font-semibold text-safe">
+				<p className="inline-flex items-center gap-2 rounded-full bg-safe/12 px-4 py-2 font-semibold text-safe">
 					<Mail className="size-4 shrink-0" aria-hidden="true" />
 					<span className="break-all">
 						{t("Emailed to {email}", { email: created.invite.email ?? "" })}
 					</span>
 				</p>
 			)}
-			<p className="rounded-tile border-2 border-dashed border-line px-4 py-3 text-left text-[0.9rem] break-all">
+			<p className="rounded-tile bg-surface-2 px-4 py-3 text-left text-[0.9rem] break-all">
 				{created.url}
 			</p>
 			<div className="flex flex-wrap justify-center gap-2">
@@ -178,7 +197,11 @@ function InviteReady({
 								})
 								.catch(() => undefined)
 						}
-						className={buttonClass("ghost", "md", "border-2 border-line")}
+						className={buttonClass(
+							"ghost",
+							"md",
+							"bg-accent-soft text-accent hover:bg-accent-soft/70",
+						)}
 					>
 						<Share2 className="size-5" aria-hidden="true" /> {t("Share")}
 					</button>

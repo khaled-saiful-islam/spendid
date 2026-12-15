@@ -20,7 +20,7 @@ export function Row({
 
 export function Title({ children }: { children: ReactNode }) {
 	return (
-		<p className="font-display text-[1.3rem] font-bold break-words">
+		<p className="text-[1.2rem] leading-snug font-semibold tracking-[-0.01em] break-words">
 			{children}
 		</p>
 	);
@@ -43,19 +43,19 @@ export function Change({ from, to }: { from: ReactNode; to: ReactNode }) {
 	);
 }
 
-/** A round icon tile in the card's left column. */
+/** A round icon tile in the card's left column: blue by default, or a status tone. */
 export function IconTile({
 	children,
-	tone = "plum",
+	tone = "accent",
 }: {
 	children: ReactNode;
-	tone?: "plum" | "coral" | "jade" | "marigold";
+	tone?: "accent" | "over" | "safe" | "warn";
 }) {
 	const tones = {
-		plum: "bg-plum-500/12 text-plum-500",
-		coral: "bg-coral/15 text-coral",
-		jade: "bg-jade/15 text-safe",
-		marigold: "bg-marigold/20 text-marigold-deep",
+		accent: "bg-accent-soft text-accent",
+		over: "bg-over/12 text-over",
+		safe: "bg-safe/12 text-safe",
+		warn: "bg-warn/14 text-warn",
 	};
 	return (
 		<span

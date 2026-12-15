@@ -65,9 +65,9 @@ export function ItemRow({
 				if (key) onToggle(key);
 			}}
 			className={cn(
-				"relative rounded-tile border-2 bg-surface select-none",
-				owners.length === 0 ? "border-dashed border-marigold" : "border-line",
-				dragging && "shadow-lift",
+				"relative rounded-tile bg-surface shadow-lift select-none",
+				owners.length === 0 && "ring-1 ring-warn/50 ring-inset",
+				dragging && "shadow-float",
 			)}
 		>
 			<div className="flex items-center gap-1 pr-2">
@@ -86,8 +86,13 @@ export function ItemRow({
 					className="flex min-w-0 flex-1 items-center gap-3 py-2.5 text-left"
 				>
 					<span className="min-w-0 flex-1">
-						<span className="block font-semibold break-words">{item.name}</span>
-						<span className="block text-[0.85rem] text-ink-soft">
+						<span className="block font-medium break-words">{item.name}</span>
+						<span
+							className={cn(
+								"block text-[0.85rem]",
+								owners.length === 0 ? "text-warn" : "text-ink-soft",
+							)}
+						>
 							{owners.length === 0
 								? t("Nobody yet. Drag it onto someone.")
 								: owners.length === people.length && people.length > 1
@@ -102,11 +107,11 @@ export function ItemRow({
 								name={p.name}
 								seed={p.userId ?? p.key}
 								size="sm"
-								className="size-7 text-[0.65rem]"
+								className="size-7 text-[0.75rem]"
 							/>
 						))}
 					</span>
-					<span className="num shrink-0 font-bold">
+					<span data-money className="num shrink-0 font-semibold">
 						{formatMinor(item.amountMinor, currency)}
 					</span>
 				</button>
@@ -122,15 +127,15 @@ export function ItemRow({
 								aria-pressed={on}
 								onClick={() => onToggle(p.key)}
 								className={cn(
-									"inline-flex min-h-10 items-center gap-2 rounded-full border-2 py-1 pr-3 pl-1 text-[0.9rem] font-semibold",
-									on ? "border-plum-500 bg-plum-500/12" : "border-line",
+									"inline-flex min-h-10 items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-[0.9rem] font-semibold",
+									on ? "border-accent bg-accent-soft" : "border-line",
 								)}
 							>
 								<Avatar
 									name={p.name}
 									seed={p.userId ?? p.key}
 									size="sm"
-									className="size-7 text-[0.65rem]"
+									className="size-7 text-[0.75rem]"
 								/>
 								{p.name}
 							</button>

@@ -1,13 +1,19 @@
-import { formatMinor, type Goal, type Summary } from "@spendid/shared";
+import { formatMinor, type Summary } from "@spendid/shared";
 import { Link } from "@tanstack/react-router";
-import { CalendarClock, Receipt, Target, Wallet } from "lucide-react";
+import {
+	CalendarClock,
+	type LucideIcon,
+	Receipt,
+	TrendingUp,
+	Wallet,
+} from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import type { ReactNode } from "react";
-import { TINTS } from "@/components/money/CategoryIcon";
+import { tintStyle } from "@/components/money/CategoryIcon";
 import { t } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { periodWords } from "@/lib/period-words";
-import { goalTint } from "../plan/goal-tint";
+import { groupBills } from "../insights/bills-due";
+import { overdueBills } from "../subscriptions/DueSoonCard";
 
 type Path = "/app/activity" | "/app/plan" | "/app/subscriptions";
 
@@ -15,45 +21,52 @@ interface Tile {
 	key: string;
 	to: Path;
 	tint: string;
-	icon: ReactNode;
+	Icon: LucideIcon;
 	label: string;
 	value: string;
 	sub: string;
-	bar?: number;
+	/** Draws the value in the "over" colour. */
+	alarm?: boolean;
+	/** Draws the line under the value in the "over" colour. */
+	late?: boolean;
 }
 
-/** Three numbers worth a glance (today, the month, bills still due), each one tap from its page. */
-export function StatTiles({
-	summary,
-	goals,
-}: {
-	summary: Summary;
-	goals: Goal[];
-}) {
+function billsTile(summary: Summary, money: (m: number) => string): Tile {
+	const { items, minor } = summary.bills;
+	// Bills, not payments (a weekly bill can miss several): matches the overdue card below.
+	const late = groupBills(items).filter((g) => g.late > 0).length;
+	return {
+		key: "bills",
+		to: "/app/subscriptions",
+		tint: "amber",
+		Icon: CalendarClock,
+		label: t("Bills still due"),
+		value: money(minor),
+		sub:
+			late > 0
+				? overdueBills(late)
+				: t(items.length === 1 ? "1 payment to go" : "{n} payments to go", {
+						n: items.length,
+					}),
+		late: late > 0,
+	};
+}
+
+/** Three numbers worth a glance (today, the period, bills still due), each one tap from its page. */
+export function StatTiles({ summary }: { summary: Summary }) {
 	const reduce = useReducedMotion();
-	const cur = summary.homeCurrency;
-	const money = (m: number) => formatMinor(m, cur);
+	const money = (m: number) => formatMinor(m, summary.homeCurrency);
 	const todayMinor = summary.today.reduce((s, x) => s + x.homeAmountMinor, 0);
 	const left = summary.safe.leftThisMonthMinor;
-	const goal = goals.find((g) => g.savedMinor < g.targetMinor);
-	const badge = (tint: string, children: ReactNode) => (
-		<span
-			className={cn(
-				"grid size-7 shrink-0 place-items-center rounded-full bg-linear-to-br text-white shadow-sm",
-				tint,
-			)}
-			aria-hidden="true"
-		>
-			{children}
-		</span>
-	);
+	const words = periodWords(summary.period.kind);
+	const daysIn = Math.max(1, summary.dailyMinor.length);
 
 	const tiles: Tile[] = [
 		{
 			key: "today",
 			to: "/app/activity",
-			tint: TINTS.orange ?? "",
-			icon: badge(TINTS.orange ?? "", <Receipt className="size-3.5" />),
+			tint: "orange",
+			Icon: Receipt,
 			label: t("Spent today"),
 			value: money(todayMinor),
 			sub: t(summary.today.length === 1 ? "1 expense" : "{n} expenses", {
@@ -63,94 +76,70 @@ export function StatTiles({
 		{
 			key: "left",
 			to: "/app/plan",
-			tint: TINTS.lime ?? "",
-			icon: badge(TINTS.lime ?? "", <Wallet className="size-3.5" />),
-			label:
-				left < 0
-					? periodWords(summary.period.kind).over
-					: periodWords(summary.period.kind).left,
+			tint: "lime",
+			Icon: Wallet,
+			label: left < 0 ? words.over : words.left,
 			value: money(Math.abs(left)),
 			sub: t(summary.daysLeft === 1 ? "1 day to go" : "{n} days to go", {
 				n: summary.daysLeft,
 			}),
+			alarm: left < 0,
 		},
-		summary.bills.items.length > 0 || !goal
-			? {
-					key: "bills",
-					to: "/app/subscriptions",
-					tint: TINTS.amber ?? "",
-					icon: badge(
-						TINTS.amber ?? "",
-						<CalendarClock className="size-3.5" />,
-					),
-					label: t("Bills still due"),
-					value: money(summary.bills.minor),
-					sub: t(
-						summary.bills.items.length === 1
-							? "1 bill this month"
-							: "{n} bills this month",
-						{ n: summary.bills.items.length },
-					),
-				}
+		summary.bills.items.length > 0
+			? billsTile(summary, money)
 			: {
-					key: "goal",
-					to: "/app/plan",
-					tint: goalTint(goal.id),
-					icon: badge(goalTint(goal.id), <Target className="size-3.5" />),
-					label: `${goal.emoji} ${goal.name}`,
-					value: `${Math.round((goal.savedMinor / goal.targetMinor) * 100)}%`,
-					sub: t("of {amount}", { amount: money(goal.targetMinor) }),
-					bar: goal.savedMinor / goal.targetMinor,
+					key: "average",
+					to: "/app/activity",
+					tint: "sky",
+					Icon: TrendingUp,
+					label: t("Daily average"),
+					value: money(Math.round(summary.monthSpentMinor / daysIn)),
+					sub: t(daysIn === 1 ? "over 1 day" : "over {n} days", {
+						n: daysIn,
+					}),
 				},
 	];
 
 	return (
-		<ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
+		<ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
 			{tiles.map((tile, i) => (
 				<motion.li
 					key={tile.key}
 					className={cn(i === 2 && "max-sm:col-span-2")}
-					initial={reduce ? false : { opacity: 0, y: 12 }}
+					initial={reduce ? false : { opacity: 0, y: 10 }}
 					animate={{ opacity: 1, y: 0 }}
-					transition={{ delay: reduce ? 0 : 0.08 + i * 0.06 }}
+					transition={{ delay: reduce ? 0 : 0.06 + i * 0.05, duration: 0.35 }}
 				>
 					<Link
 						to={tile.to}
-						className="group relative flex h-full flex-col overflow-hidden rounded-panel border border-line bg-surface p-3 transition-transform hover:-translate-y-0.5 sm:p-4"
+						style={tintStyle(tile.tint)}
+						className="tint-shade flex h-full flex-col rounded-panel bg-surface p-4 shadow-lift transition-[background-color,translate] hover:-translate-y-0.5 active:bg-surface-2"
 					>
-						<span
-							aria-hidden="true"
-							className={cn(
-								"pointer-events-none absolute inset-0 bg-linear-to-br opacity-[0.17] dark:opacity-[0.13]",
-								tile.tint,
-							)}
-						/>
-						<span className="relative flex items-center gap-1.5">
-							{tile.icon}
-							<span className="min-w-0 text-[0.75rem] leading-tight font-semibold break-words text-ink-soft sm:text-[0.82rem]">
+						<span className="flex items-center gap-2">
+							<span
+								className="grid size-7 shrink-0 place-items-center rounded-full bg-(--tint) text-white shadow-sm"
+								aria-hidden="true"
+							>
+								<tile.Icon className="size-3.5" />
+							</span>
+							<span className="min-w-0 text-[0.78rem] leading-tight font-medium break-words text-ink-soft">
 								{tile.label}
 							</span>
 						</span>
 						<span
 							data-money
-							className="num relative mt-1.5 block text-[1.15rem] leading-tight font-extrabold break-words sm:text-[1.35rem]"
+							className={cn(
+								"num mt-2 block text-[1.2rem] leading-tight font-semibold tracking-[-0.01em] break-words",
+								tile.alarm && "text-over",
+							)}
 						>
 							{tile.value}
 						</span>
-						{tile.bar !== undefined && (
-							<span className="relative mt-1.5 block h-1.5 overflow-hidden rounded-full bg-ink/10">
-								<span
-									className={cn(
-										"block h-full rounded-full bg-linear-to-r",
-										tile.tint,
-									)}
-									style={{ width: `${Math.min(1, tile.bar) * 100}%` }}
-								/>
-							</span>
-						)}
 						<span
-							data-money
-							className="relative mt-auto block pt-1 text-[0.72rem] leading-snug text-ink-soft sm:text-[0.8rem]"
+							className={cn(
+								"mt-auto block pt-0.5 text-[0.78rem] leading-snug",
+								tile.late ? "font-medium text-over" : "text-ink-soft",
+							)}
 						>
 							{tile.sub}
 						</span>

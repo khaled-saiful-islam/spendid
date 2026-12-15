@@ -16,10 +16,10 @@ import { Avatar, relationLabel, sinceLabel } from "./parts";
 
 /** How much a share shows, as a colour: more shared, warmer. */
 const LEVEL_COLOR: Record<string, string> = {
-	none: "var(--color-ink-soft)",
-	totals: "var(--color-sky)",
-	categories: "var(--color-jade)",
-	transactions: "var(--color-marigold)",
+	none: "var(--ink-faint)",
+	totals: "var(--tint-sky)",
+	categories: "var(--tint-teal)",
+	transactions: "var(--tint-orange)",
 };
 
 const isOn = (s: ShareState | null): s is ShareState => !!s && !s.paused;
@@ -45,13 +45,14 @@ function Flow({
 			<span
 				className={cn(
 					"relative h-0.5 flex-1 rounded-full",
-					!on && "border-t-2 border-dashed border-white/25 bg-transparent",
+					!on && "border-t-2 border-dashed border-ink/20 bg-transparent",
 				)}
 				style={on ? { background: color } : undefined}
 			>
 				{on && !reduce && (
 					<motion.span
-						className="absolute top-1/2 size-2 -translate-y-1/2 rounded-full bg-white shadow"
+						className="absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full ring-2 ring-surface"
+						style={{ background: color }}
 						initial={{ left: toRight ? "0%" : "100%" }}
 						animate={{ left: toRight ? "100%" : "0%" }}
 						transition={{
@@ -71,14 +72,14 @@ function Flow({
 				style={{
 					[toRight ? "borderLeftColor" : "borderRightColor"]: on
 						? color
-						: "rgb(255 255 255 / 0.3)",
+						: "var(--ink-faint)",
 				}}
 			/>
 			<span className="absolute inset-x-0 -top-[1.15rem] text-center">
 				<span
 					className={cn(
-						"inline-block max-w-full rounded-full px-2 text-[0.72rem] leading-5 font-semibold break-words",
-						on ? "bg-plum-950/40 text-plum-50" : "bg-plum-950/30 text-plum-200",
+						"inline-block max-w-full rounded-full bg-surface px-2 text-[0.75rem] leading-5 font-medium break-words",
+						on ? "text-ink" : "text-ink-soft",
 					)}
 				>
 					{label}
@@ -117,7 +118,7 @@ function PersonRow({
 			<Link
 				to="/app/family/$userId"
 				params={{ userId: person.userId }}
-				className="group block rounded-tile p-3 transition-colors hover:bg-white/5"
+				className="group block px-4 py-3 transition-colors hover:bg-surface-2/60"
 			>
 				<div className="flex items-center gap-3">
 					<Avatar name={me.name} seed={me.id} size="sm" />
@@ -125,24 +126,19 @@ function PersonRow({
 						<Flow state={person.iShare} toRight label={theySee} />
 						<Flow state={person.theyShare} toRight={false} label={youSee} />
 					</div>
-					<Avatar
-						name={person.name}
-						seed={person.userId}
-						size="md"
-						className="ring-plum-900 dark:ring-plum-800"
-					/>
+					<Avatar name={person.name} seed={person.userId} size="md" />
 				</div>
 				<div className="mt-1.5 flex items-start justify-between gap-3">
-					<span className="text-[0.82rem] text-plum-200">{t("You")}</span>
+					<span className="text-[0.82rem] text-ink-soft">{t("You")}</span>
 					<span className="min-w-0 text-right">
 						<span className="flex items-center justify-end gap-1 font-semibold break-words">
 							{person.name}
 							<ChevronRight
-								className="size-4 shrink-0 text-plum-200 transition-transform group-hover:translate-x-0.5"
+								className="size-4 shrink-0 text-ink-faint transition-transform group-hover:translate-x-0.5"
 								aria-hidden="true"
 							/>
 						</span>
-						<span className="block text-[0.8rem] text-plum-200">
+						<span className="block text-[0.8rem] text-ink-soft">
 							{t("{relation}, since {date}", {
 								relation: relationLabel(person.relation),
 								date: sinceLabel(person.since),
@@ -162,8 +158,8 @@ function InviteRow({ invite }: { invite: PendingInvite }) {
 		Math.ceil((new Date(invite.expiresAt).getTime() - Date.now()) / 86_400_000),
 	);
 	return (
-		<li className="flex items-center gap-3 rounded-tile border-2 border-dashed border-white/20 px-3 py-2.5">
-			<span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-marigold">
+		<li className="flex items-center gap-3 px-4 py-3">
+			<span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
 				<Link2 className="size-4" aria-hidden="true" />
 			</span>
 			<span className="min-w-0 flex-1">
@@ -173,7 +169,7 @@ function InviteRow({ invite }: { invite: PendingInvite }) {
 					})}
 					{invite.email ? `, ${invite.email}` : ""}
 				</span>
-				<span className="block text-[0.82rem] text-plum-200">
+				<span className="block text-[0.82rem] text-ink-soft">
 					{t(
 						days === 1
 							? "You'll share {level}. Ends in 1 day."
@@ -195,7 +191,7 @@ function InviteRow({ invite }: { invite: PendingInvite }) {
 						.then(() => toast(t("Invite cancelled. The link no longer works.")))
 						.catch(() => toast(t("Couldn't cancel. Try again.")))
 				}
-				className="grid size-10 shrink-0 place-items-center rounded-full text-plum-200 hover:bg-white/10 hover:text-plum-50"
+				className="grid size-11 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-surface-2 hover:text-ink"
 			>
 				<X className="size-5" aria-hidden="true" />
 			</button>
@@ -223,13 +219,13 @@ export function CircleMap({
 	return (
 		<section
 			aria-label={t("Who sees what")}
-			className="bg-scales relative overflow-hidden rounded-panel bg-plum-900 p-3 text-plum-50 sm:p-4 dark:bg-plum-800"
+			className="overflow-hidden rounded-panel bg-surface shadow-lift"
 		>
 			{people.length === 0 ? (
-				<div className="p-2">
+				<div className="p-4">
 					<div className="flex items-center gap-3">
 						<Avatar name={me.name} seed={me.id} size="md" />
-						<p className="text-[0.95rem] text-plum-200">
+						<p className="text-[0.95rem] text-ink-soft">
 							{t("Your circle starts with you. Who should join?")}
 						</p>
 					</div>
@@ -239,9 +235,9 @@ export function CircleMap({
 								<button
 									type="button"
 									onClick={onInvite}
-									className="flex w-full flex-col items-center gap-2 rounded-tile border-2 border-dashed border-white/20 px-2 py-4 text-[0.9rem] font-semibold hover:border-marigold hover:text-marigold"
+									className="flex w-full flex-col items-center gap-2 rounded-tile bg-surface-2 px-2 py-4 text-[0.9rem] font-medium transition-colors hover:bg-accent-soft hover:text-accent"
 								>
-									<span className="grid size-10 place-items-center rounded-full bg-white/10">
+									<span className="grid size-10 place-items-center rounded-full bg-surface text-accent">
 										<Plus className="size-5" aria-hidden="true" />
 									</span>
 									{t(seat)}
@@ -251,21 +247,21 @@ export function CircleMap({
 					</ul>
 				</div>
 			) : (
-				<ul className="divide-y divide-white/10">
+				<ul className="divide-y divide-line">
 					{people.map((p) => (
 						<PersonRow key={p.userId} person={p} me={me} />
 					))}
 				</ul>
 			)}
 			{invites.length > 0 && (
-				<ul className="mt-2 space-y-2">
+				<ul className="divide-y divide-line border-t border-line">
 					{invites.map((i) => (
 						<InviteRow key={i.id} invite={i} />
 					))}
 				</ul>
 			)}
 			{people.length > 0 && (
-				<p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 px-3 pb-1 text-[0.75rem] text-plum-200">
+				<p className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-4 py-3 text-[0.75rem] text-ink-soft">
 					{(["none", "totals", "categories", "transactions"] as const).map(
 						(level) => (
 							<span key={level} className="inline-flex items-center gap-1.5">

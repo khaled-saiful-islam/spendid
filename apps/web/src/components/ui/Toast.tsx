@@ -54,7 +54,7 @@ export function Toaster() {
 						initial={{ opacity: 0, y: 24, scale: 0.95 }}
 						animate={{ opacity: 1, y: 0, scale: 1 }}
 						exit={{ opacity: 0, y: 12, scale: 0.95 }}
-						className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-full bg-plum-900 py-2 pr-2 pl-4 text-plum-50 shadow-lift dark:bg-plum-50 dark:text-plum-900"
+						className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-full bg-plum-900 py-2 pr-2 pl-4 text-plum-50 shadow-float dark:bg-plum-50 dark:text-plum-900"
 					>
 						<CircleCheck
 							className="size-5 shrink-0 text-jade"
@@ -68,7 +68,7 @@ export function Toaster() {
 									t.action?.run();
 									dismiss(t.id);
 								}}
-								className="h-10 shrink-0 rounded-full bg-marigold px-4 font-semibold text-plum-900"
+								className="h-10 shrink-0 rounded-full bg-accent px-4 font-semibold text-white dark:text-plum-950"
 							>
 								{t.action.label}
 							</button>

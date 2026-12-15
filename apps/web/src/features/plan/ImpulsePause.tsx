@@ -7,7 +7,7 @@ import {
 } from "@spendid/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import confetti from "canvas-confetti";
-import { Clock, ExternalLink, Hourglass, Plus, Sparkles } from "lucide-react";
+import { Clock, ExternalLink, PiggyBank, Plus } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type FormEvent, useEffect, useState } from "react";
 import { MaybeAlert } from "@/components/form/Alert";
@@ -61,7 +61,7 @@ function CooldownRing({ wish, now }: { wish: Wish; now: number }) {
 					cy="28"
 					r={r}
 					fill="none"
-					stroke={left === 0 ? "var(--color-jade)" : "var(--color-plum-500)"}
+					stroke={left === 0 ? "var(--safe)" : "var(--accent)"}
 					strokeWidth="6"
 					strokeLinecap="round"
 					strokeDasharray={c}
@@ -70,7 +70,7 @@ function CooldownRing({ wish, now }: { wish: Wish; now: number }) {
 					transition={{ duration: 1 }}
 				/>
 			</svg>
-			<span className="num text-center text-[0.8rem] leading-tight font-bold">
+			<span className="num text-center text-[0.8rem] leading-tight font-semibold">
 				{left === 0
 					? t("Ready")
 					: `${Math.min(WISH_COOLDOWN_HOURS, Math.ceil(left / 3_600_000))} h`}
@@ -188,7 +188,7 @@ export function ImpulsePause() {
 						particleCount: 70,
 						spread: 60,
 						origin: { y: 0.7 },
-						colors: ["#12B886", "#FFB224"],
+						colors: ["#16A34A", "#2563EB"],
 					});
 				toast(
 					t("Skipped. {amount} stays with you.", {
@@ -212,36 +212,37 @@ export function ImpulsePause() {
 			<SectionHeader
 				id="pause-heading"
 				title={t("Wait before you buy")}
-				icon={Hourglass}
-				tint="sky"
 				sub={t("48 hours to be sure, and what skipping saves")}
 				action={
 					<button
 						type="button"
 						onClick={() => setAdding(true)}
-						className={buttonClass("ghost", "md", "border-2 border-line")}
+						className="inline-flex min-h-10 items-center gap-0.5 rounded-full px-2 text-[0.92rem] font-medium text-accent hover:bg-accent-soft"
 					>
-						<Plus className="size-5" aria-hidden="true" /> {t("Add a want")}
+						<Plus className="size-4" aria-hidden="true" /> {t("Add a want")}
 					</button>
 				}
 			/>
 			{data.savedMinor > 0 && (
-				<p className="inline-flex items-center gap-2 rounded-full bg-jade/15 px-4 py-2 font-semibold text-safe">
-					<Sparkles className="size-4" aria-hidden="true" />{" "}
+				<p
+					data-money
+					className="inline-flex items-center gap-2 rounded-full bg-safe/12 px-4 py-2 text-[0.92rem] font-semibold text-safe"
+				>
+					<PiggyBank className="size-4" aria-hidden="true" />{" "}
 					{t("{amount} not spent thanks to waiting", {
 						amount: money(data.savedMinor),
 					})}
 				</p>
 			)}
 			{data.waiting.length === 0 ? (
-				<p className="rounded-panel border-2 border-dashed border-line p-5 text-ink-soft">
+				<p className="rounded-panel bg-surface p-5 text-[0.95rem] text-ink-soft shadow-lift">
 					{t(
 						"Tempted by something? Add it here and wait {n} hours. You'll see what it costs in hours of work, and most urges pass.",
 						{ n: WISH_COOLDOWN_HOURS },
 					)}
 				</p>
 			) : (
-				<ul className="space-y-3">
+				<ul className="divide-y divide-line overflow-hidden rounded-panel bg-surface shadow-lift">
 					<AnimatePresence initial={false}>
 						{data.waiting.map((w) => {
 							const ready = new Date(w.coolUntil).getTime() <= now;
@@ -252,18 +253,18 @@ export function ImpulsePause() {
 									initial={{ opacity: 0, y: 10 }}
 									animate={{ opacity: 1, y: 0 }}
 									exit={{ opacity: 0, x: -40 }}
-									className="flex flex-wrap items-center gap-4 rounded-panel border border-line bg-surface p-4"
+									className="flex flex-wrap items-center gap-4 px-4 py-4"
 								>
 									<CooldownRing wish={w} now={now} />
 									<div className="min-w-0 flex-1">
-										<p className="flex flex-wrap items-center gap-x-2 font-semibold break-words">
+										<p className="flex flex-wrap items-center gap-x-1 font-medium break-words">
 											{w.name}
 											{w.link && (
 												<a
 													href={w.link}
 													target="_blank"
 													rel="noopener noreferrer"
-													className="text-plum-500"
+													className="-my-2 inline-grid size-10 place-items-center rounded-full text-accent hover:bg-accent-soft"
 													aria-label={t("Open the link for {name}", {
 														name: w.name,
 													})}
@@ -272,11 +273,11 @@ export function ImpulsePause() {
 												</a>
 											)}
 										</p>
-										<p className="num text-[1.2rem] font-extrabold">
+										<p data-money className="num text-[1.05rem] font-semibold">
 											{money(w.priceMinor, w.currency)}
 										</p>
 										{w.hoursOfWork !== null && (
-											<p className="inline-flex items-center gap-1.5 text-[0.88rem] text-ink-soft">
+											<p className="inline-flex items-center gap-1.5 text-[0.92rem] text-ink-soft">
 												<Clock className="size-3.5" aria-hidden="true" />{" "}
 												{t("About {n} hours of work", { n: w.hoursOfWork })}
 											</p>
@@ -295,11 +296,7 @@ export function ImpulsePause() {
 												<button
 													type="button"
 													onClick={() => void decide(w, "bought")}
-													className={buttonClass(
-														"ghost",
-														"md",
-														"border-2 border-line",
-													)}
+													className="inline-flex h-11 items-center justify-center rounded-full bg-surface-2 px-5 text-[0.95rem] font-semibold transition-colors hover:bg-plum-100 dark:hover:bg-plum-700"
 												>
 													{t("Still want it")}
 												</button>
@@ -308,11 +305,7 @@ export function ImpulsePause() {
 											<button
 												type="button"
 												onClick={() => void decide(w, "skipped")}
-												className={buttonClass(
-													"ghost",
-													"md",
-													"border-2 border-line",
-												)}
+												className="inline-flex h-11 items-center justify-center rounded-full bg-surface-2 px-5 text-[0.95rem] font-semibold transition-colors hover:bg-plum-100 dark:hover:bg-plum-700"
 											>
 												{t("Skip now")}
 											</button>
@@ -325,8 +318,8 @@ export function ImpulsePause() {
 				</ul>
 			)}
 			{data.decided.length > 0 && (
-				<details className="rounded-panel border border-line bg-surface p-4">
-					<summary className="cursor-pointer font-semibold">
+				<details className="rounded-panel bg-surface px-4 py-3 shadow-lift">
+					<summary className="flex min-h-8 cursor-pointer items-center font-medium">
 						{t("Earlier decisions")}
 					</summary>
 					<ul className="mt-2 divide-y divide-line">
@@ -337,6 +330,7 @@ export function ImpulsePause() {
 							>
 								<span className="break-words">{w.name}</span>
 								<span
+									data-money={w.decision === "skipped" ? true : undefined}
 									className={
 										w.decision === "skipped"
 											? "font-semibold text-safe"
@@ -344,7 +338,9 @@ export function ImpulsePause() {
 									}
 								>
 									{w.decision === "skipped"
-										? `Skipped, ${money(w.priceMinor, w.currency)} kept`
+										? t("Skipped, {amount} kept", {
+												amount: money(w.priceMinor, w.currency),
+											})
 										: t("Bought")}
 								</span>
 							</li>

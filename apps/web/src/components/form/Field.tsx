@@ -21,7 +21,7 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const inputClass =
-	"h-13 w-full rounded-tile border-2 border-line bg-surface px-4 text-[1.02rem] text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink-soft/60 focus:border-plum-500 focus:ring-4 focus:ring-plum-500/15 aria-invalid:border-coral";
+	"h-13 w-full rounded-tile border border-line bg-surface px-4 text-[1.02rem] text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink-faint focus:border-accent focus:ring-4 focus:ring-accent/15 aria-invalid:border-over";
 
 /** Labelled input with hint and error wired up for screen readers. */
 export function Field({
@@ -77,7 +77,7 @@ export function Field({
 							initial={{ scale: 0, opacity: 0 }}
 							animate={{ scale: 1, opacity: 1 }}
 							exit={{ scale: 0, opacity: 0 }}
-							transition={{ type: "spring", stiffness: 500, damping: 24 }}
+							transition={{ type: "spring", stiffness: 500, damping: 45 }}
 							className="field-tick pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-safe"
 							aria-hidden="true"
 						>

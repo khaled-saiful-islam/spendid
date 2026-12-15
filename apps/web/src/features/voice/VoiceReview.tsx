@@ -145,24 +145,24 @@ export function VoiceReview({
 	return (
 		<div className="space-y-4">
 			{!hideTranscript && (
-				<figure className="flex gap-3 rounded-panel bg-plum-900 p-4 text-plum-50 dark:bg-plum-800">
+				<figure className="flex gap-3 rounded-panel bg-surface-2 p-4">
 					<Quote
-						className="mt-1 size-5 shrink-0 text-marigold"
+						className="mt-1 size-5 shrink-0 text-ink-faint"
 						aria-hidden="true"
 					/>
-					<blockquote className="font-display text-[1.1rem] leading-snug">
+					<blockquote className="text-[1.05rem] leading-snug">
 						{result.transcript}
 					</blockquote>
 				</figure>
 			)}
 			{result.readBy === "quick" && (
-				<p className="rounded-tile bg-marigold/15 px-4 py-3 text-[0.92rem]">
+				<p className="rounded-tile bg-warn/14 px-4 py-3 text-[0.92rem]">
 					{t("Read without AI this time. Check the amounts and categories.")}
 				</p>
 			)}
 
 			{rows.length === 0 ? (
-				<p className="rounded-tile border border-dashed border-line p-5 text-center text-ink-soft">
+				<p className="rounded-tile bg-surface-2 p-5 text-center text-ink-soft">
 					{t(
 						"We heard you, but no amounts. Try saying the price, like “lunch twelve fifty”, or add it below.",
 					)}
@@ -183,9 +183,9 @@ export function VoiceReview({
 										delay: i * 0.08,
 										type: "spring",
 										stiffness: 300,
-										damping: 26,
+										damping: 35,
 									}}
-									className="rounded-panel border border-line bg-bg p-3"
+									className="rounded-panel bg-surface-2 p-3"
 								>
 									<div className="flex items-center gap-3">
 										<CategoryIcon icon={cat?.icon} tint={cat?.tint} />
@@ -196,7 +196,7 @@ export function VoiceReview({
 											onChange={(e) =>
 												update(r.key, { merchant: e.target.value })
 											}
-											className="min-w-0 flex-1 bg-transparent font-semibold outline-none"
+											className="min-w-0 flex-1 bg-transparent font-medium outline-none"
 										/>
 										<button
 											type="button"
@@ -204,13 +204,13 @@ export function VoiceReview({
 												setRows((rs) => rs.filter((x) => x.key !== r.key))
 											}
 											aria-label={t("Remove {name}", { name: r.merchant })}
-											className="grid size-10 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-coral/12 hover:text-over"
+											className="grid size-10 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-over/12 hover:text-over"
 										>
 											<X className="size-5" />
 										</button>
 									</div>
 									<div className="mt-2 flex flex-wrap items-center gap-2 pl-14">
-										<label className="flex h-10 items-center gap-1.5 rounded-full border-2 border-line bg-surface px-3">
+										<label className="flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3 focus-within:border-accent">
 											<span className="text-[0.85rem] font-semibold text-ink-soft">
 												{r.currency}
 											</span>
@@ -225,7 +225,7 @@ export function VoiceReview({
 														amountText: e.target.value.replace(/[^\d.,]/g, ""),
 													})
 												}
-												className="num w-20 bg-transparent font-bold outline-none"
+												className="num w-20 bg-transparent font-semibold outline-none"
 											/>
 										</label>
 										<select
@@ -236,7 +236,7 @@ export function VoiceReview({
 											onChange={(e) =>
 												update(r.key, { categoryId: e.target.value })
 											}
-											className="h-10 rounded-full border-2 border-line bg-surface px-3 text-[0.9rem]"
+											className="h-10 rounded-full border border-line bg-surface px-3 text-[0.9rem] focus:border-accent"
 										>
 											{categories.map((c) => (
 												<option key={c.id} value={c.id}>
@@ -250,7 +250,7 @@ export function VoiceReview({
 											onChange={(e) =>
 												update(r.key, { daysAgo: Number(e.target.value) })
 											}
-											className="h-10 rounded-full border-2 border-line bg-surface px-3 text-[0.9rem]"
+											className="h-10 rounded-full border border-line bg-surface px-3 text-[0.9rem] focus:border-accent"
 										>
 											{daysFor(r.daysAgo).map((n) => (
 												<option key={n} value={n}>
@@ -267,7 +267,7 @@ export function VoiceReview({
 										onChange={(e) =>
 											update(r.key, { note: e.target.value || null })
 										}
-										className="mt-2 ml-14 w-[calc(100%-3.5rem)] rounded-full border-2 border-transparent bg-surface px-3 py-2 text-[0.9rem] outline-none placeholder:text-ink-soft focus:border-line"
+										className="mt-2 ml-14 w-[calc(100%-3.5rem)] rounded-full border border-line bg-surface px-3 py-2 text-[0.9rem] outline-none placeholder:text-ink-soft focus:border-accent"
 									/>
 								</motion.li>
 							);
@@ -279,7 +279,7 @@ export function VoiceReview({
 			<button
 				type="button"
 				onClick={addMissed}
-				className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-dashed border-line font-semibold text-ink-soft hover:border-plum-300 hover:text-ink"
+				className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-accent-soft font-semibold text-accent transition-colors hover:bg-accent-soft/70"
 			>
 				<Plus className="size-4" aria-hidden="true" /> {t("Add one I missed")}
 			</button>

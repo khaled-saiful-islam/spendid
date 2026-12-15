@@ -90,6 +90,7 @@ function withSubscriptions(
 				merchant: s.name,
 				day: day < today ? today : day,
 				amountMinor: s.amountMinor,
+				late: day < today,
 			})),
 		),
 	].sort((a, b) => a.day.localeCompare(b.day));

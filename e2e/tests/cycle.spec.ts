@@ -81,9 +81,7 @@ test("switch to my own dates: Plan and Home show the cycle and its salary", asyn
 	).toBeVisible();
 	await sheet.getByRole("button", { name: "Save" }).click();
 	await expect(page.getByText("Plan saved.")).toBeVisible();
-	await expect(
-		page.getByRole("heading", { name: "Salary this cycle" }),
-	).toBeVisible();
+	await expect(page.getByText(/salary this cycle ·/i)).toBeVisible();
 
 	expect(await getSetup(request)).toMatchObject({
 		period: "cycle",
@@ -145,9 +143,7 @@ test("back to the calendar month", async ({ page, request }) => {
 	await sheet.getByRole("button", { name: "Save" }).click();
 	await expect(page.getByText("Plan saved.")).toBeVisible();
 	expect((await getSetup(request)).period).toBe("month");
-	await expect(
-		page.getByRole("heading", { name: "Monthly income" }),
-	).toBeVisible();
+	await expect(page.getByText(/monthly income ·/i)).toBeVisible();
 });
 
 test("the next-cycle card: Change opens the sheet, Looks right confirms", async ({

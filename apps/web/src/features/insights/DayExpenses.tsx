@@ -62,7 +62,7 @@ function DayList({
 					{ amount: formatMinor(total, currency), n: items.length },
 				)}
 			</p>
-			<ul>
+			<ul className="-mx-4 divide-y divide-line">
 				{items.map((item) => (
 					<TransactionRow
 						key={item.id}

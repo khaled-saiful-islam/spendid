@@ -18,18 +18,17 @@ import { z } from "zod";
 import {
 	type AskContext,
 	CategoryWord,
-	closestWord,
 	DateSchema,
 	escapeLike,
 	localToday,
 	NOT_SAVED,
 	offerTo,
 	type SideChannel,
-	SLUGS,
 	shown,
 	type ToolDeps,
 	unknownCategory,
 } from "./context";
+import { pickCategory } from "./filters";
 
 /** How far back "that expense" can reach. */
 const LOOK_BACK_DAYS = 62;
@@ -153,8 +152,7 @@ export function expenseTools(
 				after.amountMinor = minor;
 			}
 			if (input.newCategory) {
-				const slug = closestWord(input.newCategory, SLUGS);
-				const found = ctx.categories.find((c) => c.slug === slug);
+				const found = pickCategory(input.newCategory, ctx.categories);
 				if (!found) return unknownCategory();
 				patch.categoryId = found.id;
 				undo.categoryId = row.categoryId;

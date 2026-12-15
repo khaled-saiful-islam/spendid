@@ -27,7 +27,7 @@ export function Drawer({ open, onClose, title, children }: DrawerProps) {
 						type="button"
 						aria-label={t("Close")}
 						tabIndex={-1}
-						className="absolute inset-0 bg-plum-950/50 backdrop-blur-sm"
+						className="absolute inset-0 bg-black/40"
 						initial={{ opacity: 0 }}
 						animate={{ opacity: 1 }}
 						exit={{ opacity: 0 }}
@@ -39,14 +39,17 @@ export function Drawer({ open, onClose, title, children }: DrawerProps) {
 						aria-modal="true"
 						aria-labelledby={titleId}
 						tabIndex={-1}
-						className="absolute inset-y-0 left-0 flex w-[min(24rem,88vw)] flex-col bg-surface shadow-lift outline-none"
+						className="absolute inset-y-0 left-0 flex w-[min(24rem,88vw)] flex-col bg-surface shadow-float outline-none"
 						initial={{ x: "-100%" }}
 						animate={{ x: 0 }}
 						exit={{ x: "-100%" }}
 						transition={{ type: "spring", stiffness: 420, damping: 40 }}
 					>
 						<div className="flex items-center justify-between gap-3 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-2">
-							<h2 id={titleId} className="text-[1.5rem] font-bold">
+							<h2
+								id={titleId}
+								className="text-[1.35rem] font-semibold tracking-[-0.01em]"
+							>
 								{title}
 							</h2>
 							<button

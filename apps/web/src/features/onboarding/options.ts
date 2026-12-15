@@ -66,9 +66,9 @@ export const METHODS: MethodOption[] = [
 			"Half for needs, some for fun, the rest saved. Simple and a great place to start.",
 		),
 		bars: [
-			{ share: 50, color: "bg-jade", label: t("Needs 50%") },
-			{ share: 30, color: "bg-sky", label: t("Wants 30%") },
-			{ share: 20, color: "bg-marigold", label: t("Savings 20%") },
+			{ share: 50, color: "bg-(--tint-sky)", label: t("Needs 50%") },
+			{ share: 30, color: "bg-(--tint-orange)", label: t("Wants 30%") },
+			{ share: 20, color: "bg-(--tint-teal)", label: t("Savings 20%") },
 		],
 	},
 	{
@@ -78,10 +78,10 @@ export const METHODS: MethodOption[] = [
 			"Set an amount for each category. When an envelope is empty, that spending waits.",
 		),
 		bars: [
-			{ share: 30, color: "bg-orange-400", label: t("Food") },
-			{ share: 25, color: "bg-sky", label: t("Transport") },
-			{ share: 25, color: "bg-pink-400", label: t("Shopping") },
-			{ share: 20, color: "bg-plum-300", label: t("Other") },
+			{ share: 30, color: "bg-(--tint-orange)", label: t("Food") },
+			{ share: 25, color: "bg-(--tint-sky)", label: t("Transport") },
+			{ share: 25, color: "bg-(--tint-pink)", label: t("Shopping") },
+			{ share: 20, color: "bg-(--tint-slate)", label: t("Other") },
 		],
 	},
 	{
@@ -91,10 +91,10 @@ export const METHODS: MethodOption[] = [
 			"Plan where all of your income goes before the month starts, down to zero left over.",
 		),
 		bars: [
-			{ share: 35, color: "bg-jade", label: t("Bills") },
-			{ share: 20, color: "bg-orange-400", label: t("Food") },
-			{ share: 15, color: "bg-sky", label: t("Travel") },
-			{ share: 30, color: "bg-marigold", label: t("Goals") },
+			{ share: 35, color: "bg-(--tint-amber)", label: t("Bills") },
+			{ share: 20, color: "bg-(--tint-orange)", label: t("Food") },
+			{ share: 15, color: "bg-(--tint-sky)", label: t("Travel") },
+			{ share: 30, color: "bg-(--tint-teal)", label: t("Goals") },
 		],
 	},
 	{
@@ -104,8 +104,8 @@ export const METHODS: MethodOption[] = [
 			"Your transfers go out as soon as salary lands. Whatever is left is yours to spend.",
 		),
 		bars: [
-			{ share: 25, color: "bg-marigold", label: t("Transfers") },
-			{ share: 75, color: "bg-jade", label: t("To spend") },
+			{ share: 25, color: "bg-(--tint-teal)", label: t("Transfers") },
+			{ share: 75, color: "bg-accent", label: t("To spend") },
 		],
 	},
 ];

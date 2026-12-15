@@ -1,7 +1,14 @@
 import type { AskAction } from "@spendid/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Check, Copy, Loader2, Share2, Undo2 } from "lucide-react";
+import {
+	Check,
+	ChevronRight,
+	Copy,
+	Loader2,
+	Share2,
+	Undo2,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { buttonClass } from "@/components/ui/Button";
@@ -100,22 +107,22 @@ function ActionCard({
 		<motion.section
 			initial={{ opacity: 0, y: 14, scale: 0.98 }}
 			animate={{ opacity: 1, y: 0, scale: 1 }}
-			transition={{ type: "spring", stiffness: 220, damping: 22 }}
+			transition={{ type: "spring", stiffness: 220, damping: 30 }}
 			className={cn(
-				"relative overflow-hidden rounded-panel border bg-surface p-4 shadow-lift",
-				done ? "border-jade/50" : "border-line",
+				"relative overflow-hidden rounded-panel bg-surface p-4 shadow-lift",
+				done && "ring-1 ring-safe/40",
 				undone && "opacity-80",
 			)}
 			aria-label={spec.title(action)}
 		>
-			<p className="text-[0.85rem] font-semibold text-ink-soft">
+			<p className="text-[0.85rem] font-medium text-ink-soft">
 				{spec.title(action)}
 			</p>
 			<div className="mt-2">
 				<spec.Body action={action} done={done} />
 			</div>
 			{error && (
-				<p role="alert" className="mt-3 text-[0.9rem] font-medium text-coral">
+				<p role="alert" className="mt-3 text-[0.9rem] font-medium text-over">
 					{error}
 				</p>
 			)}
@@ -133,7 +140,7 @@ function ActionCard({
 									"inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold",
 									undone
 										? "bg-surface-2 text-ink-soft"
-										: "bg-jade/12 text-safe",
+										: "bg-safe/12 text-safe",
 								)}
 							>
 								{undone ? (
@@ -146,9 +153,10 @@ function ActionCard({
 							{done && link && (
 								<Link
 									to={link.to}
-									className="font-semibold underline decoration-marigold decoration-2 underline-offset-4"
+									className="inline-flex min-h-10 items-center gap-0.5 rounded-full px-2 text-[0.92rem] font-medium text-accent hover:bg-accent-soft"
 								>
 									{t(link.label)}
+									<ChevronRight className="size-4" aria-hidden="true" />
 								</Link>
 							)}
 							{done && canUndo && (
@@ -156,7 +164,7 @@ function ActionCard({
 									type="button"
 									onClick={undo}
 									disabled={pending}
-									className="inline-flex items-center gap-1.5 font-semibold text-ink-soft underline-offset-4 hover:text-ink hover:underline"
+									className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-2 font-medium text-ink-soft hover:bg-surface-2 hover:text-ink"
 								>
 									{pending ? (
 										<Loader2
@@ -186,7 +194,7 @@ function ActionCard({
 								spec.careful ? "ghost" : "coin",
 								"md",
 								spec.careful
-									? "border-2 border-coral/50 text-coral"
+									? "bg-over/12 text-over hover:bg-over/18"
 									: undefined,
 							)}
 						>
@@ -199,7 +207,11 @@ function ActionCard({
 							type="button"
 							onClick={() => onResolve("dismissed")}
 							disabled={pending}
-							className={buttonClass("ghost", "md")}
+							className={buttonClass(
+								"ghost",
+								"md",
+								"text-ink-soft hover:text-ink",
+							)}
 						>
 							{t("Not now")}
 						</button>
@@ -227,7 +239,11 @@ function ShareLink({ url }: { url: string }) {
 								toast(t("Couldn't copy. Press and hold the link instead.")),
 							)
 					}
-					className={buttonClass("ghost", "sm", "border-2 border-line")}
+					className={buttonClass(
+						"ghost",
+						"sm",
+						"bg-surface shadow-lift hover:bg-surface",
+					)}
 				>
 					<Copy className="size-4" aria-hidden="true" />
 					{t("Copy link")}
@@ -236,7 +252,11 @@ function ShareLink({ url }: { url: string }) {
 					<button
 						type="button"
 						onClick={() => void navigator.share({ url }).catch(() => undefined)}
-						className={buttonClass("ghost", "sm", "border-2 border-line")}
+						className={buttonClass(
+							"ghost",
+							"sm",
+							"bg-surface shadow-lift hover:bg-surface",
+						)}
 					>
 						<Share2 className="size-4" aria-hidden="true" />
 						{t("Share")}

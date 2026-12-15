@@ -1,7 +1,17 @@
 import { formatMinor, type Wrapped } from "@spendid/shared";
+import {
+	Compass,
+	FolderCheck,
+	Gift,
+	type LucideIcon,
+	Moon,
+	PiggyBank,
+	Scale,
+	UtensilsCrossed,
+} from "lucide-react";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { CategoryIcon } from "@/components/money/CategoryIcon";
+import { CategoryIcon, tintColor } from "@/components/money/CategoryIcon";
 import { CountUp } from "@/components/money/CountUp";
 import { t } from "@/i18n";
 import { monthName, shiftMonth } from "@/lib/insights-api";
@@ -9,7 +19,7 @@ import { formatDay } from "@/lib/time";
 
 export interface Slide {
 	id: string;
-	/** Background gradient for the whole screen. */
+	/** Solid colour for the whole screen (the story always draws in the dark palette). */
 	bg: string;
 	/** Text colour that keeps contrast on `bg`. */
 	ink: "light" | "dark";
@@ -37,23 +47,44 @@ function Rise({
 		<motion.div
 			initial={{ opacity: 0, y: 24 }}
 			animate={{ opacity: 1, y: 0 }}
-			transition={{ delay, type: "spring", stiffness: 140, damping: 18 }}
+			transition={{ delay, type: "spring", stiffness: 140, damping: 24 }}
 		>
 			{children}
 		</motion.div>
 	);
 }
 
-const Kicker = ({ children }: { children: ReactNode }) => (
-	<p className="text-[1.15rem] font-semibold opacity-85">{children}</p>
+/** The first half of the slide's sentence; the big line finishes it. */
+const Lead = ({ children }: { children: ReactNode }) => (
+	<p className="text-[1.2rem] font-medium opacity-80">{children}</p>
 );
 const Big = ({ children }: { children: ReactNode }) => (
-	<h2 className="mt-2 text-[clamp(2.3rem,10vw,3.6rem)] leading-[1.02] font-extrabold text-balance">
+	<h2 className="mt-1 text-[clamp(2.3rem,10vw,3.6rem)] leading-[1.04] font-bold tracking-[-0.03em] text-balance">
 		{children}
 	</h2>
 );
+
+/** A line icon for each money personality (by its English title). */
+const PERSONALITY_ICONS: Record<string, LucideIcon> = {
+	"The Quiet Month": Moon,
+	"The No-Spend Ninja": PiggyBank,
+	"The Foodie": UtensilsCrossed,
+	"The Explorer": Compass,
+	"The Steady Planner": FolderCheck,
+	"The Treat Maker": Gift,
+	"The Balancer": Scale,
+};
+
+function PersonalityMark({ title }: { title: string }) {
+	const Icon = PERSONALITY_ICONS[title] ?? Scale;
+	return (
+		<span className="grid size-20 place-items-center rounded-full bg-current/12">
+			<Icon className="size-10" strokeWidth={1.75} aria-hidden="true" />
+		</span>
+	);
+}
 const Line = ({ children }: { children: ReactNode }) => (
-	<p className="mt-4 max-w-[30ch] text-[1.15rem] opacity-95">{children}</p>
+	<p className="mt-4 max-w-[30ch] text-[1.05rem] opacity-95">{children}</p>
 );
 
 /** The personality line in the app language (the no-spend one carries a number). */
@@ -74,18 +105,18 @@ export function buildSlides(d: Wrapped): Slide[] {
 	const slides: (Slide | null)[] = [
 		{
 			id: "intro",
-			bg: "from-plum-950 via-plum-800 to-plum-500",
+			bg: "bg-plum-950",
 			ink: "light",
 			body: (
 				<>
 					<Rise>
 						<motion.span
-							className="block text-[6rem] leading-none"
-							initial={{ scale: 0, rotate: -30 }}
-							animate={{ scale: 1, rotate: 0 }}
-							transition={{ type: "spring", stiffness: 200, damping: 12 }}
+							className="block text-accent"
+							initial={{ scale: 0.6, opacity: 0 }}
+							animate={{ scale: 1, opacity: 1 }}
+							transition={{ type: "spring", stiffness: 200, damping: 29 }}
 						>
-							{d.personality.emoji}
+							<PersonalityMark title={d.personality.title} />
 						</motion.span>
 					</Rise>
 					<Rise delay={0.15}>
@@ -103,15 +134,15 @@ export function buildSlides(d: Wrapped): Slide[] {
 		},
 		{
 			id: "total",
-			bg: "from-plum-950 via-plum-800 to-plum-500",
-			ink: "light",
+			bg: "bg-accent",
+			ink: "dark",
 			body: (
 				<>
-					<Kicker>{t("You spent")}</Kicker>
+					<Lead>{t("You spent")}</Lead>
 					<CountUp
 						minor={d.totalMinor}
 						currency={d.currency}
-						className="num mt-2 block text-[clamp(2.8rem,13vw,4.6rem)] leading-none font-extrabold"
+						className="num mt-2 block text-[clamp(2.8rem,13vw,4.6rem)] leading-none font-bold tracking-[-0.035em]"
 					/>
 					<Rise delay={0.4}>
 						<Line>
@@ -139,11 +170,11 @@ export function buildSlides(d: Wrapped): Slide[] {
 		top
 			? {
 					id: "category",
-					bg: "from-marigold via-orange-300 to-coral",
-					ink: "dark",
+					bg: "bg-plum-900",
+					ink: "light",
 					body: (
 						<>
-							<Kicker>{t("Most of it went to")}</Kicker>
+							<Lead>{t("Most of it went to")}</Lead>
 							<Big>
 								{t(top.name)}, {Math.round(top.share * 100)}%
 							</Big>
@@ -160,11 +191,14 @@ export function buildSlides(d: Wrapped): Slide[] {
 										<span className="min-w-0 flex-1">
 											<span className="flex justify-between gap-3 font-semibold">
 												<span className="break-words">{t(c.name)}</span>
-												<span className="num">{money(c.minor)}</span>
+												<span data-money className="num">
+													{money(c.minor)}
+												</span>
 											</span>
-											<span className="mt-1 block h-2 rounded-full bg-plum-950/15">
+											<span className="mt-1.5 block h-1.5 rounded-full bg-white/12">
 												<motion.span
-													className="block h-full rounded-full bg-plum-900"
+													className="block h-full rounded-full"
+													style={{ backgroundColor: tintColor(c.tint) }}
 													initial={{ width: 0 }}
 													animate={{ width: `${Math.max(3, c.share * 100)}%` }}
 													transition={{ delay: 0.4 + i * 0.1, duration: 0.8 }}
@@ -181,11 +215,11 @@ export function buildSlides(d: Wrapped): Slide[] {
 		d.biggestDay
 			? {
 					id: "day",
-					bg: "from-sky-900 via-plum-800 to-plum-950",
-					ink: "light",
+					bg: "bg-(--tint-amber)",
+					ink: "dark",
 					body: (
 						<>
-							<Kicker>{t("Your biggest day")}</Kicker>
+							<Lead>{t("Your biggest day")}</Lead>
 							<Big>
 								{formatDay(d.biggestDay.day, {
 									weekday: "long",
@@ -213,11 +247,11 @@ export function buildSlides(d: Wrapped): Slide[] {
 		d.topMerchant
 			? {
 					id: "place",
-					bg: "from-emerald-900 via-teal-800 to-plum-950",
-					ink: "light",
+					bg: "bg-(--tint-teal)",
+					ink: "dark",
 					body: (
 						<>
-							<Kicker>{t("Your favourite place")}</Kicker>
+							<Lead>{t("Your favourite place")}</Lead>
 							<Big>{d.topMerchant.name}</Big>
 							<Line>
 								{t(
@@ -236,34 +270,34 @@ export function buildSlides(d: Wrapped): Slide[] {
 			: null,
 		{
 			id: "rhythm",
-			bg: "from-plum-950 via-plum-900 to-emerald-900",
+			bg: "bg-plum-950",
 			ink: "light",
 			body: (
 				<>
-					<Kicker>{t("Your rhythm")}</Kicker>
+					<Lead>{t("Your rhythm")}</Lead>
 					<Big>
 						{t(d.noSpendDays === 1 ? "1 no-spend day" : "{n} no-spend days", {
 							n: d.noSpendDays,
 						})}
 					</Big>
 					<div
-						className="mt-6 flex h-4 overflow-hidden rounded-full bg-white/20"
+						className="mt-6 flex h-3 gap-0.5 overflow-hidden rounded-full bg-white/12"
 						aria-hidden="true"
 					>
 						<motion.span
-							className="bg-sky"
+							className="bg-(--tint-sky)"
 							initial={{ width: 0 }}
 							animate={{ width: `${(d.kinds.need / kindTotal) * 100}%` }}
 							transition={{ duration: 0.8 }}
 						/>
 						<motion.span
-							className="bg-marigold"
+							className="bg-(--tint-orange)"
 							initial={{ width: 0 }}
 							animate={{ width: `${(d.kinds.want / kindTotal) * 100}%` }}
 							transition={{ duration: 0.8, delay: 0.2 }}
 						/>
 						<motion.span
-							className="bg-jade"
+							className="bg-(--tint-teal)"
 							initial={{ width: 0 }}
 							animate={{ width: `${(d.kinds.saving / kindTotal) * 100}%` }}
 							transition={{ duration: 0.8, delay: 0.4 }}
@@ -284,18 +318,18 @@ export function buildSlides(d: Wrapped): Slide[] {
 		},
 		{
 			id: "personality",
-			bg: "from-marigold via-orange-300 to-coral",
+			bg: "bg-(--tint-orange)",
 			ink: "dark",
 			body: (
 				<>
-					<Kicker>
-						{d.inProgress ? t("So far you're") : t("This month you were")}
-					</Kicker>
 					<Rise delay={0.1}>
-						<span className="mt-3 block text-[5.5rem] leading-none">
-							{d.personality.emoji}
+						<span className="mb-5 block">
+							<PersonalityMark title={d.personality.title} />
 						</span>
 					</Rise>
+					<Lead>
+						{d.inProgress ? t("So far you're") : t("This month you were")}
+					</Lead>
 					<Big>{t(d.personality.title)}</Big>
 					<Line>{personalityLine(d)}</Line>
 				</>

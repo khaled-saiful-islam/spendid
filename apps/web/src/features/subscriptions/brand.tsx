@@ -206,10 +206,10 @@ export function BrandTile({
 			aria-hidden="true"
 			style={{ backgroundColor: color, color: ink }}
 			className={cn(
-				"grid shrink-0 place-items-center rounded-[28%] font-display font-extrabold shadow-[inset_0_-3px_0_rgb(0_0_0/0.18)]",
-				size === "sm" && "size-9 text-[0.72rem]",
+				"grid shrink-0 place-items-center rounded-[28%] font-display font-bold",
+				size === "sm" && "size-9 text-[0.78rem]",
 				size === "md" && "size-12 text-[0.9rem]",
-				size === "lg" && "size-16 text-[1.15rem]",
+				size === "lg" && "size-16 text-[1.05rem]",
 				className,
 			)}
 		>
@@ -252,13 +252,13 @@ export function dueLabel(
 }
 
 export const TONE_CLASS: Record<DueTone, string> = {
-	paid: "bg-jade/12 text-safe",
-	// Small text on a pink tint needs a deeper red than --over to stay readable (4.5:1).
+	paid: "bg-safe/12 text-safe",
+	// Small text on a red tint needs a deeper red than --over to stay readable (4.5:1).
 	overdue:
-		"bg-coral/14 text-[color-mix(in_oklab,var(--over)_80%,black)] dark:text-over",
+		"bg-over/12 text-[color-mix(in_oklab,var(--over)_80%,black)] dark:text-over",
 	today:
-		"bg-coral/14 text-[color-mix(in_oklab,var(--over)_80%,black)] dark:text-over",
-	soon: "bg-marigold/22 text-warn",
+		"bg-over/12 text-[color-mix(in_oklab,var(--over)_80%,black)] dark:text-over",
+	soon: "bg-warn/14 text-warn",
 	later: "bg-surface-2 text-ink-soft",
 };
 

@@ -61,8 +61,10 @@ function ShareSlide({ month, onDone }: { month: string; onDone: () => void }) {
 
 	return (
 		<div className="flex h-full flex-col items-center justify-center gap-5 px-6 text-white">
-			<p className="text-[1.6rem] font-bold">{t("Share your month")}</p>
-			<div className="aspect-[4/5] w-full max-w-[18rem] overflow-hidden rounded-panel bg-white/10 shadow-lift">
+			<p className="text-[1.6rem] font-bold tracking-[-0.02em]">
+				{t("Share your month")}
+			</p>
+			<div className="aspect-[4/5] w-full max-w-[18rem] overflow-hidden rounded-panel bg-white/10">
 				{url ? (
 					<img
 						src={url}
@@ -71,12 +73,12 @@ function ShareSlide({ month, onDone }: { month: string; onDone: () => void }) {
 					/>
 				) : null}
 			</div>
-			<label className="flex items-center gap-3 rounded-full bg-white/15 px-4 py-2 font-semibold">
+			<label className="flex min-h-11 items-center gap-3 rounded-full bg-white/12 px-4 py-2 font-medium">
 				<input
 					type="checkbox"
 					checked={hide}
 					onChange={(e) => setHide(e.target.checked)}
-					className="size-5 accent-[var(--color-marigold)]"
+					className="size-5 accent-[var(--accent)]"
 				/>
 				<EyeOff className="size-5" aria-hidden="true" /> {t("Hide amounts")}
 			</label>
@@ -85,7 +87,7 @@ function ShareSlide({ month, onDone }: { month: string; onDone: () => void }) {
 					<button
 						type="button"
 						onClick={() => void share()}
-						className="inline-flex h-12 items-center gap-2 rounded-full bg-marigold px-6 font-semibold text-plum-900 shadow-coin"
+						className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 font-semibold text-black"
 					>
 						<Share2 className="size-5" aria-hidden="true" /> {t("Share")}
 					</button>
@@ -96,8 +98,8 @@ function ShareSlide({ month, onDone }: { month: string; onDone: () => void }) {
 					disabled={!blob}
 					className={
 						canShareFile
-							? "inline-flex h-12 items-center gap-2 rounded-full border-2 border-white/40 px-5 font-semibold disabled:opacity-50"
-							: "inline-flex h-12 items-center gap-2 rounded-full bg-marigold px-6 font-semibold text-plum-900 shadow-coin disabled:opacity-50"
+							? "inline-flex h-12 items-center gap-2 rounded-full bg-white/15 px-5 font-semibold disabled:opacity-50"
+							: "inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 font-semibold text-black disabled:opacity-50"
 					}
 				>
 					<Download className="size-5" aria-hidden="true" /> {t("Download PDF")}
@@ -105,7 +107,7 @@ function ShareSlide({ month, onDone }: { month: string; onDone: () => void }) {
 				<button
 					type="button"
 					onClick={onDone}
-					className="h-12 rounded-full border-2 border-white/40 px-6 font-semibold"
+					className="h-12 rounded-full bg-white/15 px-6 font-semibold"
 				>
 					{t("Done")}
 				</button>
@@ -116,7 +118,8 @@ function ShareSlide({ month, onDone }: { month: string; onDone: () => void }) {
 
 /**
  * Money Wrapped: a full-screen story. Tap the right side (or →) for next, left (←) for back,
- * hold to pause. Advances by itself unless the person prefers reduced motion.
+ * hold to pause. Advances by itself unless the person prefers reduced motion. It always draws
+ * in the dark palette, so each slide's solid colour block reads the same in either theme.
  */
 export function WrappedStory({ month }: { month: string }) {
 	const navigate = useNavigate();
@@ -160,7 +163,8 @@ export function WrappedStory({ month }: { month: string }) {
 	const slide = slides[index];
 	return (
 		<div
-			className="fixed inset-0 z-[70] bg-plum-950"
+			data-theme="dark"
+			className="fixed inset-0 z-[70] bg-plum-950 text-white"
 			role="dialog"
 			aria-modal="true"
 			aria-label={t("Money Wrapped for {month}", { month: monthName(month) })}
@@ -168,20 +172,12 @@ export function WrappedStory({ month }: { month: string }) {
 			<AnimatePresence mode="popLayout">
 				<motion.div
 					key={slide?.id ?? "share"}
-					className={cn(
-						"absolute inset-0 bg-linear-to-br",
-						slide?.bg ?? "from-plum-950 via-plum-800 to-plum-700",
-					)}
-					initial={{ opacity: 0, scale: 1.04 }}
-					animate={{ opacity: 1, scale: 1 }}
+					className={cn("absolute inset-0", slide?.bg ?? "bg-plum-950")}
+					initial={{ opacity: 0 }}
+					animate={{ opacity: 1 }}
 					exit={{ opacity: 0 }}
-					transition={{ duration: 0.45 }}
-				>
-					<div
-						className="bg-scales pointer-events-none absolute inset-0 opacity-15"
-						aria-hidden="true"
-					/>
-				</motion.div>
+					transition={{ duration: 0.4 }}
+				/>
 			</AnimatePresence>
 
 			<div

@@ -69,7 +69,7 @@ export function RemoveSubscription({
 			className={cn(
 				"space-y-2",
 				variant === "sheet"
-					? "rounded-tile border-2 border-line p-3"
+					? "rounded-tile bg-surface-2 p-3"
 					: "w-full basis-full",
 			)}
 		>
@@ -102,7 +102,7 @@ export function RemoveSubscription({
 						setAsking(false);
 						setError(null);
 					}}
-					className="min-h-11 flex-1 rounded-full border-2 border-line px-4 py-2 leading-snug font-semibold"
+					className="min-h-11 flex-1 rounded-full border border-line bg-surface px-4 py-2 leading-snug font-semibold"
 				>
 					{t("Keep it")}
 				</button>

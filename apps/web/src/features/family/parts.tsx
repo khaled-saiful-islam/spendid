@@ -5,18 +5,13 @@ import {
 	SHARE_LEVELS,
 	type ShareLevel,
 } from "@spendid/shared";
+import { tintColor, tintStyle } from "@/components/money/CategoryIcon";
 import { t } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { formatMoment } from "@/lib/time";
 
-const GRADIENTS = [
-	"from-plum-500 to-sky",
-	"from-marigold to-coral",
-	"from-jade to-sky",
-	"from-coral to-plum-500",
-	"from-sky to-jade",
-	"from-marigold-deep to-plum-500",
-];
+/** Palette keys people are drawn in (the category colours). */
+const PERSON_TINTS = ["blue", "orange", "teal", "pink", "violet", "amber"];
 
 function hash(text: string): number {
 	let h = 0;
@@ -33,17 +28,20 @@ const initials = (name: string) =>
 		.join("") || "?";
 
 const AVATAR_SIZES = {
-	xs: "size-7 text-[0.65rem] ring-1",
+	xs: "size-7 text-[0.75rem] ring-1",
 	sm: "size-9 text-[0.8rem]",
 	md: "size-12 text-[1rem]",
 	lg: "size-20 text-[1.6rem]",
 };
 
-/** A person's own colour (as gradient classes), the same as their avatar. */
-export const personGradient = (seed: string): string =>
-	GRADIENTS[hash(seed) % GRADIENTS.length] ?? GRADIENTS[0] ?? "";
+const personTint = (seed: string): string =>
+	PERSON_TINTS[hash(seed) % PERSON_TINTS.length] ?? "blue";
 
-/** A person's colourful initials; the colour stays the same everywhere for them. */
+/** A person's own colour (a CSS colour value), the same as their avatar. */
+export const personColor = (seed: string): string =>
+	tintColor(personTint(seed));
+
+/** A person's initials on a wash of their own colour; the colour stays the same everywhere. */
 export function Avatar({
 	name,
 	seed,
@@ -59,11 +57,11 @@ export function Avatar({
 		<span
 			aria-hidden="true"
 			className={cn(
-				"grid shrink-0 place-items-center rounded-full bg-linear-to-br font-bold text-white shadow-sm ring-2 ring-surface",
-				GRADIENTS[hash(seed ?? name) % GRADIENTS.length],
+				"grid shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--tint)_16%,var(--surface))] font-semibold text-[color-mix(in_oklab,var(--tint)_62%,var(--ink))] ring-2 ring-surface",
 				AVATAR_SIZES[size],
 				className,
 			)}
+			style={tintStyle(personTint(seed ?? name))}
 		>
 			{initials(name)}
 		</span>
@@ -93,9 +91,9 @@ export function LevelPicker({
 					<label
 						key={level}
 						className={cn(
-							"flex cursor-pointer items-start gap-3 rounded-tile border-2 px-4 py-3 transition-colors",
+							"flex cursor-pointer items-start gap-3 rounded-tile border px-4 py-3 transition-colors",
 							on
-								? "border-plum-500 bg-plum-500/8"
+								? "border-accent bg-accent-soft"
 								: "border-line hover:bg-surface-2",
 						)}
 					>
@@ -105,7 +103,7 @@ export function LevelPicker({
 							value={level}
 							checked={on}
 							onChange={() => onChange(level)}
-							className="mt-1 size-5 shrink-0 accent-[var(--color-plum-500)]"
+							className="mt-1 size-5 shrink-0 accent-[var(--accent)]"
 						/>
 						<span className="min-w-0 flex-1">
 							<span className="block font-semibold">
@@ -124,7 +122,7 @@ export function LevelPicker({
 									key={l}
 									className={cn(
 										"w-1.5 rounded-full transition-colors",
-										j < i ? (on ? "bg-plum-500" : "bg-plum-300") : "bg-line",
+										j < i ? (on ? "bg-accent" : "bg-ink-faint") : "bg-line",
 									)}
 									style={{ height: `${8 + j * 5}px` }}
 								/>

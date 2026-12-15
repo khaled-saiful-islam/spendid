@@ -57,10 +57,10 @@ export function AnnounceTab() {
 		<div className="space-y-6">
 			<form
 				onSubmit={onSubmit}
-				className="space-y-4 rounded-panel border border-line bg-surface p-5"
+				className="space-y-4 rounded-panel bg-surface shadow-lift p-5"
 			>
 				<h2 className="flex items-center gap-2 text-[1.4rem] font-bold">
-					<Megaphone className="size-6 text-plum-500" aria-hidden="true" /> Send
+					<Megaphone className="size-6 text-accent" aria-hidden="true" /> Send
 					news
 				</h2>
 				<p className="text-ink-soft">
@@ -80,7 +80,7 @@ export function AnnounceTab() {
 						maxLength={2000}
 						rows={6}
 						onChange={(e) => setBody(e.target.value)}
-						className="w-full rounded-tile border-2 border-line bg-surface px-4 py-3 outline-none focus:border-plum-500"
+						className="w-full rounded-tile border border-line bg-surface px-4 py-3 outline-none focus:border-accent focus:ring-4 focus:ring-accent/15"
 					/>
 				</label>
 				<MaybeAlert tone="error" message={error} />
@@ -95,14 +95,14 @@ export function AnnounceTab() {
 				{data.length === 0 ? (
 					<p className="text-ink-soft">Nothing sent yet.</p>
 				) : (
-					<ul className="divide-y divide-line rounded-panel border border-line bg-surface">
+					<ul className="divide-y divide-line rounded-panel bg-surface shadow-lift">
 						{data.map((a) => (
 							<li
 								key={a.id}
 								className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3"
 							>
 								<span className="font-semibold break-words">{a.subject}</span>
-								<span className="text-[0.88rem] text-ink-soft">
+								<span className="text-[0.92rem] text-ink-soft">
 									{a.recipients} {a.recipients === 1 ? "person" : "people"},{" "}
 									{formatMoment(a.createdAt, {
 										day: "numeric",

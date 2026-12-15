@@ -6,10 +6,10 @@ import { cn } from "@/lib/cn";
 import { currencyOptions, currencySymbol, METHODS } from "./options";
 
 const selectClass =
-	"h-13 w-full appearance-none rounded-tile border-2 border-line bg-surface bg-[length:1.1rem] bg-[right_1rem_center] bg-no-repeat px-4 pr-11 text-[1.02rem] outline-none focus:border-plum-500 disabled:opacity-60";
+	"h-13 w-full appearance-none rounded-tile border border-line bg-surface bg-[length:1.1rem] bg-[right_1rem_center] bg-no-repeat px-4 pr-11 text-[1.02rem] outline-none focus:border-accent focus:ring-4 focus:ring-accent/15 disabled:opacity-60";
 const chevron = {
 	backgroundImage:
-		"url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a4fc4' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
+		"url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2362626d' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
 };
 
 interface PlaceStepProps {
@@ -92,10 +92,10 @@ export function PlaceStep({
 						<label
 							key={value}
 							className={cn(
-								"flex h-13 cursor-pointer items-center justify-center rounded-tile border-2 font-medium transition-colors has-focus-visible:outline-3 has-focus-visible:outline-marigold",
+								"flex h-13 cursor-pointer items-center justify-center rounded-tile border font-medium transition-colors has-focus-visible:outline-3 has-focus-visible:outline-accent",
 								locale === value
-									? "border-plum-500 bg-plum-500/10"
-									: "border-line",
+									? "border-accent bg-accent-soft text-accent"
+									: "border-line hover:bg-surface-2",
 							)}
 						>
 							<input
@@ -171,10 +171,10 @@ export function MethodStep({ value, onChange }: MethodStepProps) {
 					<label
 						key={m.id}
 						className={cn(
-							"block w-full cursor-pointer rounded-panel border-2 p-4 text-left transition-[border-color,background-color,transform] active:scale-[0.99] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-marigold",
+							"block w-full cursor-pointer rounded-panel border p-4 text-left transition-[border-color,background-color,transform] active:scale-[0.99] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent",
 							selected
-								? "border-plum-500 bg-plum-500/8"
-								: "border-line bg-surface hover:border-plum-300",
+								? "border-accent bg-accent-soft"
+								: "border-line bg-surface hover:bg-surface-2/60",
 						)}
 					>
 						<input
@@ -186,15 +186,13 @@ export function MethodStep({ value, onChange }: MethodStepProps) {
 							className="sr-only"
 						/>
 						<span className="flex items-start justify-between gap-3">
-							<span className="font-display text-[1.3rem] font-bold">
-								{m.title}
-							</span>
+							<span className="text-[1.05rem] font-semibold">{m.title}</span>
 							<span
 								className={cn(
-									"grid size-7 shrink-0 place-items-center rounded-full border-2",
+									"grid size-6 shrink-0 place-items-center rounded-full",
 									selected
-										? "border-plum-500 bg-plum-500 text-white dark:text-plum-950"
-										: "border-line",
+										? "bg-accent text-white"
+										: "ring-1 ring-ink/25 ring-inset",
 								)}
 								aria-hidden="true"
 							>
@@ -205,7 +203,7 @@ export function MethodStep({ value, onChange }: MethodStepProps) {
 							{m.body}
 						</span>
 						<span
-							className="mt-3 flex h-3 overflow-hidden rounded-full"
+							className="mt-3 flex h-2.5 gap-0.5 overflow-hidden rounded-full"
 							aria-hidden="true"
 						>
 							{m.bars.map((b) => (

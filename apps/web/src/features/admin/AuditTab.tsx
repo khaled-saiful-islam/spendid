@@ -24,7 +24,7 @@ export function AuditTab() {
 			</p>
 		);
 	return (
-		<ol className="divide-y divide-line rounded-panel border border-line bg-surface">
+		<ol className="divide-y divide-line rounded-panel bg-surface shadow-lift">
 			{data.map((e) => (
 				<li
 					key={e.id}

@@ -16,12 +16,12 @@ const STROKE = 14;
 
 /** Ring color tells the story before the number does. */
 function tone(ratio: number): string {
-	if (ratio > 0.35) return "var(--color-jade)";
-	if (ratio > 0.1) return "var(--color-marigold)";
-	return "var(--color-coral)";
+	if (ratio > 0.35) return "var(--safe)";
+	if (ratio > 0.1) return "var(--warn)";
+	return "var(--over)";
 }
 
-/** The coin dial: how much of today's safe-to-spend is left. */
+/** The coin dial (the same blue coin as the add button): how much of today's safe-to-spend is left. */
 export function SafeDial({
 	remainingMinor,
 	allowanceMinor,
@@ -43,9 +43,9 @@ export function SafeDial({
 			>
 				<defs>
 					<radialGradient id={faceId} cx="35%" cy="30%" r="80%">
-						<stop offset="0%" stopColor="#FFD27A" />
-						<stop offset="60%" stopColor="#FFB224" />
-						<stop offset="100%" stopColor="#F59300" />
+						<stop offset="0%" stopColor="#6B9BFA" />
+						<stop offset="60%" stopColor="var(--color-coin)" />
+						<stop offset="100%" stopColor="#1D4ED8" />
 					</radialGradient>
 				</defs>
 				<circle
@@ -53,7 +53,7 @@ export function SafeDial({
 					cy="100"
 					r={R}
 					fill="none"
-					stroke="var(--line)"
+					stroke="var(--surface-2)"
 					strokeWidth={STROKE}
 				/>
 				<motion.circle
@@ -73,13 +73,14 @@ export function SafeDial({
 					cy="100"
 					r={R - 31}
 					fill="none"
-					stroke="#2A1446"
-					strokeOpacity=".22"
+					stroke="#FFFFFF"
+					strokeOpacity=".4"
 					strokeWidth="3"
 					strokeDasharray="2 6"
+					strokeLinecap="round"
 				/>
 			</svg>
-			<div className="absolute inset-0 grid place-content-center text-center text-plum-900">
+			<div className="absolute inset-0 grid place-content-center text-center text-white">
 				<span className={cn("num leading-none font-extrabold", "text-[17cqw]")}>
 					{percent}%
 				</span>

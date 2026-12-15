@@ -29,7 +29,7 @@ function Bar({
 	return (
 		<div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-2">
 			<motion.div
-				className={cn("h-full rounded-full", ratio > 1 ? "bg-coral" : tone)}
+				className={cn("h-full rounded-full", ratio > 1 ? "bg-over" : tone)}
 				initial={{ width: 0 }}
 				animate={{ width: `${Math.min(ratio, 1) * 100}%` }}
 				transition={{ type: "spring", stiffness: 80, damping: 18 }}
@@ -88,9 +88,14 @@ export function CategoryBudgets({
 		<div className="space-y-3">
 			{zeroBased && summary.incomeMinor !== null && (
 				<p
+					data-money
 					className={cn(
 						"rounded-tile px-3.5 py-2.5 text-[0.92rem] font-medium",
-						unassigned === 0 ? "bg-jade/12 text-safe" : "bg-marigold/15",
+						unassigned === 0
+							? "bg-safe/12 text-safe"
+							: unassigned > 0
+								? "bg-warn/14 text-warn"
+								: "bg-over/12 text-over",
 					)}
 				>
 					{unassigned === 0
@@ -130,24 +135,26 @@ export function CategoryBudgets({
 											limit ? (limit / 10 ** minorDigits(cur)).toString() : "",
 										);
 									}}
-									className="num shrink-0 rounded-full px-3 py-1.5 text-right text-[0.92rem] hover:bg-surface-2"
+									className="num min-h-10 shrink-0 rounded-full px-3 py-1.5 text-right text-[0.92rem] hover:bg-surface-2"
 								>
 									{limit ? (
 										<>
-											<strong>{formatMinor(spent, cur)}</strong>{" "}
-											<span className="text-ink-soft">
+											<span data-money className="font-semibold">
+												{formatMinor(spent, cur)}
+											</span>{" "}
+											<span data-money className="text-ink-soft">
 												{t("of {amount}", { amount: formatMinor(limit, cur) })}
 											</span>
 										</>
 									) : (
-										<span className="font-semibold text-plum-500">
+										<span className="font-semibold text-accent">
 											{t("Set limit")}
 										</span>
 									)}
 								</button>
 							</div>
 							{limit ? (
-								<Bar spent={spent} target={limit} tone="bg-plum-500" />
+								<Bar spent={spent} target={limit} tone="bg-accent" />
 							) : null}
 							{open && (
 								<form
@@ -176,11 +183,11 @@ export function CategoryBudgets({
 										onChange={(e) =>
 											setValue(e.target.value.replace(/[^\d.,]/g, ""))
 										}
-										className="num h-11 min-w-0 flex-1 rounded-full border-2 border-line bg-bg px-4 outline-none focus:border-plum-500"
+										className="num h-11 min-w-0 flex-1 rounded-full border border-line bg-surface px-4 outline-none transition-[border-color,box-shadow] focus:border-accent focus:ring-4 focus:ring-accent/15"
 									/>
 									<button
 										type="submit"
-										className="h-11 shrink-0 rounded-full bg-plum-900 px-5 font-semibold text-plum-50 dark:bg-plum-50 dark:text-plum-900"
+										className="h-11 shrink-0 rounded-full bg-accent px-5 font-semibold text-white hover:bg-accent/90"
 									>
 										{t("Save")}
 									</button>

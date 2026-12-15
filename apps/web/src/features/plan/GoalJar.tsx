@@ -4,11 +4,18 @@ import { useId } from "react";
 interface GoalJarProps {
 	ratio: number;
 	emoji: string;
+	/** The liquid's colour (a CSS colour); the accent by default. */
+	fill?: string;
 	className?: string;
 }
 
 /** A glass jar whose liquid rises with progress; the surface gently waves. */
-export function GoalJar({ ratio, emoji, className }: GoalJarProps) {
+export function GoalJar({
+	ratio,
+	emoji,
+	fill = "var(--accent)",
+	className,
+}: GoalJarProps) {
 	const clip = useId();
 	const reduce = useReducedMotion();
 	const level = Math.min(1, Math.max(0, ratio));
@@ -38,11 +45,11 @@ export function GoalJar({ ratio, emoji, className }: GoalJarProps) {
 				<motion.g
 					initial={{ y: 84 }}
 					animate={{ y: top - 34 }}
-					transition={{ type: "spring", stiffness: 50, damping: 14 }}
+					transition={{ type: "spring", stiffness: 50, damping: 15 }}
 				>
 					<motion.path
 						d="M-40 34 q15 -7 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 v100 h-180z"
-						fill="var(--color-marigold)"
+						fill={fill}
 						animate={reduce ? undefined : { x: [0, -60] }}
 						transition={{
 							repeat: Number.POSITIVE_INFINITY,
@@ -56,12 +63,12 @@ export function GoalJar({ ratio, emoji, className }: GoalJarProps) {
 				d="M22 34 h56 a8 8 0 0 1 8 8 v66 a12 12 0 0 1 -12 12 h-48 a12 12 0 0 1 -12 -12 v-66 a8 8 0 0 1 8 -8z"
 				fill="none"
 				stroke="var(--color-plum-300)"
-				strokeWidth="3"
+				strokeWidth="2.5"
 			/>
 			<path
 				d="M30 46 v40"
 				stroke="white"
-				strokeOpacity=".5"
+				strokeOpacity=".35"
 				strokeWidth="4"
 				strokeLinecap="round"
 			/>

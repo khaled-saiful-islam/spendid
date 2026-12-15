@@ -5,7 +5,7 @@ type Variant = "coin" | "ink" | "ghost";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-	coin: "bg-marigold text-plum-900 shadow-coin hover:bg-marigold-deep",
+	coin: "bg-accent text-white hover:bg-marigold-deep",
 	ink: "bg-plum-900 text-plum-50 hover:bg-plum-800 dark:bg-plum-50 dark:text-plum-900 dark:hover:bg-white",
 	ghost: "bg-transparent text-ink hover:bg-surface-2",
 };

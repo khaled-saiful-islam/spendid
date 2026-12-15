@@ -139,7 +139,7 @@ function BudgetBody({ action }: { action: ActionOf<"budget"> }) {
 			</p>
 			<div className="h-2.5 overflow-hidden rounded-full bg-surface-2">
 				<motion.div
-					className={cn("h-full rounded-full", over ? "bg-coral" : "bg-jade")}
+					className={cn("h-full rounded-full", over ? "bg-over" : "bg-safe")}
 					initial={{ width: reduce ? `${share * 100}%` : 0 }}
 					animate={{ width: `${share * 100}%` }}
 					transition={{ duration: 0.8, ease: "easeOut" }}
@@ -165,7 +165,7 @@ function WishBody({ action }: { action: ActionOf<"wish"> }) {
 	return (
 		<Row
 			visual={
-				<IconTile tone="marigold">
+				<IconTile>
 					<Hourglass className="size-8" aria-hidden="true" />
 				</IconTile>
 			}

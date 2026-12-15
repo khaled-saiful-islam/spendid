@@ -16,7 +16,13 @@ interface ListeningOrbProps {
 	label: string;
 }
 
-/** A marigold coin that breathes with your voice; rings turn jade once speech is heard. */
+/** Resting size of the level disc behind the mic, as a share of its full size. */
+const REST = 0.62;
+
+/**
+ * The mic: a blue button with a soft disc behind it that swells with your voice (a level
+ * meter) and deepens once speech is heard. A thin ring turns while the note is read.
+ */
 export function ListeningOrb({
 	loudness,
 	hearing,
@@ -25,35 +31,26 @@ export function ListeningOrb({
 	label,
 }: ListeningOrbProps) {
 	const reduce = useReducedMotion();
-	const smooth = useSpring(loudness, { stiffness: 260, damping: 22 });
-	const inner = useTransform(smooth, (v) => 1 + v * 0.18);
-	const ring1 = useTransform(smooth, (v) => 1.15 + v * 0.55);
-	const ring2 = useTransform(smooth, (v) => 1.3 + v * 0.9);
-	const ringClass = cn(
-		"absolute inset-0 rounded-full border-4 transition-colors duration-300",
-		hearing ? "border-jade/60" : "border-marigold/40",
+	const smooth = useSpring(loudness, { stiffness: 260, damping: 24 });
+	const level = useTransform(
+		smooth,
+		(v) => REST + Math.min(1, Math.max(0, v)) * (1 - REST),
 	);
 
 	return (
-		<div className="relative mx-auto grid size-44 place-items-center">
-			{!reduce && (
-				<>
-					<motion.span
-						aria-hidden="true"
-						className={ringClass}
-						style={{ scale: ring2, opacity: 0.35 }}
-					/>
-					<motion.span
-						aria-hidden="true"
-						className={ringClass}
-						style={{ scale: ring1, opacity: 0.6 }}
-					/>
-				</>
-			)}
+		<div className="relative mx-auto grid size-40 place-items-center">
+			<motion.span
+				aria-hidden="true"
+				className={cn(
+					"absolute inset-0 rounded-full transition-colors duration-300",
+					hearing ? "bg-accent/20" : "bg-accent-soft",
+				)}
+				style={{ scale: reduce ? 0.8 : level }}
+			/>
 			{busy && !reduce && (
 				<motion.span
 					aria-hidden="true"
-					className="absolute inset-[-10px] rounded-full border-4 border-transparent border-t-plum-500"
+					className="absolute size-28 rounded-full border-2 border-accent/20 border-t-accent"
 					animate={{ rotate: 360 }}
 					transition={{
 						repeat: Number.POSITIVE_INFINITY,
@@ -66,11 +63,10 @@ export function ListeningOrb({
 				type="button"
 				onClick={onClick}
 				aria-label={label}
-				style={{ scale: reduce ? 1 : inner }}
-				whileTap={{ scale: 0.92 }}
-				className="relative grid size-36 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#FFD27A,#FFB224_60%,#F59300)] text-plum-900 shadow-coin"
+				whileTap={{ scale: 0.94 }}
+				className="relative grid size-24 place-items-center rounded-full bg-accent text-white transition-colors hover:bg-accent/90"
 			>
-				<Mic className="size-14" strokeWidth={2.2} aria-hidden="true" />
+				<Mic className="size-10" strokeWidth={2} aria-hidden="true" />
 			</motion.button>
 		</div>
 	);

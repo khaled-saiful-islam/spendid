@@ -2,6 +2,7 @@ import type {
 	BudgetInput,
 	BudgetLine,
 	Category,
+	CategoryInput,
 	Goal,
 	GoalInput,
 	Summary,
@@ -28,12 +29,11 @@ const json = (method: string, body?: unknown): RequestInit => ({
 
 export const categoriesQuery = queryOptions({
 	queryKey: ["categories"],
-	// Category names show in the app language (names with no translation stay as they are).
+	// Default names show in the app language; a person's own names stay exactly as typed.
 	queryFn: async () =>
-		(await api<Category[]>("/api/categories")).map((c) => ({
-			...c,
-			name: t(c.name),
-		})),
+		(await api<Category[]>("/api/categories")).map((c) =>
+			c.own ? c : { ...c, name: t(c.name) },
+		),
 	staleTime: Number.POSITIVE_INFINITY,
 });
 
@@ -43,8 +43,8 @@ export const summaryQuery = queryOptions({
 	staleTime: 15_000,
 });
 
-/** Expenses per page in lists (Activity, a day's expenses). */
-export const PAGE_SIZE = 15;
+/** Expenses per page in lists (Activity, a day's expenses); more load only on "Show more". */
+export const PAGE_SIZE = 20;
 
 export interface ActivityFilters {
 	categoryId?: string;
@@ -109,6 +109,12 @@ export const moneyApi = {
 	depositGoal: (id: string, amountMinor: number) =>
 		api<Goal>(`/api/goals/${id}/deposit`, json("POST", { amountMinor })),
 	archiveGoal: (id: string) => api<null>(`/api/goals/${id}`, json("DELETE")),
+	createCategory: (input: CategoryInput) =>
+		api<Category>("/api/categories", json("POST", input)),
+	updateCategory: (id: string, input: CategoryInput) =>
+		api<Category>(`/api/categories/${id}`, json("PUT", input)),
+	deleteCategory: (id: string) =>
+		api<null>(`/api/categories/${id}`, json("DELETE")),
 };
 
 /** After any money change: refresh the numbers that depend on it. */

@@ -73,7 +73,7 @@ export function PasskeyPanel() {
 	return (
 		<section
 			aria-labelledby="lock-heading"
-			className="rounded-panel border border-line bg-surface p-5 sm:p-6"
+			className="rounded-panel bg-surface shadow-lift p-5 sm:p-6"
 		>
 			<SectionHeader
 				id="lock-heading"
@@ -92,7 +92,7 @@ export function PasskeyPanel() {
 						{passkeys.map((p) => (
 							<li
 								key={p.id}
-								className="flex items-center gap-3 rounded-tile bg-bg px-4 py-3"
+								className="flex items-center gap-3 rounded-tile bg-surface-2 px-4 py-3"
 							>
 								<KeyRound
 									className="size-5 shrink-0 text-ink-soft"
@@ -117,7 +117,7 @@ export function PasskeyPanel() {
 									aria-label={t("Remove passkey {name}", {
 										name: p.name ?? "",
 									})}
-									className="grid size-11 place-items-center rounded-full text-ink-soft hover:bg-coral/12 hover:text-over"
+									className="grid size-11 place-items-center rounded-full text-ink-soft hover:bg-over/12 hover:text-over"
 								>
 									<Trash2 className="size-5" />
 								</button>
@@ -128,7 +128,11 @@ export function PasskeyPanel() {
 				<button
 					type="button"
 					onClick={add}
-					className={buttonClass("ghost", "md", "w-full border-2 border-line")}
+					className={buttonClass(
+						"ghost",
+						"md",
+						"w-full bg-accent-soft text-accent hover:bg-accent-soft/70",
+					)}
 				>
 					<Fingerprint className="size-5" aria-hidden="true" />
 					{passkeys.length > 0
@@ -139,7 +143,7 @@ export function PasskeyPanel() {
 				<label
 					className={cn(
 						"flex items-center justify-between gap-4 rounded-tile px-4 py-3",
-						passkeys.length === 0 ? "opacity-50" : "bg-bg",
+						passkeys.length === 0 ? "opacity-50" : "bg-surface-2",
 					)}
 				>
 					<span>
@@ -163,7 +167,7 @@ export function PasskeyPanel() {
 					/>
 					<span
 						aria-hidden="true"
-						className="relative h-8 w-14 shrink-0 rounded-full bg-line transition-colors peer-checked:bg-jade peer-focus-visible:outline-3 peer-focus-visible:outline-marigold after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-6"
+						className="relative h-8 w-14 shrink-0 rounded-full bg-ink/20 transition-colors peer-checked:bg-accent peer-focus-visible:outline-3 peer-focus-visible:outline-accent after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-6"
 					/>
 				</label>
 			</div>

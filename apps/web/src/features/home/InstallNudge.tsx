@@ -1,12 +1,10 @@
 import { Download, Smartphone, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { TINTS } from "@/components/money/CategoryIcon";
 import { InstallSheet } from "@/components/system/InstallSheet";
 import { buttonClass } from "@/components/ui/Button";
 import { toast } from "@/components/ui/Toast";
 import { t } from "@/i18n";
-import { cn } from "@/lib/cn";
 import { useInstall } from "@/lib/install";
 
 const KEY = "spendid-install-nudge";
@@ -57,15 +55,8 @@ export function InstallNudge() {
 						initial={{ opacity: 0, y: -8 }}
 						animate={{ opacity: 1, y: 0 }}
 						exit={{ opacity: 0, height: 0, marginTop: 0 }}
-						className="relative overflow-hidden rounded-panel border border-line bg-surface p-4"
+						className="relative overflow-hidden rounded-panel bg-surface p-4 shadow-lift"
 					>
-						<span
-							aria-hidden="true"
-							className={cn(
-								"pointer-events-none absolute inset-0 bg-linear-to-br opacity-[0.16] dark:opacity-[0.12]",
-								TINTS.amber,
-							)}
-						/>
 						<button
 							type="button"
 							onClick={notNow}

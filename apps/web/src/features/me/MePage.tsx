@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Languages, LogOut, Wallet } from "lucide-react";
 import { LanguageSwitch } from "@/components/system/LanguageSwitch";
-import { buttonClass } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { dateLocale, t } from "@/i18n";
@@ -72,12 +71,14 @@ export function MePage({ me }: { me: Me }) {
 				] as [string, string][])),
 		[t("Budget style"), method],
 	];
+	// Amounts blur with "Hide money"; the other settings stay readable.
+	const moneyRows = new Set([t("Salary this cycle"), t("Monthly income")]);
 
 	return (
 		<div className="space-y-5">
 			<PageHeader
 				lead={
-					<span className="grid size-12 shrink-0 place-items-center rounded-full bg-marigold font-display text-[1.15rem] font-extrabold text-plum-900">
+					<span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent-soft text-[1.05rem] font-semibold text-accent">
 						{initials(user.name)}
 					</span>
 				}
@@ -87,7 +88,7 @@ export function MePage({ me }: { me: Me }) {
 
 			<section
 				aria-labelledby="money-heading"
-				className="rounded-panel border border-line bg-surface p-5 sm:p-6"
+				className="rounded-panel bg-surface shadow-lift p-5 sm:p-6"
 			>
 				<SectionHeader
 					id="money-heading"
@@ -98,7 +99,7 @@ export function MePage({ me }: { me: Me }) {
 						<Link
 							to="/onboarding"
 							search={{ edit: true }}
-							className={buttonClass("ghost", "md", "border-2 border-line")}
+							className="inline-flex min-h-10 items-center gap-0.5 rounded-full px-2 text-[0.92rem] font-medium text-accent hover:bg-accent-soft"
 						>
 							{t("Change")}
 						</Link>
@@ -111,7 +112,12 @@ export function MePage({ me }: { me: Me }) {
 							className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-3"
 						>
 							<dt className="text-ink-soft">{label}</dt>
-							<dd className="font-semibold">{value}</dd>
+							<dd
+								data-money={moneyRows.has(label) || undefined}
+								className="font-semibold"
+							>
+								{value}
+							</dd>
 						</div>
 					))}
 				</dl>
@@ -119,7 +125,7 @@ export function MePage({ me }: { me: Me }) {
 
 			<section
 				aria-labelledby="language-heading"
-				className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-line bg-surface p-5 sm:p-6"
+				className="flex flex-wrap items-center justify-between gap-3 rounded-panel bg-surface shadow-lift p-5 sm:p-6"
 			>
 				<SectionHeader
 					id="language-heading"
@@ -143,7 +149,7 @@ export function MePage({ me }: { me: Me }) {
 			<button
 				type="button"
 				onClick={signOut}
-				className={buttonClass("ghost", "lg", "w-full border-2 border-line")}
+				className="flex h-13 w-full items-center justify-center gap-2 rounded-panel bg-surface font-semibold text-over shadow-lift transition-colors hover:bg-surface-2"
 			>
 				<LogOut className="size-5" aria-hidden="true" /> {t("Sign out")}
 			</button>

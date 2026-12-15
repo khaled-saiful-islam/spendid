@@ -1,11 +1,17 @@
+import type { CategoryIconName, CategoryTint } from "@spendid/shared";
 import {
 	Baby,
+	BookOpen,
+	Briefcase,
 	Bus,
 	Car,
+	Coffee,
 	Coins,
 	Dumbbell,
 	FileText,
+	Flower2,
 	Fuel,
+	Gamepad2,
 	Gift,
 	GraduationCap,
 	HandHeart,
@@ -13,14 +19,19 @@ import {
 	House,
 	Landmark,
 	Laptop,
+	Leaf,
 	type LucideIcon,
 	Motorbike,
+	Music,
 	PawPrint,
+	PiggyBank,
 	Plane,
 	ReceiptText,
 	Repeat,
+	Scissors,
 	Shapes,
 	ShieldCheck,
+	Shirt,
 	ShoppingBag,
 	ShoppingBasket,
 	Smartphone,
@@ -29,72 +40,102 @@ import {
 	UtensilsCrossed,
 	Wrench,
 } from "lucide-react";
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/cn";
 
 /** Explicit map keeps the bundle small (no "import every icon"). */
-const ICONS: Record<string, LucideIcon> = {
-	Baby,
+export const CATEGORY_ICON_COMPONENTS: Record<
+	CategoryIconName | "Motorbike" | "ReceiptText",
+	LucideIcon
+> = {
+	Shapes,
+	ShoppingBasket,
+	UtensilsCrossed,
+	Coffee,
 	Bus,
 	Car,
-	Coins,
-	Dumbbell,
-	FileText,
 	Fuel,
-	Gift,
-	GraduationCap,
-	HandHeart,
-	HeartPulse,
 	House,
-	Landmark,
-	Laptop,
-	Motorbike,
-	PawPrint,
-	Plane,
-	ReceiptText,
-	Repeat,
-	Shapes,
-	ShieldCheck,
-	ShoppingBag,
-	ShoppingBasket,
-	Smartphone,
-	Sparkles,
-	Ticket,
-	UtensilsCrossed,
 	Wrench,
+	ShoppingBag,
+	Shirt,
+	Laptop,
+	Smartphone,
+	HeartPulse,
+	Dumbbell,
+	ShieldCheck,
+	Landmark,
+	Ticket,
+	Gamepad2,
+	Music,
+	Repeat,
+	Plane,
+	GraduationCap,
+	BookOpen,
+	Baby,
+	PawPrint,
+	Gift,
+	HandHeart,
+	Sparkles,
+	Scissors,
+	FileText,
+	Coins,
+	PiggyBank,
+	Briefcase,
+	Leaf,
+	Flower2,
+	Motorbike,
+	ReceiptText,
 };
 
-/** Each category's own gradient — the colour carries meaning across the app. */
+const ICONS: Record<string, LucideIcon> = CATEGORY_ICON_COMPONENTS;
+
+/**
+ * Class strings per palette key: a soft wash of the colour with the colour as ink. Older markup
+ * pairs these with gradient utilities; with no gradient stops the wash is what shows.
+ */
 export const TINTS: Record<string, string> = {
-	orange: "from-orange-300 to-rose-400",
-	lime: "from-lime-300 to-emerald-500",
-	sky: "from-sky-300 to-indigo-400",
-	amber: "from-amber-200 to-orange-400",
-	teal: "from-teal-300 to-cyan-500",
-	rose: "from-rose-300 to-red-400",
-	pink: "from-pink-300 to-fuchsia-500",
-	violet: "from-violet-300 to-purple-500",
-	indigo: "from-indigo-300 to-violet-500",
-	cyan: "from-cyan-300 to-sky-500",
-	blue: "from-blue-300 to-indigo-500",
-	fuchsia: "from-fuchsia-300 to-pink-500",
-	red: "from-red-300 to-rose-500",
-	purple: "from-purple-300 to-fuchsia-500",
-	slate: "from-slate-300 to-slate-500",
+	orange: "tint-wash [--tint:var(--tint-orange)]",
+	amber: "tint-wash [--tint:var(--tint-amber)]",
+	lime: "tint-wash [--tint:var(--tint-lime)]",
+	teal: "tint-wash [--tint:var(--tint-teal)]",
+	cyan: "tint-wash [--tint:var(--tint-cyan)]",
+	sky: "tint-wash [--tint:var(--tint-sky)]",
+	blue: "tint-wash [--tint:var(--tint-blue)]",
+	indigo: "tint-wash [--tint:var(--tint-indigo)]",
+	violet: "tint-wash [--tint:var(--tint-violet)]",
+	purple: "tint-wash [--tint:var(--tint-purple)]",
+	fuchsia: "tint-wash [--tint:var(--tint-fuchsia)]",
+	pink: "tint-wash [--tint:var(--tint-pink)]",
+	rose: "tint-wash [--tint:var(--tint-rose)]",
+	red: "tint-wash [--tint:var(--tint-red)]",
+	slate: "tint-wash [--tint:var(--tint-slate)]",
 };
+
+/** The CSS colour of a category's palette key (follows the theme). */
+export function tintColor(tint?: string): string {
+	return `var(--tint-${tint ?? "slate"}, var(--tint-slate))`;
+}
+
+/** Sets `--tint` so `tint-wash`, `bg-(--tint)` and `text-(--tint)` use the category's colour. */
+export function tintStyle(tint?: string): CSSProperties {
+	return { "--tint": tintColor(tint) } as CSSProperties;
+}
 
 interface CategoryIconProps {
 	icon?: string;
-	tint?: string;
+	tint?: CategoryTint | string;
 	size?: "sm" | "md" | "lg";
 	className?: string;
 }
 
 const SIZES = {
 	sm: "size-8 [&_svg]:size-4",
-	md: "size-11 [&_svg]:size-5",
-	lg: "size-14 [&_svg]:size-7",
+	md: "size-10 [&_svg]:size-[1.15rem]",
+	lg: "size-12 [&_svg]:size-6",
 };
 
+/** A category's line icon on a soft wash of its own colour. */
 export function CategoryIcon({
 	icon,
 	tint,
@@ -105,14 +146,14 @@ export function CategoryIcon({
 	return (
 		<span
 			className={cn(
-				"grid shrink-0 place-items-center rounded-full bg-linear-to-br text-plum-900 shadow-sm",
-				TINTS[tint ?? "slate"] ?? TINTS.slate,
+				"tint-wash grid shrink-0 place-items-center rounded-full",
 				SIZES[size],
 				className,
 			)}
+			style={tintStyle(tint)}
 			aria-hidden="true"
 		>
-			<Icon strokeWidth={2.2} />
+			<Icon strokeWidth={2} />
 		</span>
 	);
 }

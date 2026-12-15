@@ -173,15 +173,15 @@ export function PlanSheet({
 				<form onSubmit={onSubmit} noValidate className="space-y-5">
 					<fieldset className="space-y-2">
 						<legend className="font-semibold">{t("Budget period")}</legend>
-						<div className="grid grid-cols-2 gap-2">
+						<div className="grid grid-cols-2 gap-1 rounded-full bg-surface-2 p-1">
 							{(["month", "cycle"] as const).map((kind) => (
 								<label
 									key={kind}
 									className={cn(
-										"grid min-h-11 cursor-pointer place-items-center rounded-full border-2 px-3 py-2 text-center leading-snug font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-marigold",
+										"grid min-h-11 cursor-pointer place-items-center rounded-full px-3 py-2 text-center text-[0.95rem] leading-snug font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent",
 										draft.period === kind
-											? "border-plum-500 bg-plum-500/10"
-											: "border-line",
+											? "bg-surface text-ink shadow-lift dark:bg-plum-700"
+											: "text-ink-soft hover:text-ink",
 									)}
 								>
 									<input
@@ -242,6 +242,7 @@ export function PlanSheet({
 
 					<p
 						aria-live="polite"
+						data-money
 						className="rounded-tile bg-surface-2 px-4 py-3 text-[0.95rem]"
 					>
 						{daily === null

@@ -51,7 +51,7 @@ export function CaptureHost() {
 					{MODES.map(({ id, icon: Icon, title, hint, ready }) => {
 						const content = (
 							<>
-								<span className="grid size-12 shrink-0 place-items-center rounded-full bg-marigold text-plum-900">
+								<span className="grid size-12 shrink-0 place-items-center rounded-full bg-marigold text-white">
 									<Icon className="size-6" aria-hidden="true" />
 								</span>
 								<span className="min-w-0 flex-1">

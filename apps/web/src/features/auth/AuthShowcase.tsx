@@ -1,7 +1,6 @@
-import { Bus, Coffee, ShoppingBasket, Utensils } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
-import { TINTS } from "@/components/money/CategoryIcon";
+import { CategoryIcon } from "@/components/money/CategoryIcon";
 import { CountUp } from "@/components/money/CountUp";
 import { SafeDial } from "@/components/money/SafeDial";
 import { t } from "@/i18n";
@@ -11,17 +10,17 @@ const DAY_MINOR = 6000;
 
 /** A small, believable day: each purchase comes off today's amount as it happens. */
 const DAY = [
-	{ name: "Teh tarik", minor: 350, Icon: Coffee, tint: "amber" },
-	{ name: "Grab to work", minor: 900, Icon: Bus, tint: "sky" },
-	{ name: "Nasi lemak", minor: 850, Icon: Utensils, tint: "orange" },
-	{ name: "Groceries", minor: 1480, Icon: ShoppingBasket, tint: "lime" },
+	{ name: "Teh tarik", minor: 350, icon: "Coffee", tint: "amber" },
+	{ name: "Grab to work", minor: 900, icon: "Bus", tint: "sky" },
+	{ name: "Nasi lemak", minor: 850, icon: "UtensilsCrossed", tint: "orange" },
+	{ name: "Groceries", minor: 1480, icon: "ShoppingBasket", tint: "lime" },
 ] as const;
 
 const STEP_MS = 2300;
 
 /**
- * Spendid working, before you've signed in: today's safe-to-spend and the coin dial react
- * as a day's purchases come in, then a new day starts. Still with reduced motion.
+ * Spendid working, before you've signed in: today's safe-to-spend and its ring react as a
+ * day's purchases come in, then a new day starts. Still with reduced motion.
  */
 export function AuthShowcase({
 	large = false,
@@ -48,10 +47,16 @@ export function AuthShowcase({
 		DAY_MINOR - logged.reduce((sum, item) => sum + item.minor, 0);
 
 	return (
-		<div aria-hidden="true" className={cn("w-full", large ? "max-w-sm" : "")}>
-			<div className="flex items-center gap-4">
+		<div
+			aria-hidden="true"
+			className={cn(
+				"w-full overflow-hidden rounded-panel bg-surface shadow-lift",
+				large ? "max-w-sm" : "",
+			)}
+		>
+			<div className="flex items-center gap-4 p-5 pb-4">
 				<div className="min-w-0 flex-1">
-					<p className="text-[0.85rem] font-medium text-plum-200">
+					<p className="text-[0.9rem] font-medium text-ink-soft">
 						{name
 							? t("{name}, today you can spend", { name })
 							: t("Safe to spend today")}
@@ -62,8 +67,8 @@ export function AuthShowcase({
 						currency="MYR"
 						locale="en-MY"
 						className={cn(
-							"num block leading-tight font-extrabold text-marigold",
-							large ? "text-[3rem]" : "text-[2.1rem]",
+							"num mt-0.5 block leading-[1.05] font-bold tracking-[-0.03em] text-ink",
+							large ? "text-[2.8rem]" : "text-[2.1rem]",
 						)}
 					/>
 				</div>
@@ -71,13 +76,13 @@ export function AuthShowcase({
 					remainingMinor={remaining}
 					allowanceMinor={DAY_MINOR}
 					compact
-					className={cn("shrink-0", large ? "w-32" : "w-[5.25rem]")}
+					className={cn("shrink-0", large ? "w-28" : "w-[4.75rem]")}
 				/>
 			</div>
 			<ul
 				className={cn(
-					"relative mt-4 space-y-2 overflow-hidden",
-					large ? "h-[13rem]" : "h-[6.9rem]",
+					"relative divide-y divide-line overflow-hidden border-t border-line",
+					large ? "h-[13.5rem]" : "h-[6.75rem]",
 				)}
 			>
 				<AnimatePresence initial={false}>
@@ -88,24 +93,17 @@ export function AuthShowcase({
 							<motion.li
 								key={item.name}
 								layout
-								initial={{ opacity: 0, y: -16, scale: 0.96 }}
-								animate={{ opacity: 1, y: 0, scale: 1 }}
+								initial={{ opacity: 0, y: -16 }}
+								animate={{ opacity: 1, y: 0 }}
 								exit={{ opacity: 0 }}
-								transition={{ type: "spring", stiffness: 380, damping: 30 }}
-								className="flex items-center gap-3 rounded-tile bg-white/10 px-3 py-2 ring-1 ring-white/10"
+								transition={{ type: "spring", stiffness: 380, damping: 39 }}
+								className="flex items-center gap-3 px-5 py-2.5"
 							>
-								<span
-									className={cn(
-										"grid size-8 shrink-0 place-items-center rounded-full bg-linear-to-br text-white",
-										TINTS[item.tint],
-									)}
-								>
-									<item.Icon className="size-4" />
-								</span>
-								<span className="min-w-0 flex-1 font-semibold break-words">
+								<CategoryIcon icon={item.icon} tint={item.tint} size="sm" />
+								<span className="min-w-0 flex-1 font-medium break-words">
 									{item.name}
 								</span>
-								<span className="num font-semibold text-plum-100">
+								<span className="num font-semibold">
 									RM {(item.minor / 100).toFixed(2)}
 								</span>
 							</motion.li>
@@ -116,7 +114,7 @@ export function AuthShowcase({
 						key="new-day"
 						initial={{ opacity: 0 }}
 						animate={{ opacity: 1 }}
-						className="rounded-tile border border-dashed border-white/25 px-3 py-2 text-[0.9rem] text-plum-200"
+						className="px-5 py-3 text-[0.9rem] text-ink-soft"
 					>
 						{t("A new day. Spend something and watch the number.")}
 					</motion.li>

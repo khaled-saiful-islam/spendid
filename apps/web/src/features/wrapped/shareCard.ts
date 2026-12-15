@@ -5,6 +5,13 @@ import { monthName } from "@/lib/insights-api";
 const W = 1080;
 const H = 1350;
 
+/** The light-theme palette from app.css: brand blue ground, a white card, the coin logo (white on blue). */
+const BLUE = "#2563eb";
+const INK = "#0b0b0f";
+const TRACK = "#e9e9ee";
+const COIN = "#ffffff";
+const COIN_INK = BLUE;
+
 function roundRect(
 	ctx: CanvasRenderingContext2D,
 	x: number,
@@ -52,37 +59,25 @@ export async function drawShareCard(
 	const ctx = canvas.getContext("2d");
 	if (!ctx) throw new Error(t("Canvas isn't available."));
 
-	const bg = ctx.createLinearGradient(0, 0, W, H);
-	bg.addColorStop(0, "#4b2a7b");
-	bg.addColorStop(0.55, "#7a4fc4");
-	bg.addColorStop(1, "#ff5c7a");
-	ctx.fillStyle = bg;
+	ctx.fillStyle = BLUE;
 	ctx.fillRect(0, 0, W, H);
 
-	// Pangolin-scale motif, like the app.
-	ctx.strokeStyle = "rgba(255,255,255,0.07)";
-	ctx.lineWidth = 3;
-	for (let y = 0; y < H + 60; y += 60)
-		for (let x = (y / 60) % 2 ? 0 : 40; x < W + 80; x += 80) {
-			ctx.beginPath();
-			ctx.arc(x, y, 40, 0, Math.PI);
-			ctx.stroke();
-		}
-
-	const display = '"Bricolage Grotesque Variable", system-ui, sans-serif';
-	const body = '"Figtree Variable", system-ui, sans-serif';
-	ctx.fillStyle = "#ffb224";
+	const display =
+		'-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif';
+	const body =
+		'-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif';
+	ctx.fillStyle = COIN;
 	ctx.beginPath();
 	ctx.arc(110, 120, 34, 0, Math.PI * 2);
 	ctx.fill();
-	ctx.fillStyle = "#2a1446";
+	ctx.fillStyle = COIN_INK;
 	ctx.font = `800 40px ${display}`;
 	ctx.textAlign = "center";
 	ctx.textBaseline = "middle";
 	ctx.fillText("S", 110, 122);
 	ctx.textAlign = "left";
 	ctx.fillStyle = "#ffffff";
-	ctx.font = `800 44px ${display}`;
+	ctx.font = `700 44px ${display}`;
 	ctx.fillText("Spendid", 160, 122);
 
 	ctx.textBaseline = "alphabetic";
@@ -94,11 +89,9 @@ export async function drawShareCard(
 		270,
 	);
 
-	ctx.font = "150px system-ui, sans-serif";
-	ctx.fillText(data.personality.emoji, 80, 450);
 	ctx.fillStyle = "#ffffff";
-	ctx.font = `800 92px ${display}`;
-	let y = 580;
+	ctx.font = `700 92px ${display}`;
+	let y = 420;
 	for (const l of lines(ctx, data.personality.title, W - 160)) {
 		ctx.fillText(l, 80, y);
 		y += 100;
@@ -115,7 +108,7 @@ export async function drawShareCard(
 	}
 
 	y += 40;
-	ctx.fillStyle = "rgba(255,255,255,0.14)";
+	ctx.fillStyle = "#ffffff";
 	roundRect(
 		ctx,
 		60,
@@ -125,16 +118,17 @@ export async function drawShareCard(
 		40,
 	);
 	y += 80;
-	ctx.fillStyle = "#ffffff";
+	ctx.fillStyle = INK;
 	ctx.font = `700 40px ${display}`;
 	ctx.fillText(t("Where it went"), 100, y);
 	y += 30;
 	for (const c of data.categories.slice(0, 3)) {
 		y += 66;
-		ctx.font = `600 36px ${body}`;
-		ctx.fillStyle = "#ffffff";
+		ctx.font = `500 36px ${body}`;
+		ctx.fillStyle = INK;
 		ctx.fillText(c.name, 100, y);
 		ctx.textAlign = "right";
+		ctx.font = `600 36px ${body}`;
 		ctx.fillText(
 			hideAmounts
 				? `${Math.round(c.share * 100)}%`
@@ -143,9 +137,9 @@ export async function drawShareCard(
 			y,
 		);
 		ctx.textAlign = "left";
-		ctx.fillStyle = "rgba(255,255,255,0.25)";
+		ctx.fillStyle = TRACK;
 		roundRect(ctx, 100, y + 14, W - 200, 12, 6);
-		ctx.fillStyle = "#ffb224";
+		ctx.fillStyle = BLUE;
 		roundRect(ctx, 100, y + 14, Math.max(12, (W - 200) * c.share), 12, 6);
 		y += 30;
 	}

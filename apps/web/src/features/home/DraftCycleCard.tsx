@@ -38,7 +38,7 @@ export function DraftCycleCard({ summary }: { summary: Summary }) {
 			aria-labelledby="draft-cycle-title"
 			className="rounded-panel border-2 border-marigold/60 bg-surface p-5"
 		>
-			<h2 id="draft-cycle-title" className="text-[1.15rem] font-bold">
+			<h2 id="draft-cycle-title" className="text-[1.05rem] font-bold">
 				{t("Your cycle ended on {date}.", {
 					date: shortDay(addDays(period.start, -1)),
 				})}

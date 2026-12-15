@@ -57,17 +57,30 @@ describe("draftsTotal", () => {
 });
 
 describe("toDrafts", () => {
-	it("shows saved amounts the way they were typed", () => {
+	it("shows cents in full, and whole amounts without them", () => {
 		expect(
-			toDrafts([{ id: "x", name: "Mum", amountMinor: 30_050 }], "MYR"),
-		).toEqual([{ key: "x", name: "Mum", amount: "300.5" }]);
+			toDrafts(
+				[
+					{ id: "x", name: "Mum", amountMinor: 30_050 },
+					{ id: "y", name: "ASB", amountMinor: 50_000 },
+				],
+				"MYR",
+			).map((d) => d.amount),
+		).toEqual(["300.50", "500"]);
+	});
+
+	it("follows a currency with no minor unit", () => {
+		expect(
+			toDrafts([{ id: "x", name: "Rent", amountMinor: 5000 }], "JPY")[0]
+				?.amount,
+		).toBe("5000");
 	});
 });
 
 describe("transferFill", () => {
 	it("gives each transfer a colour, repeating after five", () => {
-		expect(transferFill(0)).toBe("bg-marigold");
-		expect(transferFill(5)).toBe("bg-marigold");
+		expect(transferFill(0)).toBe("bg-(--tint-teal)");
+		expect(transferFill(5)).toBe("bg-(--tint-teal)");
 		expect(transferFill(1)).not.toBe(transferFill(0));
 	});
 });

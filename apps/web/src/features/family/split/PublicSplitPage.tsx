@@ -22,8 +22,8 @@ export function PublicSplitPage({ token }: { token: string }) {
 				{isPending ? (
 					<div className="h-64 animate-pulse rounded-panel bg-surface-2" />
 				) : error || !data ? (
-					<div className="space-y-3 rounded-panel border border-line bg-surface p-6">
-						<h1 className="text-[1.8rem] font-bold">
+					<div className="space-y-3 rounded-panel bg-surface p-6 shadow-lift">
+						<h1 className="text-[1.75rem] font-bold tracking-[-0.02em]">
 							{t("This split link doesn't work")}
 						</h1>
 						<p className="text-ink-soft">
@@ -34,12 +34,8 @@ export function PublicSplitPage({ token }: { token: string }) {
 					</div>
 				) : (
 					<>
-						<div className="relative overflow-hidden rounded-panel bg-linear-to-br from-plum-500 via-plum-700 to-plum-900 p-6 text-white shadow-lift dark:bg-none dark:bg-plum-800">
-							<div
-								className="bg-scales pointer-events-none absolute inset-0 opacity-20"
-								aria-hidden="true"
-							/>
-							<p className="relative text-white/80">
+						<div className="rounded-panel bg-surface p-5 shadow-lift sm:p-6">
+							<p className="text-[0.95rem] text-ink-soft">
 								{t("{name} split this bill on {date}", {
 									name: data.ownerName,
 									date: formatMoment(data.createdAt, {
@@ -49,15 +45,18 @@ export function PublicSplitPage({ token }: { token: string }) {
 									}),
 								})}
 							</p>
-							<h1 className="relative mt-1 text-[clamp(2rem,7vw,2.8rem)] leading-tight font-bold break-words">
+							<h1 className="mt-1 text-[clamp(1.75rem,6vw,2.4rem)] leading-tight font-bold tracking-[-0.02em] break-words">
 								{data.title}
 							</h1>
-							<p className="num relative mt-3 text-[1.6rem] font-extrabold">
+							<p
+								data-money
+								className="num mt-2 text-[clamp(2.2rem,9vw,2.8rem)] leading-[1.05] font-bold tracking-[-0.03em]"
+							>
 								{formatMinor(data.result.totalMinor, data.currency)}
 							</p>
 						</div>
 						<SplitSummary split={data} />
-						<div className="rounded-panel border border-line bg-surface p-5 text-center">
+						<div className="rounded-panel bg-surface p-5 text-center shadow-lift">
 							<p className="font-semibold">
 								{t("Split your own bills in seconds.")}
 							</p>

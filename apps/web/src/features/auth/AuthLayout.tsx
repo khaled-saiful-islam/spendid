@@ -24,9 +24,9 @@ const PROMISES = [
 ];
 
 /**
- * Sign in, sign up and the rest of the account screens. Phones: a dark band with Spendid
- * working live, and the form in a card rising over it. Desktop: the same, as a full-height
- * panel beside the form.
+ * Sign in, sign up and the rest of the account screens, on the app's grey ground. Phones:
+ * Spendid working live in a card above the form. Desktop: the same, with the three promises,
+ * in a column beside the form.
  */
 export function AuthLayout({
 	title,
@@ -38,32 +38,32 @@ export function AuthLayout({
 	const reduce = useReducedMotion();
 	return (
 		<div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-			<aside className="bg-scales relative overflow-hidden rounded-b-[2rem] bg-plum-900 px-4 pt-3 pb-16 text-plum-50 sm:px-6 lg:flex lg:min-h-dvh lg:flex-col lg:rounded-none lg:p-10 dark:bg-plum-800">
+			<aside className="px-4 pt-3 sm:px-6 lg:flex lg:min-h-dvh lg:flex-col lg:p-10">
 				<div className="flex items-center justify-between">
-					<Link to="/" aria-label={t("Spendid home")} className="text-plum-50">
+					<Link to="/" aria-label={t("Spendid home")}>
 						<Logo />
 					</Link>
-					<ThemeToggle className="text-plum-50 lg:hidden" />
+					<ThemeToggle className="lg:hidden" />
 				</div>
-				<div className="mx-auto mt-5 w-full max-w-md lg:mx-0 lg:my-auto lg:max-w-sm">
+				<div className="mx-auto mt-4 w-full max-w-md lg:mx-0 lg:my-auto lg:max-w-sm">
 					<div className="lg:hidden">
 						<AuthShowcase name={greetingName} />
 					</div>
 					<div className="hidden lg:block">
 						<AuthShowcase large name={greetingName} />
-						<ul className="mt-10 space-y-4">
+						<ul className="mt-8 space-y-4">
 							{PROMISES.map(({ Icon, text }, i) => (
 								<motion.li
 									key={text}
 									initial={reduce ? false : { opacity: 0, x: -12 }}
 									animate={{ opacity: 1, x: 0 }}
 									transition={{ delay: 0.2 + i * 0.12 }}
-									className="flex items-start gap-3 font-display text-[1.2rem] leading-snug"
+									className="flex items-start gap-3 text-[1.05rem] leading-snug"
 								>
-									<span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-marigold">
+									<span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
 										<Icon className="size-[1.1rem]" aria-hidden="true" />
 									</span>
-									<span className="pt-1">{t(text)}</span>
+									<span className="pt-1.5">{t(text)}</span>
 								</motion.li>
 							))}
 						</ul>
@@ -71,31 +71,29 @@ export function AuthLayout({
 				</div>
 			</aside>
 
-			<div className="relative -mt-10 px-4 pb-10 sm:px-6 lg:mt-0 lg:flex lg:min-h-dvh lg:flex-col lg:px-10">
+			<div className="px-4 pt-4 pb-10 sm:px-6 lg:flex lg:min-h-dvh lg:flex-col lg:px-10 lg:pt-0">
 				<div className="hidden justify-end pt-6 lg:flex">
 					<ThemeToggle />
 				</div>
 				<main className="mx-auto w-full max-w-md lg:my-auto">
 					<motion.div
-						initial={reduce ? false : { opacity: 0, y: 24 }}
+						initial={reduce ? false : { opacity: 0, y: 16 }}
 						animate={{ opacity: 1, y: 0 }}
-						transition={{ type: "spring", stiffness: 140, damping: 20 }}
-						className="rounded-[calc(1.75rem+2px)] bg-linear-to-br from-plum-500 via-coral to-marigold p-[2px] shadow-[0_30px_60px_-28px_rgb(122_79_196/0.55)] dark:shadow-[0_30px_60px_-28px_rgb(245_184_61/0.35)]"
+						transition={{ type: "spring", stiffness: 160, damping: 26 }}
+						className="rounded-panel bg-surface p-5 shadow-lift sm:p-7"
 					>
-						<div className="rounded-panel bg-surface p-5 sm:p-7">
-							<h1 className="text-[1.85rem] leading-tight font-extrabold sm:text-[2.1rem]">
-								{title}
-							</h1>
-							{intro && (
-								<div className="mt-1.5 text-[1rem] text-ink-soft">{intro}</div>
-							)}
-							<div className="mt-6">{children}</div>
-							{footer && (
-								<div className="mt-6 border-t border-line pt-5 text-center text-ink-soft">
-									{footer}
-								</div>
-							)}
-						</div>
+						<h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.02em] sm:text-[2rem]">
+							{title}
+						</h1>
+						{intro && (
+							<div className="mt-1.5 text-[1rem] text-ink-soft">{intro}</div>
+						)}
+						<div className="mt-6">{children}</div>
+						{footer && (
+							<div className="mt-6 border-t border-line pt-5 text-center text-ink-soft">
+								{footer}
+							</div>
+						)}
 					</motion.div>
 					<p className="mt-5 flex items-start justify-center gap-2 px-2 text-center text-[0.85rem] text-ink-soft">
 						<Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />

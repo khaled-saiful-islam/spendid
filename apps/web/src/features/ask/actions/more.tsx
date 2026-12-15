@@ -1,5 +1,6 @@
 import {
 	CHALLENGES,
+	type ChallengeKind,
 	EMAIL_GROUP_INFO,
 	formatMinor,
 	LEVEL_INFO,
@@ -16,6 +17,7 @@ import {
 	Share2,
 	UserPlus,
 } from "lucide-react";
+import { tintStyle } from "@/components/money/CategoryIcon";
 import { setLang, t } from "@/i18n";
 import { delightApi } from "@/lib/delight-api";
 import { familyApi } from "@/lib/family-api";
@@ -23,22 +25,31 @@ import { hideMoney } from "@/lib/hide-money";
 import { api } from "@/lib/http";
 import { receiptImageUrl } from "@/lib/receipts-api";
 import { capture } from "../../capture/capture-store";
+import { CHALLENGE_ICONS, CHALLENGE_TINTS } from "../../plan/challenge-icons";
 import { Change, IconTile, Note, Row, Title } from "./parts";
 import type { ActionOf, SpecMap } from "./spec";
 
 const family = { to: "/app/family", label: "See it in Family" };
 const me = { to: "/app/me", label: "See it in Profile & settings" };
 
+/** A challenge's line icon on a wash of its colour, the same as in Plan. */
+function ChallengeIcon({ kind }: { kind: ChallengeKind }) {
+	const Icon = CHALLENGE_ICONS[kind];
+	return (
+		<span
+			className="tint-wash grid size-16 place-items-center rounded-full"
+			style={tintStyle(CHALLENGE_TINTS[kind])}
+			aria-hidden="true"
+		>
+			<Icon className="size-7" />
+		</span>
+	);
+}
+
 function ChallengeBody({ action }: { action: ActionOf<"challenge-start"> }) {
 	const info = CHALLENGES[action.challenge];
 	return (
-		<Row
-			visual={
-				<span className="text-[2.6rem] leading-none" aria-hidden="true">
-					{info.emoji}
-				</span>
-			}
-		>
+		<Row visual={<ChallengeIcon kind={action.challenge} />}>
 			<Title>{t(info.title)}</Title>
 			<Note>{t(info.body)}</Note>
 			{action.targetMinor !== null && (
@@ -55,13 +66,7 @@ function ChallengeBody({ action }: { action: ActionOf<"challenge-start"> }) {
 function ChallengeStopBody({ action }: { action: ActionOf<"challenge-stop"> }) {
 	const info = CHALLENGES[action.challenge];
 	return (
-		<Row
-			visual={
-				<span className="text-[2.6rem] leading-none" aria-hidden="true">
-					{info.emoji}
-				</span>
-			}
-		>
+		<Row visual={<ChallengeIcon kind={action.challenge} />}>
 			<Title>{t(info.title)}</Title>
 			<Note>{t("Stops now. You can start it again whenever you like.")}</Note>
 		</Row>
@@ -104,7 +109,7 @@ function InviteBody({ action }: { action: ActionOf<"invite"> }) {
 	return (
 		<Row
 			visual={
-				<IconTile tone="jade">
+				<IconTile tone="safe">
 					<UserPlus className="size-7" aria-hidden="true" />
 				</IconTile>
 			}
@@ -132,7 +137,7 @@ function SplitBody({ action }: { action: ActionOf<"split"> }) {
 	return (
 		<Row
 			visual={
-				<IconTile tone="marigold">
+				<IconTile>
 					<ReceiptText className="size-7" aria-hidden="true" />
 				</IconTile>
 			}
@@ -203,7 +208,7 @@ function ExportBody() {
 	return (
 		<Row
 			visual={
-				<IconTile tone="jade">
+				<IconTile tone="safe">
 					<Download className="size-7" aria-hidden="true" />
 				</IconTile>
 			}

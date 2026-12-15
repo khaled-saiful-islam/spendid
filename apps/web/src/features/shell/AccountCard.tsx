@@ -64,7 +64,7 @@ export function AccountCard() {
 						initial={{ opacity: 0, y: 8, scale: 0.97 }}
 						animate={{ opacity: 1, y: 0, scale: 1 }}
 						exit={{ opacity: 0, y: 8, scale: 0.97 }}
-						transition={{ type: "spring", stiffness: 420, damping: 32 }}
+						transition={{ type: "spring", stiffness: 420, damping: 41 }}
 						className="absolute bottom-full left-0 z-30 mb-2 w-[19rem] origin-bottom-left rounded-panel border border-line bg-surface p-2 shadow-lift"
 					>
 						<AccountMenu
@@ -85,7 +85,7 @@ export function AccountCard() {
 			>
 				<span
 					aria-hidden="true"
-					className="grid size-10 shrink-0 place-items-center rounded-full bg-marigold font-display text-[0.9rem] font-extrabold text-plum-900"
+					className="grid size-10 shrink-0 place-items-center rounded-full bg-marigold font-display text-[0.9rem] font-extrabold text-white"
 				>
 					{initials || "?"}
 				</span>

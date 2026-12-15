@@ -1,8 +1,7 @@
 import { formatMinor } from "@spendid/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { ChevronLeft, ChevronRight, Play, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { t } from "@/i18n";
 import {
@@ -14,50 +13,80 @@ import {
 	wrappedQuery,
 } from "@/lib/insights-api";
 import { summaryQuery } from "@/lib/money-api";
+import { personalityLine } from "../wrapped/slides";
 import { Heatmap } from "./Heatmap";
 import { MoneyFlow } from "./MoneyFlow";
 import { Subscriptions } from "./Subscriptions";
 
+/**
+ * The month's Wrapped as a poster: the one deep-blue card in the app, with the coin's dotted
+ * rim as its mark, the month's personality, and four numbers from the story.
+ */
 function WrappedTeaser({ month }: { month: string }) {
-	const reduce = useReducedMotion();
 	const { data } = useQuery(wrappedQuery(month));
 	if (!data)
-		return <div className="h-32 animate-pulse rounded-panel bg-surface-2" />;
+		return <div className="h-52 animate-pulse rounded-panel bg-surface-2" />;
 	const name = monthName(month, { month: "long" });
+	const money = (m: number) => formatMinor(m, data.currency);
+	const stats = [
+		{ label: t("Spent"), value: money(data.totalMinor) },
+		{ label: t("Expenses"), value: String(data.count) },
+		{ label: t("No-spend days"), value: String(data.noSpendDays) },
+		...(data.topMerchant
+			? [{ label: t("Top shop"), value: data.topMerchant.name }]
+			: []),
+	];
 	return (
 		<Link
 			to="/app/wrapped"
 			search={{ month }}
-			className="group relative block overflow-hidden rounded-panel bg-linear-to-br from-plum-500 via-coral to-marigold p-4 text-white shadow-lift dark:bg-none dark:bg-plum-800"
+			className="group relative block overflow-hidden rounded-panel bg-poster p-5 text-white shadow-lift"
 		>
-			<div
-				className="bg-scales pointer-events-none absolute inset-0 opacity-20"
+			<svg
+				viewBox="0 0 64 64"
+				className="pointer-events-none absolute -top-16 -right-16 size-56 text-white/15 transition-transform duration-700 group-hover:rotate-12"
 				aria-hidden="true"
-			/>
-			<motion.span
-				aria-hidden="true"
-				className="absolute top-4 right-4 grid size-12 place-items-center rounded-full bg-white/20 text-[1.6rem] ring-1 ring-white/40"
-				animate={reduce ? undefined : { rotate: [0, 8, -6, 0], y: [0, -4, 0] }}
-				transition={{ repeat: Number.POSITIVE_INFINITY, duration: 5 }}
 			>
-				{data.personality.emoji}
-			</motion.span>
-			<p className="relative flex items-center gap-1.5 pr-20 font-semibold text-white/85">
-				<Sparkles className="size-4" aria-hidden="true" /> {t("Money Wrapped")}
-			</p>
-			<p className="relative mt-0.5 max-w-[18ch] pr-16 text-[1.3rem] leading-tight font-bold">
+				<circle
+					cx="32"
+					cy="32"
+					r="23"
+					fill="none"
+					stroke="currentColor"
+					strokeWidth="3"
+					strokeDasharray="2 5"
+				/>
+			</svg>
+			<span className="relative flex items-center gap-1.5 text-[0.85rem] font-medium text-white/80">
+				<Sparkles className="size-4" aria-hidden="true" />
 				{data.inProgress
-					? t("{month} so far", { month: name })
-					: t("Your {month}", { month: name })}
-			</p>
-			<p className="relative mt-1 text-[0.92rem] text-white/90">
-				{t("{title}, {amount} across {n} expenses", {
-					title: t(data.personality.title),
-					amount: formatMinor(data.totalMinor, data.currency),
-					n: data.count,
-				})}
-			</p>
-			<span className="relative mt-3 inline-flex min-h-10 items-center rounded-full bg-white px-4 font-semibold text-plum-900 transition-transform group-hover:translate-x-1">
+					? t("Money Wrapped · {month} so far", { month: name })
+					: t("Money Wrapped · your {month}", { month: name })}
+			</span>
+			<span className="relative mt-2 block text-[1.6rem] leading-tight font-bold tracking-[-0.02em]">
+				{t(data.personality.title)}
+			</span>
+			<span className="relative mt-1 block max-w-[34ch] text-[0.92rem] leading-snug text-white/85">
+				{personalityLine(data)}
+			</span>
+			<dl className="relative mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/20 pt-4">
+				{stats.map((x) => (
+					<div
+						key={x.label}
+						className="flex min-w-0 flex-col-reverse justify-end"
+					>
+						<dt className="mt-0.5 text-[0.75rem] text-white/85">{x.label}</dt>
+						<dd
+							data-money
+							className="num text-[1rem] leading-tight font-semibold break-words"
+						>
+							{x.value}
+						</dd>
+					</div>
+				))}
+			</dl>
+			<span className="relative mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[0.92rem] font-semibold text-poster transition-transform group-active:scale-[0.97]">
+				<Play className="size-3.5 fill-current" aria-hidden="true" />
 				{t("Play the story")}
 			</span>
 		</Link>
@@ -92,7 +121,7 @@ export function InsightsView() {
 
 	return (
 		<div className="space-y-4 sm:space-y-5">
-			<div className="flex items-center justify-between gap-2 rounded-full border border-line bg-surface p-1">
+			<div className="flex items-center justify-between gap-2 rounded-full bg-surface p-1 shadow-lift">
 				<button
 					type="button"
 					onClick={() => setMonth(shiftMonth(month, -1))}
@@ -116,7 +145,7 @@ export function InsightsView() {
 			</div>
 			<WrappedTeaser month={month} />
 			<FlowSection month={month} />
-			<section className="rounded-panel border border-line bg-surface p-4 sm:p-5">
+			<section className="rounded-panel bg-surface p-4 shadow-lift sm:p-5">
 				{heat.data ? (
 					<Heatmap data={heat.data} />
 				) : (

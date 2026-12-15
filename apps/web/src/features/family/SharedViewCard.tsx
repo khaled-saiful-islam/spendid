@@ -8,10 +8,9 @@ import {
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
-import { CategoryIcon, TINTS } from "@/components/money/CategoryIcon";
+import { CategoryIcon, tintColor } from "@/components/money/CategoryIcon";
 import { Sheet } from "@/components/ui/Sheet";
 import { t } from "@/i18n";
-import { cn } from "@/lib/cn";
 import { receiptImageUrl } from "@/lib/family-api";
 import { cycleDates } from "@/lib/period-words";
 import { appToday, formatMoment } from "@/lib/time";
@@ -29,15 +28,18 @@ function Month({ view }: { view: SharedView }) {
 	const diff = m.spentMinor - m.lastMonthMinor;
 	const Trend = diff > 0 ? TrendingUp : TrendingDown;
 	return (
-		<div>
-			<p className="text-ink-soft">
+		<div className="rounded-panel bg-surface p-5 shadow-lift">
+			<p className="text-[0.95rem] font-medium text-ink-soft">
 				{m.kind === "cycle"
 					? t("Spent this cycle ({dates})", {
 							dates: cycleDates(m.from, m.to, appToday()),
 						})
 					: t("Spent this month")}
 			</p>
-			<p className="num mt-1 text-[clamp(2.2rem,9vw,3rem)] leading-none font-extrabold">
+			<p
+				data-money
+				className="num mt-1 text-[clamp(2.2rem,9vw,2.8rem)] leading-[1.05] font-bold tracking-[-0.03em]"
+			>
 				{formatMinor(m.spentMinor, view.currency)}
 			</p>
 			<p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.92rem] text-ink-soft">
@@ -45,7 +47,7 @@ function Month({ view }: { view: SharedView }) {
 					{m.count === 1 ? t("1 expense") : t("{n} expenses", { n: m.count })}
 				</span>
 				{m.lastMonthMinor > 0 && (
-					<span className="inline-flex items-center gap-1">
+					<span data-money className="inline-flex items-center gap-1">
 						<Trend className="size-4 shrink-0" aria-hidden="true" />
 						{t(
 							m.beforeKind === "cycle"
@@ -72,7 +74,7 @@ function Categories({ view }: { view: SharedView }) {
 	if (!list) return null;
 	if (list.length === 0)
 		return (
-			<p className="text-ink-soft">
+			<p className="rounded-panel bg-surface p-5 text-ink-soft shadow-lift">
 				{view.month?.kind === "cycle"
 					? t("No spending this cycle yet.")
 					: t("No spending this month yet.")}
@@ -80,23 +82,21 @@ function Categories({ view }: { view: SharedView }) {
 		);
 	const max = Math.max(...list.map((c) => c.spentMinor), 1);
 	return (
-		<ul className="space-y-3">
+		<ul className="divide-y divide-line overflow-hidden rounded-panel bg-surface shadow-lift">
 			{list.map((c, i) => (
-				<li key={c.name} className="flex items-center gap-3">
-					<CategoryIcon icon={c.icon} tint={c.tint} size="sm" />
+				<li key={c.name} className="flex items-center gap-3 px-4 py-3">
+					<CategoryIcon icon={c.icon} tint={c.tint} />
 					<span className="min-w-0 flex-1">
 						<span className="flex flex-wrap justify-between gap-x-3">
-							<span className="font-semibold break-words">{t(c.name)}</span>
-							<span className="num font-semibold">
+							<span className="font-medium break-words">{t(c.name)}</span>
+							<span data-money className="num font-semibold">
 								{formatMinor(c.spentMinor, view.currency)}
 							</span>
 						</span>
-						<span className="mt-1 block h-2 overflow-hidden rounded-full bg-surface-2">
+						<span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-surface-2">
 							<motion.span
-								className={cn(
-									"block h-full rounded-full bg-linear-to-r",
-									TINTS[c.tint] ?? TINTS.slate,
-								)}
+								className="block h-full rounded-full"
+								style={{ backgroundColor: tintColor(c.tint) }}
 								initial={{
 									width: reduce ? `${(c.spentMinor / max) * 100}%` : 0,
 								}}
@@ -127,15 +127,19 @@ function Expenses({
 	const list = view.expenses;
 	if (!list) return null;
 	if (list.length === 0)
-		return <p className="text-ink-soft">{t("No expenses yet.")}</p>;
+		return (
+			<p className="rounded-panel bg-surface p-5 text-ink-soft shadow-lift">
+				{t("No expenses yet.")}
+			</p>
+		);
 	return (
 		<>
-			<ul className="divide-y divide-line">
+			<ul className="divide-y divide-line overflow-hidden rounded-panel bg-surface shadow-lift">
 				{list.map((e) => (
-					<li key={e.id} className="flex items-center gap-3 py-2.5">
+					<li key={e.id} className="flex items-center gap-3 px-4 py-3">
 						<CategoryIcon icon={e.icon} tint={e.tint} />
 						<span className="min-w-0 flex-1">
-							<span className="block font-semibold break-words">
+							<span className="block font-medium break-words">
 								{e.merchant ?? t(e.category)}
 							</span>
 							<span className="block text-[0.85rem] text-ink-soft">
@@ -146,7 +150,7 @@ function Expenses({
 							<button
 								type="button"
 								onClick={() => setReceipt(e.receiptId)}
-								className="grid size-10 shrink-0 place-items-center rounded-full text-plum-500 hover:bg-surface-2"
+								className="grid size-11 shrink-0 place-items-center rounded-full text-accent hover:bg-accent-soft"
 								aria-label={t("See the receipt for {name}", {
 									name: e.merchant ?? e.category,
 								})}
@@ -156,11 +160,11 @@ function Expenses({
 						)}
 						{e.receiptId && !ownerId && (
 							<ReceiptText
-								className="size-5 shrink-0 text-plum-500"
+								className="size-5 shrink-0 text-accent"
 								aria-label={t("Receipt shared")}
 							/>
 						)}
-						<span className="num shrink-0 font-bold">
+						<span data-money className="num shrink-0 font-semibold">
 							{formatMinor(-e.amountMinor, view.currency)}
 						</span>
 					</li>
@@ -197,7 +201,7 @@ export function SharedViewCard({
 }) {
 	if (view.paused)
 		return (
-			<div className="flex items-start gap-3 rounded-panel border-2 border-dashed border-line p-5">
+			<div className="flex items-start gap-3 rounded-panel bg-surface p-5 shadow-lift">
 				<PauseCircle
 					className="size-7 shrink-0 text-ink-soft"
 					aria-hidden="true"
@@ -211,7 +215,7 @@ export function SharedViewCard({
 		);
 	if (view.level === "none")
 		return (
-			<div className="flex items-start gap-3 rounded-panel border-2 border-dashed border-line p-5">
+			<div className="flex items-start gap-3 rounded-panel bg-surface p-5 shadow-lift">
 				<EyeOff className="size-7 shrink-0 text-ink-soft" aria-hidden="true" />
 				<p className="text-ink-soft">
 					{t(
@@ -222,20 +226,24 @@ export function SharedViewCard({
 			</div>
 		);
 	return (
-		<div className="space-y-6">
-			<span className="inline-flex rounded-full bg-plum-500/10 px-3 py-1 text-[0.85rem] font-semibold text-plum-700 dark:text-plum-200">
+		<div className="space-y-5">
+			<span className="inline-flex rounded-full bg-accent-soft px-3 py-1 text-[0.85rem] font-semibold text-accent">
 				{t(LEVEL_INFO[view.level].label)}
 			</span>
 			<Month view={view} />
 			{view.categories && (
-				<section className="space-y-3">
-					<h3 className="text-[1.15rem] font-bold">{t("By category")}</h3>
+				<section className="space-y-2.5">
+					<h3 className="px-1 text-[1.2rem] leading-tight font-semibold tracking-[-0.01em]">
+						{t("By category")}
+					</h3>
 					<Categories view={view} />
 				</section>
 			)}
 			{view.expenses && (
-				<section className="space-y-1">
-					<h3 className="text-[1.15rem] font-bold">{t("Latest expenses")}</h3>
+				<section className="space-y-2.5">
+					<h3 className="px-1 text-[1.2rem] leading-tight font-semibold tracking-[-0.01em]">
+						{t("Latest expenses")}
+					</h3>
 					<Expenses view={view} ownerId={ownerId} />
 				</section>
 			)}

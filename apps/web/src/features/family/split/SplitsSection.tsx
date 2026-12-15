@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Plus, ReceiptText, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { buttonClass } from "@/components/ui/Button";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { toast } from "@/components/ui/Toast";
@@ -31,10 +30,13 @@ function Row({
 	line,
 	onOpen,
 	paid,
+	lineHasMoney = false,
 }: {
 	split: SplitDto;
 	line: string;
 	onOpen: () => void;
+	/** The line names an amount, so it blurs with "Hide money". */
+	lineHasMoney?: boolean;
 	/** For bills I split: how many of the people have paid. */
 	paid?: { done: number; of: number };
 }) {
@@ -43,14 +45,19 @@ function Row({
 			<button
 				type="button"
 				onClick={onOpen}
-				className="flex w-full items-center gap-3 rounded-tile px-2 py-2.5 text-left hover:bg-surface-2"
+				className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-2/60"
 			>
-				<span className="grid size-11 shrink-0 place-items-center rounded-full bg-linear-to-br from-marigold to-coral text-plum-900">
+				<span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
 					<ReceiptText className="size-5" aria-hidden="true" />
 				</span>
 				<span className="min-w-0 flex-1">
-					<span className="block font-semibold break-words">{split.title}</span>
-					<span className="block text-[0.85rem] text-ink-soft">{line}</span>
+					<span className="block font-medium break-words">{split.title}</span>
+					<span
+						data-money={lineHasMoney || undefined}
+						className="block text-[0.85rem] text-ink-soft"
+					>
+						{line}
+					</span>
 					{paid && paid.of > 0 && (
 						<span className="mt-1.5 flex gap-1" aria-hidden="true">
 							{Array.from({ length: paid.of }, (_, i) => (
@@ -59,14 +66,14 @@ function Row({
 									key={i}
 									className={cn(
 										"h-1.5 flex-1 rounded-full",
-										i < paid.done ? "bg-jade" : "bg-ink/10",
+										i < paid.done ? "bg-safe" : "bg-surface-2",
 									)}
 								/>
 							))}
 						</span>
 					)}
 				</span>
-				<span className="num shrink-0 font-bold">
+				<span data-money className="num shrink-0 font-semibold">
 					{formatMinor(split.result.totalMinor, split.currency)}
 				</span>
 			</button>
@@ -97,20 +104,20 @@ export function SplitsSection() {
 				action={
 					<Link
 						to="/app/family/split"
-						className={buttonClass("ghost", "md", "border-2 border-line")}
+						className="inline-flex min-h-10 items-center gap-0.5 rounded-full px-2 text-[0.92rem] font-medium text-accent hover:bg-accent-soft"
 					>
-						<Plus className="size-5" aria-hidden="true" /> {t("New split")}
+						<Plus className="size-4" aria-hidden="true" /> {t("New split")}
 					</Link>
 				}
 			/>
 			{mine.length === 0 && withMe.length === 0 ? (
-				<p className="rounded-panel border-2 border-dashed border-line p-5 text-ink-soft">
+				<p className="rounded-panel bg-surface p-5 text-ink-soft shadow-lift">
 					{t(
 						"Snap a bill, drag each line onto who had it, and send everyone a link with their share.",
 					)}
 				</p>
 			) : (
-				<ul className="rounded-panel border border-line bg-surface p-2">
+				<ul className="divide-y divide-line overflow-hidden rounded-panel bg-surface shadow-lift">
 					{withMe.map((s) => {
 						const share = myShare(s);
 						return (
@@ -118,6 +125,7 @@ export function SplitsSection() {
 								key={s.id}
 								split={s}
 								onOpen={() => setOpen(s)}
+								lineHasMoney
 								line={t(
 									share && s.paid.includes(share.key)
 										? "{name} split this with you, {date}. Your share: {amount}, paid"

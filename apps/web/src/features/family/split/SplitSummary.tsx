@@ -20,7 +20,7 @@ export function SplitSummary({
 	const seedOf = new Map(split.people.map((p) => [p.key, p.userId ?? p.key]));
 	return (
 		<div className="space-y-6">
-			<ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+			<ul className="divide-y divide-line overflow-hidden rounded-panel bg-surface shadow-lift">
 				{split.result.shares.map((s, i) => {
 					const paid = split.paid.includes(s.key);
 					return (
@@ -29,15 +29,12 @@ export function SplitSummary({
 							initial={{ opacity: 0, y: 12 }}
 							animate={{ opacity: 1, y: 0 }}
 							transition={{ delay: i * 0.06 }}
-							className={cn(
-								"flex items-center gap-3 rounded-panel border-2 p-4 transition-colors",
-								paid ? "border-jade bg-jade/8" : "border-line bg-surface",
-							)}
+							className="flex items-center gap-3 px-4 py-3"
 						>
 							<Avatar name={s.name} seed={seedOf.get(s.key) ?? s.key} />
 							<span className="min-w-0 flex-1">
-								<span className="block font-bold break-words">{s.name}</span>
-								<span className="block text-[0.85rem] text-ink-soft">
+								<span className="block font-medium break-words">{s.name}</span>
+								<span data-money className="block text-[0.85rem] text-ink-soft">
 									<span className="whitespace-nowrap">
 										{formatMinor(s.itemsMinor, split.currency)}
 									</span>{" "}
@@ -55,7 +52,10 @@ export function SplitSummary({
 								</span>
 							</span>
 							<span className="shrink-0 text-right">
-								<span className="num block text-[1.3rem] font-extrabold">
+								<span
+									data-money
+									className="num block text-[1.2rem] font-bold tracking-[-0.02em]"
+								>
 									{formatMinor(s.totalMinor, split.currency)}
 								</span>
 								{onTogglePaid ? (
@@ -66,8 +66,8 @@ export function SplitSummary({
 										className={cn(
 											"mt-1 inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-[0.85rem] font-semibold",
 											paid
-												? "bg-jade text-white"
-												: "bg-surface-2 text-ink-soft hover:text-ink",
+												? "bg-safe/12 text-safe"
+												: "bg-accent-soft text-accent hover:bg-accent-soft/70",
 										)}
 									>
 										{paid && <Check className="size-4" aria-hidden="true" />}
@@ -75,7 +75,7 @@ export function SplitSummary({
 									</button>
 								) : (
 									paid && (
-										<span className="mt-1 inline-flex items-center gap-1 rounded-full bg-jade px-3 py-1 text-[0.85rem] font-semibold text-white">
+										<span className="mt-1 inline-flex items-center gap-1 rounded-full bg-safe/12 px-3 py-1 text-[0.85rem] font-semibold text-safe">
 											<Check className="size-4" aria-hidden="true" />{" "}
 											{t("Paid")}
 										</span>
@@ -86,8 +86,8 @@ export function SplitSummary({
 					);
 				})}
 			</ul>
-			<details className="rounded-panel border border-line bg-surface p-4">
-				<summary className="cursor-pointer font-semibold">
+			<details className="rounded-panel bg-surface p-4 shadow-lift">
+				<summary data-money className="cursor-pointer font-semibold">
 					{t(
 						split.items.length === 1
 							? "1 item, total {amount}"
@@ -105,12 +105,12 @@ export function SplitSummary({
 							className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2"
 						>
 							<span className="min-w-0">
-								<span className="font-semibold break-words">{item.name}</span>
+								<span className="font-medium break-words">{item.name}</span>
 								<span className="block text-[0.85rem] text-ink-soft">
 									{item.people.map((k) => nameOf.get(k) ?? "?").join(", ")}
 								</span>
 							</span>
-							<span className="num font-semibold">
+							<span data-money className="num font-semibold">
 								{formatMinor(item.amountMinor, split.currency)}
 							</span>
 						</li>
@@ -122,7 +122,7 @@ export function SplitSummary({
 									? t("Tax, service and tip")
 									: t("Discount")}
 							</span>
-							<span className="num font-semibold">
+							<span data-money className="num font-semibold">
 								{formatMinor(split.adjustMinor, split.currency)}
 							</span>
 						</li>

@@ -77,15 +77,17 @@ function Reading({
 		if (data?.status === "failed") onFailed();
 	}, [data, onRead, onFailed]);
 	return (
-		<div className="grid place-items-center gap-4 rounded-panel border border-line bg-surface p-10 text-center">
+		<div className="grid place-items-center gap-3 rounded-panel bg-surface p-10 text-center shadow-lift">
 			<motion.span
-				animate={{ rotate: [0, 12, -12, 0], scale: [1, 1.15, 1] }}
+				animate={{ scale: [1, 1.08, 1] }}
 				transition={{ repeat: Number.POSITIVE_INFINITY, duration: 1.6 }}
-				className="grid size-16 place-items-center rounded-full bg-linear-to-br from-plum-500 to-coral text-white dark:text-plum-950"
+				className="grid size-14 place-items-center rounded-full bg-accent-soft text-accent"
 			>
-				<Sparkles className="size-8" aria-hidden="true" />
+				<Sparkles className="size-7" aria-hidden="true" />
 			</motion.span>
-			<p className="text-[1.2rem] font-bold">{t("Reading every line…")}</p>
+			<p className="mt-1 text-[1.05rem] font-semibold">
+				{t("Reading every line…")}
+			</p>
 			<p className="text-ink-soft">{t("This usually takes a few seconds.")}</p>
 		</div>
 	);
@@ -149,7 +151,7 @@ export function SplitPage() {
 		<div className="space-y-6">
 			<Link
 				to="/app/family"
-				className="inline-flex items-center gap-2 font-semibold text-ink-soft hover:text-ink"
+				className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 font-medium text-accent hover:bg-accent-soft"
 			>
 				<ArrowLeft className="size-5" aria-hidden="true" /> {t("Family")}
 			</Link>

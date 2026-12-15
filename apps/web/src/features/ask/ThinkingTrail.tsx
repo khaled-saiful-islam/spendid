@@ -28,7 +28,7 @@ const iconFor = (label: string) =>
 		<Sparkles className="size-3.5" />
 	);
 
-/** What the assistant is doing, as a little timeline: done steps get a tick, the current one glows. */
+/** What the assistant is doing, as a little timeline: done steps get a tick, the current one is blue. */
 export function ThinkingTrail({
 	steps,
 	live,
@@ -50,20 +50,17 @@ export function ThinkingTrail({
 						key={`${s}-${i}`}
 						initial={{ opacity: 0, x: -8 }}
 						animate={{ opacity: 1, x: 0 }}
-						className="flex items-center gap-2.5 text-[0.88rem]"
+						className="flex items-center gap-2.5 text-[0.92rem]"
 					>
 						<span
 							className={cn(
-								"relative grid size-6 shrink-0 place-items-center rounded-full",
+								"grid size-6 shrink-0 place-items-center rounded-full",
 								current
-									? "bg-plum-500 text-white dark:text-plum-950"
-									: "bg-jade/15 text-safe",
+									? "bg-accent text-white dark:text-plum-950"
+									: "bg-safe/12 text-safe",
 							)}
 							aria-hidden="true"
 						>
-							{current && (
-								<span className="absolute inset-0 animate-ping rounded-full bg-plum-500/50 motion-reduce:hidden" />
-							)}
 							{current ? (
 								iconFor(s)
 							) : (

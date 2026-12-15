@@ -40,23 +40,28 @@ export function TransactionRow({
 					onOpen?.();
 					capture.edit(t);
 				}}
-				className="flex w-full items-center gap-3 rounded-tile px-2 py-2.5 text-left transition-colors hover:bg-surface-2"
+				className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-2/60 active:bg-surface-2"
 			>
 				<CategoryIcon icon={category?.icon} tint={category?.tint} />
 				<span className="min-w-0 flex-1">
-					<span className="block font-semibold break-words">
+					<span className="block font-medium break-words">
 						{t.merchant ?? category?.name ?? tr("Expense")}
 					</span>
-					<span className="block text-[0.85rem] text-ink-soft">
-						{category?.name ?? tr("Uncategorised")}, {time(t.occurredAt)}
+					<span className="flex min-w-0 text-[0.84rem] text-ink-soft">
+						<span className="truncate">
+							{category?.name ?? tr("Uncategorised")}
+						</span>
+						<span className="shrink-0 whitespace-nowrap">
+							&nbsp;· {time(t.occurredAt)}
+						</span>
 					</span>
 				</span>
 				<span className="shrink-0 text-right">
-					<span className="num block font-bold">
+					<span data-money className="num block font-semibold">
 						{formatMinor(t.homeAmountMinor, t.homeCurrency)}
 					</span>
 					{foreign && (
-						<span className="num block text-[0.8rem] text-ink-soft">
+						<span data-money className="num block text-[0.8rem] text-ink-soft">
 							{formatMinor(t.amountMinor, t.currency)}
 						</span>
 					)}

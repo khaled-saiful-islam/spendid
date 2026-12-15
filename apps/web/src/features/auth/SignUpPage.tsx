@@ -93,7 +93,7 @@ export function SignUpPage() {
 					{t("Already have an account?")}{" "}
 					<Link
 						to="/signin"
-						className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4"
+						className="font-semibold text-accent underline-offset-4 hover:underline"
 					>
 						{t("Sign in")}
 					</Link>
@@ -106,10 +106,10 @@ export function SignUpPage() {
 						<span
 							// biome-ignore lint/suspicious/noArrayIndexKey: one fixed slot per field
 							key={k}
-							className="h-1.5 flex-1 overflow-hidden rounded-full bg-line"
+							className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2"
 						>
 							<motion.span
-								className="block h-full rounded-full bg-linear-to-r from-marigold to-coral"
+								className="block h-full rounded-full bg-accent"
 								initial={false}
 								animate={{ width: ok ? "100%" : "0%" }}
 								transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
@@ -174,7 +174,7 @@ export function SignUpPage() {
 							: t("Create account")}
 					</SubmitButton>
 				</motion.div>
-				<p className="text-center text-[0.88rem] text-ink-soft">
+				<p className="text-center text-[0.92rem] text-ink-soft">
 					{t("Your data is never sold. You can export or delete it any time.")}
 				</p>
 			</form>
@@ -183,11 +183,11 @@ export function SignUpPage() {
 }
 
 const METER = [
-	{ label: "Too short", tone: "bg-coral", text: "text-over" },
-	{ label: "Good", tone: "bg-marigold", text: "text-ink-soft" },
-	{ label: "Good", tone: "bg-marigold", text: "text-ink-soft" },
-	{ label: "Strong", tone: "bg-jade", text: "text-safe" },
-	{ label: "Very strong", tone: "bg-jade", text: "text-safe" },
+	{ label: "Too short", tone: "bg-over", text: "text-over" },
+	{ label: "Good", tone: "bg-accent", text: "text-ink-soft" },
+	{ label: "Good", tone: "bg-accent", text: "text-ink-soft" },
+	{ label: "Strong", tone: "bg-safe", text: "text-safe" },
+	{ label: "Very strong", tone: "bg-safe", text: "text-safe" },
 ] as const;
 
 /** Four bars and a plain word; a short sentence is the easy way to fill them. */
@@ -209,7 +209,7 @@ function PasswordMeter({
 							"h-1.5 flex-1 rounded-full transition-colors duration-300",
 							typed && (strength >= n || (strength === 0 && n === 1))
 								? level.tone
-								: "bg-line",
+								: "bg-surface-2",
 						)}
 					/>
 				))}

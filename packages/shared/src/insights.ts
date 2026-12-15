@@ -13,7 +13,13 @@ export interface RecurringOverview {
 	/** Still expected this month; already taken out of safe-to-spend. */
 	billsDue: {
 		minor: number;
-		items: { merchant: string; day: string; amountMinor: number }[];
+		items: {
+			merchant: string;
+			day: string;
+			amountMinor: number;
+			/** Was due before today (a missed payment, counted as due today). */
+			late?: boolean;
+		}[];
 	};
 }
 

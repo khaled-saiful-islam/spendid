@@ -15,7 +15,7 @@ export function HideMoneyToggle({ className }: { className?: string }) {
 			title={hidden ? t("Show amounts") : t("Hide amounts")}
 			className={cn(
 				"grid size-11 place-items-center rounded-full transition-colors hover:bg-surface-2 hover:text-ink",
-				hidden ? "bg-plum-500/12 text-plum-500" : "text-ink-soft",
+				hidden ? "bg-accent-soft text-accent" : "text-ink-soft",
 				className,
 			)}
 		>

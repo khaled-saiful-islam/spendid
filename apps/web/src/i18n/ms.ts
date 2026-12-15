@@ -5,6 +5,9 @@ import { msD } from "./ms/d";
 import { msE } from "./ms/e";
 import { msF } from "./ms/f";
 import { msG } from "./ms/g";
+import { msH } from "./ms/h";
+import { msI } from "./ms/i";
+import { msJ } from "./ms/j";
 
 /**
  * Bahasa Melayu. Keys are the English text exactly as written in the app.
@@ -18,4 +21,7 @@ export const ms: Record<string, string> = {
 	...msE,
 	...msF,
 	...msG,
+	...msH,
+	...msI,
+	...msJ,
 };

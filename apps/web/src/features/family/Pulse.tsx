@@ -1,6 +1,6 @@
 import { formatMinor, type PulseItem, REACTIONS } from "@spendid/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, SmilePlus } from "lucide-react";
+import { Activity, SmilePlus, Users } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { CategoryIcon } from "@/components/money/CategoryIcon";
@@ -67,8 +67,8 @@ function Reactions({ item }: { item: PulseItem }) {
 					className={cn(
 						"inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-[0.9rem] font-semibold",
 						r.mine
-							? "border-plum-500 bg-plum-500/12"
-							: "border-line bg-surface",
+							? "border-accent bg-accent-soft"
+							: "border-transparent bg-surface-2",
 					)}
 				>
 					<span aria-hidden="true">{r.emoji}</span>
@@ -92,7 +92,7 @@ function Reactions({ item }: { item: PulseItem }) {
 								initial={{ opacity: 0, y: 6, scale: 0.9 }}
 								animate={{ opacity: 1, y: 0, scale: 1 }}
 								exit={{ opacity: 0, y: 6, scale: 0.9 }}
-								className="absolute bottom-10 left-0 z-10 flex gap-1 rounded-full border border-line bg-surface p-1 shadow-lift"
+								className="absolute bottom-10 left-0 z-10 flex gap-1 rounded-full bg-surface p-1 shadow-float"
 							>
 								{REACTIONS.map((emoji, i) => (
 									<motion.button
@@ -128,15 +128,7 @@ export function Pulse() {
 		<section aria-labelledby="pulse-heading" className="space-y-3">
 			<SectionHeader
 				id="pulse-heading"
-				title={
-					<span className="inline-flex items-center gap-2">
-						{t("Family pulse")}
-						<span className="relative flex size-2.5" aria-hidden="true">
-							<span className="absolute inline-flex size-full animate-ping rounded-full bg-coral opacity-60 motion-reduce:hidden" />
-							<span className="relative inline-flex size-2.5 rounded-full bg-coral" />
-						</span>
-					</span>
-				}
+				title={t("Family pulse")}
 				icon={Activity}
 				tint="rose"
 				sub={t("What your circle shares, as it happens")}
@@ -144,17 +136,9 @@ export function Pulse() {
 			{isPending ? (
 				<div className="h-32 animate-pulse rounded-panel bg-surface-2" />
 			) : data.length === 0 ? (
-				<p className="rounded-panel border-2 border-dashed border-line p-5 text-ink-soft">
-					{t(
-						"When people share expenses or add to a shared jar, it shows up here as it happens.",
-					)}
-				</p>
+				<PulsePreview />
 			) : (
-				<ol className="relative rounded-panel border border-line bg-surface p-3 sm:p-4">
-					<span
-						aria-hidden="true"
-						className="absolute top-7 bottom-7 left-[2.35rem] w-0.5 rounded-full bg-line sm:left-[2.6rem]"
-					/>
+				<ol className="divide-y divide-line overflow-hidden rounded-panel bg-surface shadow-lift">
 					<AnimatePresence initial={false}>
 						{data.slice(0, shown).map((item) => (
 							<motion.li
@@ -163,11 +147,11 @@ export function Pulse() {
 								initial={{ opacity: 0, y: -12 }}
 								animate={{ opacity: 1, y: 0 }}
 								exit={{ opacity: 0 }}
-								className="relative flex gap-3 py-2.5"
+								className="flex gap-3 px-4 py-3"
 							>
 								<div className="relative shrink-0">
 									<Avatar name={item.actorName} seed={item.actorId} />
-									<span className="absolute -right-1 -bottom-1">
+									<span className="absolute -right-1 -bottom-1 rounded-full bg-surface">
 										{item.kind === "expense" ? (
 											<CategoryIcon
 												icon={item.icon}
@@ -204,11 +188,54 @@ export function Pulse() {
 				<button
 					type="button"
 					onClick={() => setShown((n) => n + PAGE * 2)}
-					className="w-full rounded-full border-2 border-line py-2.5 font-semibold hover:bg-surface-2"
+					className="min-h-11 w-full rounded-full font-medium text-accent hover:bg-accent-soft"
 				>
 					{t("Show more")} ({data.length - shown})
 				</button>
 			)}
 		</section>
+	);
+}
+
+/** Before anything is shared: a faded sample of what an entry will look like, and what fills it. */
+function PulsePreview() {
+	return (
+		<div className="overflow-hidden rounded-panel bg-surface shadow-lift">
+			<div
+				aria-hidden="true"
+				className="pointer-events-none flex items-start gap-3 border-b border-dashed border-line bg-surface-2/40 px-4 py-4 select-none"
+			>
+				<span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 text-ink-soft">
+					<Users className="size-[1.1rem]" />
+				</span>
+				<span className="min-w-0 flex-1">
+					<span className="block font-medium text-ink-soft">
+						{t("Someone in your circle added to a shared jar")}
+					</span>
+					<span className="mt-0.5 flex items-center gap-2 text-[0.82rem] text-ink-soft">
+						{t("Just now")}
+						<span className="rounded-full border border-dashed border-ink/30 px-1.5 text-[0.72rem] font-semibold tracking-wide uppercase">
+							{t("Example")}
+						</span>
+					</span>
+					<span className="mt-2 flex gap-1.5">
+						{["🎉", "💪"].map((e, i) => (
+							<span
+								key={e}
+								className="inline-flex h-7 items-center gap-1 rounded-full bg-surface-2 px-2 text-[0.85rem]"
+							>
+								{e}
+								<span className="num font-semibold">{i + 1}</span>
+							</span>
+						))}
+					</span>
+				</span>
+			</div>
+			<p className="px-4 py-3.5 text-[0.92rem] leading-snug text-ink-soft">
+				{t(
+					"When people share expenses or add to a shared jar, it shows up here as it happens.",
+				)}
+			</p>
+		</div>
 	);
 }

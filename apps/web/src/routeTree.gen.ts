@@ -22,6 +22,7 @@ import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppActivityRouteImport } from './routes/app/activity'
 import { Route as AppAskRouteImport } from './routes/app/ask'
+import { Route as AppCategoriesRouteImport } from './routes/app/categories'
 import { Route as AppMeRouteImport } from './routes/app/me'
 import { Route as AppPlanRouteImport } from './routes/app/plan'
 import { Route as AppSubscriptionsRouteImport } from './routes/app/subscriptions'
@@ -97,6 +98,11 @@ const AppAskRoute = AppAskRouteImport.update({
   path: '/ask',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppCategoriesRoute = AppCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppMeRoute = AppMeRouteImport.update({
   id: '/me',
   path: '/me',
@@ -156,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/unsubscribe': typeof UnsubscribeRoute
   '/app/activity': typeof AppActivityRoute
   '/app/ask': typeof AppAskRoute
+  '/app/categories': typeof AppCategoriesRoute
   '/app/me': typeof AppMeRoute
   '/app/plan': typeof AppPlanRoute
   '/app/subscriptions': typeof AppSubscriptionsRoute
@@ -179,6 +186,7 @@ export interface FileRoutesByTo {
   '/unsubscribe': typeof UnsubscribeRoute
   '/app/activity': typeof AppActivityRoute
   '/app/ask': typeof AppAskRoute
+  '/app/categories': typeof AppCategoriesRoute
   '/app/me': typeof AppMeRoute
   '/app/plan': typeof AppPlanRoute
   '/app/subscriptions': typeof AppSubscriptionsRoute
@@ -204,6 +212,7 @@ export interface FileRoutesById {
   '/unsubscribe': typeof UnsubscribeRoute
   '/app/activity': typeof AppActivityRoute
   '/app/ask': typeof AppAskRoute
+  '/app/categories': typeof AppCategoriesRoute
   '/app/me': typeof AppMeRoute
   '/app/plan': typeof AppPlanRoute
   '/app/subscriptions': typeof AppSubscriptionsRoute
@@ -230,6 +239,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/app/activity'
     | '/app/ask'
+    | '/app/categories'
     | '/app/me'
     | '/app/plan'
     | '/app/subscriptions'
@@ -253,6 +263,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/app/activity'
     | '/app/ask'
+    | '/app/categories'
     | '/app/me'
     | '/app/plan'
     | '/app/subscriptions'
@@ -277,6 +288,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/app/activity'
     | '/app/ask'
+    | '/app/categories'
     | '/app/me'
     | '/app/plan'
     | '/app/subscriptions'
@@ -397,6 +409,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAskRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/categories': {
+      id: '/app/categories'
+      path: '/categories'
+      fullPath: '/app/categories'
+      preLoaderRoute: typeof AppCategoriesRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/app/me': {
       id: '/app/me'
       path: '/me'
@@ -466,6 +485,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteRouteChildren {
   AppActivityRoute: typeof AppActivityRoute
   AppAskRoute: typeof AppAskRoute
+  AppCategoriesRoute: typeof AppCategoriesRoute
   AppMeRoute: typeof AppMeRoute
   AppPlanRoute: typeof AppPlanRoute
   AppSubscriptionsRoute: typeof AppSubscriptionsRoute
@@ -479,6 +499,7 @@ interface AppRouteRouteChildren {
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppActivityRoute: AppActivityRoute,
   AppAskRoute: AppAskRoute,
+  AppCategoriesRoute: AppCategoriesRoute,
   AppMeRoute: AppMeRoute,
   AppPlanRoute: AppPlanRoute,
   AppSubscriptionsRoute: AppSubscriptionsRoute,

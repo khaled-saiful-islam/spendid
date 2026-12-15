@@ -160,7 +160,7 @@ export function ReceiptReview({
 	}
 
 	const field =
-		"h-11 w-full rounded-full border-2 border-line bg-bg px-4 outline-none focus:border-plum-500";
+		"h-11 w-full rounded-tile border border-line bg-surface px-4 outline-none transition-[border-color,box-shadow] focus:border-accent focus:ring-4 focus:ring-accent/15";
 
 	return (
 		<form onSubmit={onSave} className="space-y-5" noValidate>
@@ -193,7 +193,7 @@ export function ReceiptReview({
 						placeholder={t("Shop name")}
 						value={merchant}
 						onChange={(e) => setMerchant(e.target.value)}
-						className={cn(field, "font-display text-[1.1rem] font-bold")}
+						className={cn(field, "text-[1.05rem] font-semibold")}
 					/>
 					<div className="flex gap-2">
 						<input
@@ -235,10 +235,10 @@ export function ReceiptReview({
 				</div>
 			</div>
 
-			<label className="flex items-center justify-between gap-4 rounded-panel bg-plum-900 px-5 py-4 text-plum-50 dark:bg-plum-800">
+			<label className="flex items-center justify-between gap-4 rounded-panel bg-surface-2 px-5 py-4">
 				<span className="font-semibold">{t("Total paid")}</span>
 				<span className="flex items-baseline gap-2">
-					<span className="text-plum-200">{cur}</span>
+					<span className="text-ink-soft">{cur}</span>
 					<input
 						inputMode="decimal"
 						aria-label={t("Total paid")}
@@ -246,17 +246,17 @@ export function ReceiptReview({
 						onChange={(e) =>
 							setTotalText(e.target.value.replace(/[^\d.,]/g, ""))
 						}
-						className="num w-36 bg-transparent text-right text-[2rem] leading-none font-extrabold text-marigold outline-none"
+						className="num w-36 bg-transparent text-right text-[2rem] leading-none font-bold tracking-[-0.03em] text-ink outline-none"
 					/>
 				</span>
 			</label>
 
 			{lines.length > 0 && (
 				<section aria-label={t("Items on the receipt")}>
-					<h3 className="mb-2 font-display text-[1.15rem] font-bold">
+					<h3 className="mb-2 px-1 text-[1.05rem] font-semibold">
 						{t("Items")}
 					</h3>
-					<ul className="divide-y divide-line rounded-panel border border-line">
+					<ul className="divide-y divide-line overflow-hidden rounded-panel bg-surface-2">
 						{lines.map((l, i) => {
 							const mem = memory.get(l.name);
 							return (
@@ -266,7 +266,7 @@ export function ReceiptReview({
 									initial={{ opacity: 0, y: 8 }}
 									animate={{ opacity: 1, y: 0 }}
 									transition={{ delay: i * 0.04 }}
-									className="px-3 py-2.5"
+									className="px-4 py-3"
 								>
 									<div className="flex items-center gap-2">
 										<input
@@ -308,8 +308,8 @@ export function ReceiptReview({
 												className={cn(
 													"inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.8rem] font-semibold",
 													mem.changePct > 0
-														? "bg-coral/12 text-over"
-														: "bg-jade/12 text-safe",
+														? "bg-over/12 text-over"
+														: "bg-safe/12 text-safe",
 												)}
 											>
 												{mem.changePct > 0 ? (
@@ -332,7 +332,7 @@ export function ReceiptReview({
 												className={cn(
 													"inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2 py-0.5 text-[0.8rem]",
 													l.warranty
-														? "bg-plum-500/12 font-semibold text-plum-500"
+														? "bg-accent-soft font-semibold text-accent"
 														: "text-ink-soft",
 												)}
 											>
@@ -358,7 +358,7 @@ export function ReceiptReview({
 						})}
 					</ul>
 					{Math.abs(gap) > 1 && totalMinor > 0 && (
-						<p className="mt-2 text-[0.85rem] text-ink-soft">
+						<p data-money className="mt-2 px-1 text-[0.85rem] text-ink-soft">
 							{d?.taxMinor
 								? t(
 										"Items add up to {amount} plus {tax} tax. The total paid is what counts.",

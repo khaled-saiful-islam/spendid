@@ -46,8 +46,8 @@ export function ReceiptSheetBody({
 					{!reduce && (
 						<motion.span
 							aria-hidden="true"
-							className="absolute inset-x-0 h-14 bg-linear-to-b from-transparent via-marigold/60 to-transparent"
-							animate={{ top: ["-15%", "100%"] }}
+							className="absolute inset-x-0 h-0.5 bg-accent"
+							animate={{ top: ["0%", "100%"] }}
 							transition={{
 								repeat: Number.POSITIVE_INFINITY,
 								duration: 1.3,
@@ -57,18 +57,23 @@ export function ReceiptSheetBody({
 					)}
 				</div>
 				<div>
-					<p className="font-display text-[1.4rem] font-bold">
+					<p className="text-[1.4rem] font-semibold tracking-[-0.01em]">
 						{t("Reading your receipt…")}
 					</p>
 					<p className="mx-auto mt-1 max-w-[34ch] text-ink-soft">
-						Shop, items, tax and total. You can close this; we'll let you know
-						when it's ready.
+						{t(
+							"Shop, items, tax and total. You can close this; we'll let you know when it's ready.",
+						)}
 					</p>
 				</div>
 				<button
 					type="button"
 					onClick={capture.openScan}
-					className={buttonClass("ghost", "md", "border-2 border-line")}
+					className={buttonClass(
+						"ghost",
+						"md",
+						"bg-surface-2 hover:bg-plum-100 dark:hover:bg-plum-700",
+					)}
 				>
 					{t("Scan another meanwhile")}
 				</button>

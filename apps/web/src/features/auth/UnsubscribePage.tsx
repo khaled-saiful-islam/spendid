@@ -76,12 +76,12 @@ export function UnsubscribePage({
 			}
 		>
 			<motion.div
-				initial={{ scale: 0.6, rotate: -8 }}
-				animate={{ scale: 1, rotate: 0 }}
-				transition={{ type: "spring", stiffness: 260, damping: 14 }}
-				className="mx-auto grid size-24 place-items-center rounded-full bg-marigold text-plum-900 shadow-coin"
+				initial={{ scale: 0.7, opacity: 0 }}
+				animate={{ scale: 1, opacity: 1 }}
+				transition={{ type: "spring", stiffness: 260, damping: 33 }}
+				className="mx-auto grid size-20 place-items-center rounded-full bg-accent-soft text-accent"
 			>
-				<MailX className="size-11" aria-hidden="true" />
+				<MailX className="size-9" aria-hidden="true" />
 			</motion.div>
 			<div className="mt-8 space-y-3">
 				<MaybeAlert tone="error" message={error} />
@@ -90,7 +90,7 @@ export function UnsubscribePage({
 						Changed your mind? Turn it back on any time in{" "}
 						<Link
 							to="/app/me"
-							className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4"
+							className="font-semibold text-accent underline-offset-4 hover:underline"
 						>
 							{tr("settings")}
 						</Link>

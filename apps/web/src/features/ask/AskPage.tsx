@@ -15,6 +15,7 @@ import { AskWelcome } from "./AskWelcome";
 import { ChatsDrawerButton, ChatsPanel } from "./ChatsPanel";
 import { Composer, type Suggestion } from "./Composer";
 import { ChartView } from "./charts/ChartView";
+import { NEW_CHAT_EVENT } from "./new-chat";
 import { type CoinState, SpendidCoin } from "./SpendidCoin";
 import { ThinkingTrail } from "./ThinkingTrail";
 import { type ChatMessage, useAskChat } from "./useAskChat";
@@ -25,18 +26,16 @@ const FOLLOW_UPS = [
 	t("Where could I spend less?"),
 ];
 
-/** Starts a fresh conversation: a coin icon that spins on hover, with a clear label. */
+/** Starts a fresh conversation: a soft blue action with a clear label (icon only on phones). */
 function NewChatButton({ onClick }: { onClick: () => void }) {
 	return (
 		<motion.button
 			type="button"
 			onClick={onClick}
-			whileTap={{ scale: 0.94 }}
-			className="group inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface py-1 pr-1 pl-1 font-semibold hover:bg-surface-2 sm:pr-4"
+			whileTap={{ scale: 0.96 }}
+			className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-accent-soft px-3 font-semibold text-accent transition-colors hover:bg-accent hover:text-white sm:px-4"
 		>
-			<span className="grid size-9 place-items-center rounded-full bg-marigold text-plum-900 transition-transform duration-500 group-hover:rotate-[360deg]">
-				<MessageSquarePlus className="size-4.5" aria-hidden="true" />
-			</span>
+			<MessageSquarePlus className="size-5" aria-hidden="true" />
 			<span className="max-sm:sr-only">{t("New chat")}</span>
 		</motion.button>
 	);
@@ -56,7 +55,7 @@ function CopyButton({ text }: { text: string }) {
 					})
 					.catch(() => undefined)
 			}
-			className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[0.85rem] font-semibold text-ink-soft hover:bg-surface-2 hover:text-ink"
+			className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-[0.85rem] font-medium text-ink-soft hover:bg-surface hover:text-ink"
 		>
 			{done ? (
 				<Check className="size-4 text-safe" aria-hidden="true" />
@@ -89,7 +88,7 @@ function Message({
 				layout
 				initial={{ opacity: 0, y: 12, scale: 0.96 }}
 				animate={{ opacity: 1, y: 0, scale: 1 }}
-				className="ml-auto max-w-[85%] rounded-[1.4rem] rounded-br-md bg-plum-900 px-4 py-3 text-plum-50 dark:bg-marigold/15 dark:text-ink dark:ring-1 dark:ring-marigold/30"
+				className="ml-auto max-w-[85%] rounded-[1.25rem] rounded-br-md bg-accent px-4 py-2.5 text-white dark:bg-accent-soft dark:text-ink"
 			>
 				{m.receiptId && (
 					<img
@@ -118,23 +117,14 @@ function Message({
 			<div className="min-w-0 flex-1 space-y-3">
 				<div
 					className={cn(
-						"rounded-[1.4rem] rounded-tl-md p-[1.5px]",
+						"rounded-[1.25rem] rounded-tl-md bg-surface px-4 py-3 shadow-lift transition-shadow",
 						m.status === "error"
-							? "bg-coral/50"
-							: live
-								? "animate-[ask-shimmer_2.4s_linear_infinite] bg-[length:200%_100%] bg-linear-to-r from-plum-300 via-marigold to-plum-300"
-								: "bg-line",
+							? "bg-over/8 ring-1 ring-over/30"
+							: live && "ring-1 ring-accent/35",
 					)}
 				>
-					<div
-						className={cn(
-							"rounded-[calc(1.4rem-1.5px)] rounded-tl-[calc(0.375rem-1px)] px-4 py-3",
-							m.status === "error" ? "bg-coral/8" : "bg-surface",
-						)}
-					>
-						<ThinkingTrail steps={m.steps} live={live && !m.text} />
-						{m.text && <AnswerText text={m.text} />}
-					</div>
+					<ThinkingTrail steps={m.steps} live={live && !m.text} />
+					{m.text && <AnswerText text={m.text} />}
 				</div>
 				{m.charts.map((c) => (
 					<motion.div
@@ -146,7 +136,7 @@ function Message({
 					</motion.div>
 				))}
 				{m.drafts && m.drafts.length > 0 && (
-					<div className="rounded-panel border border-line bg-surface p-3">
+					<div className="rounded-panel bg-surface p-3 shadow-lift">
 						<VoiceReview
 							result={{ transcript: question, drafts: m.drafts, readBy: "ai" }}
 							hideTranscript
@@ -169,10 +159,10 @@ function Message({
 									animate={{ opacity: 1, scale: 1 }}
 									transition={{ delay: 0.15 + i * 0.06 }}
 									onClick={() => onAsk(f)}
-									className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3 text-[0.85rem] font-semibold hover:bg-plum-500/12"
+									className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-surface px-3.5 text-[0.85rem] font-medium text-ink shadow-lift transition-colors hover:bg-accent-soft hover:text-accent"
 								>
 									<Sparkles
-										className="size-3.5 text-marigold-deep"
+										className="size-3.5 text-accent"
 										aria-hidden="true"
 									/>
 									{f}
@@ -214,6 +204,17 @@ export function AskPage({ initialQuestion }: { initialQuestion?: string }) {
 	useEffect(() => {
 		if (chat.messages.length === 0) window.scrollTo({ top: 0 });
 	}, []);
+
+	// Tapping Ask while here goes back to the start: a new chat, at the top.
+	useEffect(() => {
+		const toStart = () => {
+			chat.clear();
+			setSuggestion(null);
+			window.scrollTo({ top: 0 });
+		};
+		window.addEventListener(NEW_CHAT_EVENT, toStart);
+		return () => window.removeEventListener(NEW_CHAT_EVENT, toStart);
+	}, [chat.clear]);
 
 	// A question from another screen (?q=) arrives ready to edit, not already asked.
 	useEffect(() => {
@@ -257,18 +258,18 @@ export function AskPage({ initialQuestion }: { initialQuestion?: string }) {
 		<div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-8">
 			<aside
 				aria-labelledby="chats-rail"
-				className="sticky top-6 hidden max-h-[calc(100dvh-3rem)] self-start overflow-y-auto overscroll-contain rounded-panel border border-line bg-surface/80 p-3 backdrop-blur lg:block"
+				className="sticky top-6 hidden max-h-[calc(100dvh-3rem)] self-start overflow-y-auto overscroll-contain rounded-panel bg-surface p-3 shadow-lift lg:block"
 			>
 				<h2
 					id="chats-rail"
-					className="px-2 pt-1 pb-3 font-display text-[1.2rem] font-bold"
+					className="px-2 pt-1 pb-3 text-[1.2rem] font-semibold tracking-[-0.01em]"
 				>
 					{t("Your chats")}
 				</h2>
 				<ChatsPanel {...threads} />
 			</aside>
 			<div className="relative flex min-h-[calc(100dvh-10rem)] flex-col">
-				<div className="sticky top-0 z-20 -mx-4 -mt-3 bg-bg/85 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6">
+				<div className="sticky top-0 z-20 -mx-4 -mt-3 bg-bg px-4 py-3 sm:-mx-6 sm:px-6">
 					<PageHeader
 						title={t("Ask Spendid")}
 						sub={<AiAllowance />}

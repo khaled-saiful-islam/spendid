@@ -32,12 +32,12 @@ export function ApiStatus({ className }: { className?: string }) {
 		>
 			<span className="relative flex size-2.5">
 				{ok && (
-					<span className="absolute inset-0 animate-ping rounded-full bg-jade opacity-60" />
+					<span className="absolute inset-0 rounded-full bg-safe opacity-60 motion-safe:animate-ping" />
 				)}
 				<span
 					className={cn(
 						"relative size-2.5 rounded-full",
-						isPending ? "bg-plum-300" : ok ? "bg-jade" : "bg-coral",
+						isPending ? "bg-ink-faint" : ok ? "bg-safe" : "bg-over",
 					)}
 				/>
 			</span>

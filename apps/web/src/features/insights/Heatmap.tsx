@@ -50,13 +50,13 @@ export function Heatmap({ data }: { data: HeatmapData }) {
 	return (
 		<figure className="space-y-3">
 			<div className="flex flex-wrap items-center justify-between gap-2">
-				<figcaption className="font-semibold">
+				<figcaption className="text-[1.05rem] font-semibold">
 					{t("Spending by day")}
 				</figcaption>
 				<button
 					type="button"
 					onClick={() => setAsList((v) => !v)}
-					className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-[0.9rem] font-semibold text-ink-soft hover:bg-surface-2 hover:text-ink"
+					className="-mr-2 inline-flex min-h-10 items-center gap-1.5 rounded-full px-2 text-[0.92rem] font-medium text-accent hover:bg-accent-soft"
 				>
 					{asList ? (
 						<Table className="size-4" aria-hidden="true" />
@@ -67,7 +67,7 @@ export function Heatmap({ data }: { data: HeatmapData }) {
 				</button>
 			</div>
 			{asList ? (
-				<ul className="divide-y divide-line rounded-tile border border-line">
+				<ul className="-mx-2 divide-y divide-line">
 					{data.days.length === 0 && (
 						<li className="p-3 text-ink-soft">
 							{t("No spending this month.")}
@@ -82,12 +82,12 @@ export function Heatmap({ data }: { data: HeatmapData }) {
 									aria-pressed={d.day === picked}
 									onClick={() => setPicked(d.day === picked ? null : d.day)}
 									className={cn(
-										"flex w-full flex-wrap justify-between gap-x-4 px-3 py-2 text-left hover:bg-surface-2",
-										d.day === picked && "bg-plum-500/10",
+										"flex min-h-11 w-full flex-wrap items-center justify-between gap-x-4 rounded-tile px-2 py-2 text-left transition-colors hover:bg-surface-2/60",
+										d.day === picked && "bg-accent-soft",
 									)}
 								>
 									<span>{longDay(d.day)}</span>
-									<span className="num font-semibold">
+									<span data-money className="num font-semibold">
 										{t(
 											d.count === 1
 												? "{amount}, 1 expense"
@@ -138,9 +138,9 @@ export function Heatmap({ data }: { data: HeatmapData }) {
 												? "border border-dashed border-line text-ink-soft/50"
 												: "bg-surface-2 text-ink-soft"),
 										day === picked &&
-											"ring-3 ring-marigold ring-offset-2 ring-offset-surface",
+											"ring-2 ring-accent ring-offset-2 ring-offset-surface",
 										day === data.today &&
-											"outline-2 outline-offset-1 outline-plum-500",
+											"outline-2 outline-offset-1 outline-accent",
 									)}
 								>
 									{i + 1}
@@ -149,7 +149,7 @@ export function Heatmap({ data }: { data: HeatmapData }) {
 						})}
 					</div>
 					<div className="flex flex-wrap items-center justify-between gap-3 text-[0.85rem] text-ink-soft">
-						<p aria-live="polite" className="font-semibold text-ink">
+						<p aria-live="polite" data-money className="font-medium text-ink">
 							{picked
 								? `${longDay(picked)}: ${chosen ? t(chosen.count === 1 ? "{amount}, 1 expense" : "{amount}, {n} expenses", { amount: money(chosen.minor), n: chosen.count }) : t("no spending")}`
 								: t("Tap a day to see its expenses.")}

@@ -22,10 +22,10 @@ import {
 	nextDayOfMonth,
 	offerTo,
 	type SideChannel,
-	SLUGS,
 	type ToolDeps,
 	unknownCategory,
 } from "./context";
+import { pickCategory } from "./filters";
 
 /** Prepare new things as cards to confirm: expenses, goals, deposits, limits, wishes, subscriptions. */
 export function createTools(
@@ -37,7 +37,7 @@ export function createTools(
 	const offer = offerTo(side);
 	const proposeExpenses = tool(
 		async (input) => {
-			const bySlug = new Map(ctx.categories.map((c) => [c.slug, c]));
+			const other = ctx.categories.find((c) => c.slug === "other");
 			for (const e of input.expenses) {
 				const currency = e.currency?.toUpperCase() ?? cur;
 				side.drafts.push({
@@ -46,10 +46,7 @@ export function createTools(
 					merchant:
 						e.description.charAt(0).toUpperCase() + e.description.slice(1),
 					categoryId:
-						(
-							bySlug.get(closestWord(e.category, SLUGS) ?? "other") ??
-							bySlug.get("other")
-						)?.id ?? null,
+						(pickCategory(e.category, ctx.categories) ?? other)?.id ?? null,
 					daysAgo: e.daysAgo,
 					note: null,
 				});
@@ -185,8 +182,7 @@ export function createTools(
 
 	const proposeBudget = tool(
 		async (input) => {
-			const slug = closestWord(input.category, SLUGS);
-			const found = ctx.categories.find((c) => c.slug === slug);
+			const found = pickCategory(input.category, ctx.categories);
 			if (!found) return unknownCategory();
 			if (
 				!input.remove &&
@@ -233,10 +229,12 @@ export function createTools(
 						SUBSCRIPTION_BRANDS.map((x) => x.key),
 					),
 			);
-			const slug =
-				brand?.slug ?? closestWord(input.category, SLUGS) ?? "subscriptions";
 			const category =
-				ctx.categories.find((c) => c.slug === slug) ??
+				(brand?.slug
+					? ctx.categories.find((c) => c.slug === brand.slug)
+					: input.category
+						? pickCategory(input.category, ctx.categories)
+						: undefined) ??
 				ctx.categories.find((c) => c.slug === "subscriptions");
 			if (!category) return unknownCategory();
 			const today = localToday(ctx.timeZone);

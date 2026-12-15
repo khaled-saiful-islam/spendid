@@ -39,18 +39,20 @@ export function SplitDone({
 				}
 			/>
 			{url && (
-				<section className="grid grid-cols-1 items-center gap-5 rounded-panel border border-line bg-surface p-5 sm:grid-cols-[auto_1fr]">
+				<section className="grid grid-cols-1 items-center gap-5 rounded-panel bg-surface p-5 shadow-lift sm:grid-cols-[auto_1fr]">
 					<div className="mx-auto w-44">
 						<QrCode text={url} label={t("QR code for the split link")} />
 					</div>
 					<div className="space-y-3">
-						<h2 className="text-[1.3rem] font-bold">{t("Send the split")}</h2>
+						<h2 className="text-[1.2rem] font-semibold tracking-[-0.01em]">
+							{t("Send the split")}
+						</h2>
 						<p className="text-ink-soft">
 							{t(
 								"Anyone with the link sees the names and amounts on this bill, nothing else.",
 							)}
 						</p>
-						<p className="rounded-tile border-2 border-dashed border-line px-3 py-2 text-[0.88rem] break-all">
+						<p className="rounded-tile bg-surface-2 px-3 py-2 text-[0.92rem] break-all">
 							{url}
 						</p>
 						<div className="flex flex-wrap gap-2">
@@ -79,7 +81,11 @@ export function SplitDone({
 							{canShare && (
 								<button
 									type="button"
-									className={buttonClass("ghost", "md", "border-2 border-line")}
+									className={buttonClass(
+										"ghost",
+										"md",
+										"bg-accent-soft text-accent hover:bg-accent-soft/70",
+									)}
 									onClick={() =>
 										void navigator
 											.share({ title: split.title, url })

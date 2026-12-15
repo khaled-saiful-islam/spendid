@@ -20,7 +20,7 @@ function HomeScreen() {
 	return (
 		<div
 			aria-hidden="true"
-			className="grid w-full max-w-[15rem] grid-cols-4 gap-3 rounded-[1.6rem] bg-white/8 p-4 ring-1 ring-white/10"
+			className="grid w-full max-w-[15rem] grid-cols-4 gap-3 rounded-[1.6rem] bg-surface-2 p-4"
 		>
 			{Array.from({ length: 12 }, (_, i) => (
 				<span
@@ -32,28 +32,28 @@ function HomeScreen() {
 						<motion.img
 							src="/icons/icon-192.png"
 							alt=""
-							className="aspect-square w-full rounded-[0.8rem] shadow-coin"
+							className="aspect-square w-full rounded-[0.8rem] shadow-lift"
 							initial={reduce ? false : { y: -60, scale: 0.4, opacity: 0 }}
 							whileInView={{ y: 0, scale: 1, opacity: 1 }}
 							viewport={{ once: true, amount: 0.8 }}
 							transition={{
 								type: "spring",
 								stiffness: 260,
-								damping: 14,
+								damping: 33,
 								delay: 0.2,
 							}}
 						/>
 					) : (
-						<span className="aspect-square w-full rounded-[0.8rem] bg-white/12" />
+						<span className="aspect-square w-full rounded-[0.8rem] bg-ink/8" />
 					)}
 					<span
 						className={cn(
 							"h-1.5 rounded-full",
-							i === 5 ? "w-full bg-transparent" : "w-3/4 bg-white/12",
+							i === 5 ? "w-full bg-transparent" : "w-3/4 bg-ink/8",
 						)}
 					>
 						{i === 5 && (
-							<span className="block -translate-y-0.5 text-center text-[0.6rem] leading-none font-semibold text-plum-50">
+							<span className="block -translate-y-0.5 text-center text-[0.75rem] leading-none font-medium whitespace-nowrap text-ink">
 								Spendid
 							</span>
 						)}
@@ -75,16 +75,16 @@ export function AppBand({ onGetApp }: { onGetApp: () => void }) {
 			aria-labelledby="get-app-title"
 			className="mx-auto max-w-6xl px-4 py-16 sm:px-6"
 		>
-			<div className="bg-scales relative overflow-hidden rounded-panel bg-plum-900 p-6 text-plum-50 sm:p-10 dark:bg-plum-800">
-				<div className="relative grid grid-cols-1 items-center gap-10 md:grid-cols-2">
+			<div className="rounded-panel bg-surface p-6 shadow-lift sm:p-10">
+				<div className="grid grid-cols-1 items-center gap-10 md:grid-cols-2">
 					<div>
 						<h2
 							id="get-app-title"
-							className="text-[clamp(2rem,5vw,3rem)] leading-tight font-extrabold"
+							className="text-[clamp(2rem,5vw,3rem)] leading-tight font-bold tracking-[-0.025em]"
 						>
 							{t("Spendid lives on your home screen")}
 						</h2>
-						<p className="mt-3 max-w-[46ch] text-[1.05rem] text-plum-200">
+						<p className="mt-3 max-w-[46ch] text-[1.05rem] text-ink-soft">
 							{t(
 								"No app store and nothing to wait for. Install it from your browser in a few taps; it opens full screen and updates itself.",
 							)}
@@ -92,7 +92,7 @@ export function AppBand({ onGetApp }: { onGetApp: () => void }) {
 						<div
 							role="tablist"
 							aria-label={t("Your device")}
-							className="mt-6 inline-flex flex-wrap gap-1 rounded-full bg-white/10 p-1"
+							className="mt-6 inline-flex flex-wrap gap-1 rounded-full bg-surface-2 p-1"
 						>
 							{TABS.map(({ id, label, Icon }) => (
 								<button
@@ -104,15 +104,15 @@ export function AppBand({ onGetApp }: { onGetApp: () => void }) {
 									className={cn(
 										"inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-[0.92rem] font-semibold transition-colors",
 										tab === id
-											? "bg-marigold text-plum-900"
-											: "text-plum-100 hover:bg-white/10",
+											? "bg-accent text-white"
+											: "text-ink-soft hover:text-ink",
 									)}
 								>
 									<Icon className="size-4" aria-hidden="true" /> {t(label)}
 								</button>
 							))}
 						</div>
-						<div className="mt-4 text-ink" role="tabpanel">
+						<div className="mt-4" role="tabpanel">
 							<InstallSteps platform={tab} />
 						</div>
 						{!install.installed && (
@@ -135,7 +135,7 @@ export function AppBand({ onGetApp }: { onGetApp: () => void }) {
 									label={t("QR code that opens {link}", { link })}
 								/>
 							</div>
-							<p className="max-w-[14rem] text-[0.9rem] text-plum-200">
+							<p className="max-w-[14rem] text-[0.9rem] text-ink-soft">
 								{t("On a computer? Scan with your phone's camera.")}
 							</p>
 						</div>

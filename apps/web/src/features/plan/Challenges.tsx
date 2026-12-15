@@ -7,11 +7,10 @@ import {
 	formatMinor,
 } from "@spendid/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Flag, Plus, Trophy, X } from "lucide-react";
+import { Check, ChevronRight, Plus, Trophy, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
-import { TINTS } from "@/components/money/CategoryIcon";
-import { buttonClass } from "@/components/ui/Button";
+import { tintStyle } from "@/components/money/CategoryIcon";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { toast } from "@/components/ui/Toast";
@@ -21,6 +20,7 @@ import { challengesQuery, delightApi } from "@/lib/delight-api";
 import { buzz } from "@/lib/haptics";
 import { ApiError } from "@/lib/http";
 import { formatDay } from "@/lib/time";
+import { CHALLENGE_ICONS, CHALLENGE_TINTS } from "./challenge-icons";
 
 const weekday = (day: string) =>
 	formatDay(day, {
@@ -31,6 +31,32 @@ const shortDate = (day: string) =>
 		day: "numeric",
 		month: "short",
 	});
+
+const sectionLink =
+	"inline-flex min-h-10 items-center gap-0.5 rounded-full px-2 text-[0.92rem] font-medium text-accent hover:bg-accent-soft";
+
+/** A challenge's line icon on a wash of its colour. */
+function ChallengeIcon({
+	kind,
+	className,
+}: {
+	kind: ChallengeKind;
+	className?: string;
+}) {
+	const Icon = CHALLENGE_ICONS[kind];
+	return (
+		<span
+			aria-hidden="true"
+			style={tintStyle(CHALLENGE_TINTS[kind])}
+			className={cn(
+				"tint-wash grid size-10 shrink-0 place-items-center rounded-full",
+				className,
+			)}
+		>
+			<Icon className="size-[1.15rem]" />
+		</span>
+	);
+}
 
 /** Plan: challenges tracked from spending, with day-by-day progress and won badges. */
 export function Challenges() {
@@ -43,8 +69,6 @@ export function Challenges() {
 			<SectionHeader
 				id="challenges-title"
 				title={t("Challenges")}
-				icon={Flag}
-				tint="orange"
 				sub={
 					data.active.length > 0
 						? t("Checked from your spending, day by day")
@@ -55,9 +79,9 @@ export function Challenges() {
 						<button
 							type="button"
 							onClick={() => setPicking(true)}
-							className={buttonClass("ghost", "md", "border-2 border-line")}
+							className={sectionLink}
 						>
-							<Plus className="size-5" aria-hidden="true" /> {t("Start one")}
+							<Plus className="size-4" aria-hidden="true" /> {t("Start one")}
 						</button>
 					) : undefined
 				}
@@ -77,19 +101,19 @@ export function Challenges() {
 
 			{data.won.length > 0 && (
 				<div className="space-y-2">
-					<p className="font-semibold">{t("Won")}</p>
+					<p className="px-1 font-semibold">{t("Won")}</p>
 					<ul className="flex flex-wrap gap-2">
 						{data.won.map((c) => (
 							<li
 								key={c.id}
-								className="inline-flex items-center gap-2 rounded-full bg-marigold/20 px-3 py-1.5 text-[0.88rem] font-semibold"
+								className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-[0.92rem] font-medium shadow-lift"
 							>
 								<Trophy
-									className="size-4 text-marigold-deep"
+									className="size-4 text-(--tint-amber)"
 									aria-hidden="true"
 								/>
-								{CHALLENGES[c.kind].emoji} {t(CHALLENGES[c.kind].title)},{" "}
-								{shortDate(c.end)}
+								{t(CHALLENGES[c.kind].title)},{" "}
+								<span className="text-ink-soft">{shortDate(c.end)}</span>
 							</li>
 						))}
 					</ul>
@@ -130,19 +154,14 @@ function ChallengeCard({
 						});
 
 	return (
-		<article
-			className={cn(
-				"flex h-full flex-col rounded-panel border bg-surface p-4",
-				c.result.status === "lost" ? "border-coral/40" : "border-line",
-			)}
-		>
+		<article className="flex h-full flex-col rounded-panel bg-surface p-4 shadow-lift">
 			<div className="flex items-start gap-3">
-				<span className="text-[1.8rem] leading-none" aria-hidden="true">
-					{info.emoji}
-				</span>
+				<ChallengeIcon kind={c.kind} />
 				<div className="min-w-0 flex-1">
-					<h3 className="font-bold">{t(info.title)}</h3>
-					<p className="text-[0.9rem] text-ink-soft">{t(info.body)}</p>
+					<h3 className="font-sans font-semibold">{t(info.title)}</h3>
+					<p className="text-[0.9rem] leading-snug text-ink-soft">
+						{t(info.body)}
+					</p>
 				</div>
 			</div>
 			<ol className="mt-4 flex flex-wrap gap-1.5" aria-label={t("Days")}>
@@ -154,12 +173,12 @@ function ChallengeCard({
 						transition={{ delay: i * 0.04 }}
 						aria-label={`${shortDate(d.day)}: ${d.state === "pass" ? t("kept") : d.state === "fail" ? t("broken") : t("still to come")}`}
 						className={cn(
-							"grid size-9 place-items-center rounded-full text-[0.75rem] font-bold",
-							d.state === "pass" && "bg-jade text-white",
-							d.state === "fail" && "bg-coral text-white",
+							"grid size-9 place-items-center rounded-full text-[0.75rem] font-semibold",
+							d.state === "pass" && "bg-safe text-white dark:text-plum-950",
+							d.state === "fail" && "bg-over text-white dark:text-plum-950",
 							d.state === "pending" && "bg-surface-2 text-ink-soft",
 							d.day === today &&
-								"ring-2 ring-marigold ring-offset-2 ring-offset-surface",
+								"ring-2 ring-accent ring-offset-2 ring-offset-surface",
 						)}
 					>
 						{d.state === "pass" ? (
@@ -173,7 +192,7 @@ function ChallengeCard({
 				))}
 			</ol>
 			{c.result.usedMinor !== null && c.targetMinor && (
-				<p data-money className="mt-3 text-[0.9rem]">
+				<p data-money className="mt-3 text-[0.9rem] text-ink-soft">
 					{t("{used} of {target} used.", {
 						used: formatMinor(c.result.usedMinor, c.currency),
 						target: formatMinor(c.targetMinor, c.currency),
@@ -181,13 +200,21 @@ function ChallengeCard({
 				</p>
 			)}
 			{c.kind === "daily-cap" && c.targetMinor && (
-				<p data-money className="mt-3 text-[0.9rem]">
+				<p data-money className="mt-3 text-[0.9rem] text-ink-soft">
 					{t("Target: under {amount} a day.", {
 						amount: formatMinor(c.targetMinor, c.currency),
 					})}
 				</p>
 			)}
-			<p className="mt-2 font-semibold">{status}</p>
+			<p
+				className={cn(
+					"mt-2 font-semibold",
+					c.result.status === "lost" && "text-over",
+					c.result.status === "won" && "text-safe",
+				)}
+			>
+				{status}
+			</p>
 			{c.result.status === "active" && (
 				<button
 					type="button"
@@ -210,10 +237,10 @@ function ChallengeCard({
 	);
 }
 
-const PICKS: { kind: ChallengeKind; tint: string }[] = [
-	{ kind: "no-spend-weekend", tint: "teal" },
-	{ kind: "cook-at-home", tint: "amber" },
-	{ kind: "shopping-pause", tint: "rose" },
+const PICKS: ChallengeKind[] = [
+	"no-spend-weekend",
+	"cook-at-home",
+	"shopping-pause",
 ];
 
 /** Starts a challenge and refreshes the board; `pending` is the one being started. */
@@ -247,87 +274,54 @@ function useStartChallenge(onStarted?: () => void) {
 	return { start, pending };
 }
 
-/** Three good first challenges as bright tiles: one tap starts one. */
+/** Three good first challenges as a short list: one tap starts one. */
 function PickTiles({ onMore }: { onMore: () => void }) {
-	const reduce = useReducedMotion();
 	const { start, pending } = useStartChallenge();
 	return (
 		<div className="space-y-2">
-			<ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-				{PICKS.map(({ kind, tint }, i) => {
+			<ul className="divide-y divide-line overflow-hidden rounded-panel bg-surface shadow-lift">
+				{PICKS.map((kind) => {
 					const info = CHALLENGES[kind];
 					return (
-						<motion.li
-							key={kind}
-							initial={reduce ? false : { opacity: 0, y: 10 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ delay: reduce ? 0 : i * 0.07 }}
-						>
+						<li key={kind}>
 							<button
 								type="button"
 								disabled={pending !== null}
 								onClick={() => void start(kind)}
-								className="group relative flex h-full w-full flex-col overflow-hidden rounded-panel border border-line bg-surface p-3.5 text-left transition-transform hover:-translate-y-0.5 disabled:opacity-60 sm:p-4"
+								className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-2/60 disabled:opacity-60"
 							>
-								<span
-									aria-hidden="true"
-									className={cn(
-										"pointer-events-none absolute inset-0 bg-linear-to-br opacity-[0.18] dark:opacity-[0.13]",
-										TINTS[tint],
-									)}
-								/>
-								<span className="relative flex items-start gap-3 sm:flex-col sm:gap-0">
-									<span className="flex w-full items-center justify-between gap-2 max-sm:w-auto">
-										<span
-											className="text-[2rem] leading-none transition-transform group-hover:scale-110"
-											aria-hidden="true"
-										>
-											{info.emoji}
-										</span>
-										<span className="rounded-full bg-surface/80 px-2.5 py-0.5 text-[0.78rem] font-semibold ring-1 ring-line max-sm:hidden">
+								<ChallengeIcon kind={kind} />
+								<span className="min-w-0 flex-1">
+									<span className="block font-medium">
+										{t(info.title)}
+										<span className="font-normal text-ink-soft">
+											{" · "}
 											{t(info.days === 2 ? "2 days" : "{n} days", {
 												n: info.days,
 											})}
 										</span>
 									</span>
-									<span className="min-w-0 flex-1 sm:mt-3">
-										<span className="block font-bold">
-											{t(info.title)}
-											<span className="ml-1.5 font-medium text-ink-soft sm:hidden">
-												·{" "}
-												{t(info.days === 2 ? "2 days" : "{n} days", {
-													n: info.days,
-												})}
-											</span>
-										</span>
-										<span className="block text-[0.88rem] leading-snug text-ink-soft">
-											{t(info.body)}
-										</span>
-									</span>
-									<span className="shrink-0 self-center text-[0.88rem] font-semibold text-plum-500 sm:hidden">
-										{pending === kind ? t("Starting…") : t("Start")}
+									<span className="block text-[0.85rem] leading-snug text-ink-soft">
+										{t(info.body)}
 									</span>
 								</span>
-								<span className="relative mt-auto pt-3 text-[0.88rem] font-semibold text-plum-500 max-sm:hidden">
+								<span className="shrink-0 text-[0.92rem] font-semibold text-accent">
 									{pending === kind ? t("Starting…") : t("Start")}
 								</span>
 							</button>
-						</motion.li>
+						</li>
 					);
 				})}
 			</ul>
 			<p className="px-1 text-[0.85rem] text-ink-soft">
 				{t(
 					"Spendid checks it from your spending, so there's nothing to tick off.",
-				)}{" "}
-				<button
-					type="button"
-					onClick={onMore}
-					className="font-semibold text-ink underline-offset-4 hover:underline"
-				>
-					{t("See all challenges")}
-				</button>
+				)}
 			</p>
+			<button type="button" onClick={onMore} className={sectionLink}>
+				{t("See all challenges")}
+				<ChevronRight className="size-4" aria-hidden="true" />
+			</button>
 		</div>
 	);
 }
@@ -349,7 +343,7 @@ function StartSheet({
 
 	return (
 		<Sheet open={open} onClose={onClose} title={t("Pick a challenge")}>
-			<ul className="space-y-2">
+			<ul className="-mx-5 divide-y divide-line">
 				{CHALLENGE_KINDS.map((kind) => {
 					const info = CHALLENGES[kind];
 					const target =
@@ -368,11 +362,9 @@ function StartSheet({
 								type="button"
 								disabled={running.has(kind) || pending !== null}
 								onClick={() => void start(kind)}
-								className="flex w-full items-start gap-3 rounded-tile border border-line p-3 text-left hover:border-plum-300 hover:bg-surface-2 disabled:opacity-50"
+								className="flex w-full items-start gap-3 px-5 py-3 text-left transition-colors hover:bg-surface-2/60 disabled:opacity-50"
 							>
-								<span className="text-[1.6rem] leading-none" aria-hidden="true">
-									{info.emoji}
-								</span>
+								<ChallengeIcon kind={kind} />
 								<span className="min-w-0 flex-1">
 									<span className="block font-semibold">{t(info.title)}</span>
 									<span className="block text-[0.9rem] text-ink-soft">
@@ -381,7 +373,7 @@ function StartSheet({
 									{target && (
 										<span
 											data-money
-											className="mt-1 block text-[0.88rem] font-semibold text-plum-500"
+											className="mt-1 block text-[0.92rem] font-semibold text-accent"
 										>
 											{target}
 										</span>

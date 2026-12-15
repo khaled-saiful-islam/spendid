@@ -77,21 +77,24 @@ function LockScreen({ onUnlocked }: { onUnlocked: () => void }) {
 			role="dialog"
 			aria-modal="true"
 			aria-labelledby="lock-title"
-			className="bg-scales fixed inset-0 z-50 grid place-items-center bg-plum-900 px-6 text-plum-50 dark:bg-plum-950"
+			className="fixed inset-0 z-50 grid place-items-center bg-bg px-6 text-ink"
 		>
 			<div className="w-full max-w-sm text-center">
 				<Logo className="justify-center" />
 				<motion.div
 					initial={{ scale: 0.8, opacity: 0 }}
 					animate={{ scale: 1, opacity: 1 }}
-					className="mx-auto mt-12 grid size-24 place-items-center rounded-full bg-marigold text-plum-900 shadow-coin"
+					className="mx-auto mt-12 grid size-20 place-items-center rounded-full bg-accent-soft text-accent"
 				>
-					<Lock className="size-10" aria-hidden="true" />
+					<Lock className="size-9" aria-hidden="true" />
 				</motion.div>
-				<h1 id="lock-title" className="mt-8 text-[2rem] font-extrabold">
+				<h1
+					id="lock-title"
+					className="mt-7 text-[1.75rem] font-bold tracking-[-0.02em]"
+				>
 					{t("Spendid is locked")}
 				</h1>
-				<p className="mt-2 text-plum-200">
+				<p className="mt-2 text-ink-soft">
 					{t("Use your fingerprint, face or device PIN to open it.")}
 				</p>
 				<div className="mt-8 space-y-3 text-left">
@@ -106,7 +109,7 @@ function LockScreen({ onUnlocked }: { onUnlocked: () => void }) {
 					<button
 						type="button"
 						onClick={usePassword}
-						className="h-11 w-full font-medium text-plum-200 hover:text-white"
+						className="h-11 w-full rounded-full font-medium text-accent hover:bg-accent-soft"
 					>
 						{t("Use my password instead")}
 					</button>

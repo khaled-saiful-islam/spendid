@@ -76,13 +76,13 @@ export function AiLimitForm({
 
 	return (
 		<form onSubmit={onSubmit} className="space-y-4">
-			<label className="flex items-center justify-between gap-4 rounded-tile bg-bg px-4 py-3">
+			<label className="flex items-center justify-between gap-4 rounded-tile bg-surface-2 px-4 py-3">
 				<span className="font-semibold">AI on for {person.name}</span>
 				<input
 					type="checkbox"
 					checked={enabled}
 					onChange={(e) => setEnabled(e.target.checked)}
-					className="size-6 accent-[var(--color-jade)]"
+					className="size-6 accent-[var(--accent)]"
 				/>
 			</label>
 			<fieldset className="space-y-2">
@@ -95,8 +95,10 @@ export function AiLimitForm({
 					<label
 						key={String(isCustom)}
 						className={cn(
-							"flex items-center gap-3 rounded-tile border-2 px-4 py-3",
-							custom === isCustom ? "border-plum-500" : "border-line",
+							"flex min-h-12 items-center gap-3 rounded-tile border px-4 py-3",
+							custom === isCustom
+								? "border-accent bg-accent-soft"
+								: "border-line",
 						)}
 					>
 						<input
@@ -220,7 +222,7 @@ export function DeleteForm({
 			<button
 				type="submit"
 				disabled={!matches || pending}
-				className="h-14 w-full rounded-full bg-coral font-semibold text-white transition-opacity disabled:opacity-40"
+				className="h-14 w-full rounded-full bg-over font-semibold text-white transition-opacity disabled:opacity-40"
 			>
 				{pending ? "Deleting…" : "Delete permanently"}
 			</button>

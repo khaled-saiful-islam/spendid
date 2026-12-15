@@ -33,19 +33,19 @@ export function CheckEmailPage({ email }: { email?: string }) {
 			footer={
 				<Link
 					to="/signin"
-					className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4"
+					className="font-semibold text-accent underline-offset-4 hover:underline"
 				>
 					{t("Back to sign in")}
 				</Link>
 			}
 		>
 			<motion.div
-				initial={{ scale: 0.6, rotate: -8 }}
-				animate={{ scale: 1, rotate: 0 }}
-				transition={{ type: "spring", stiffness: 260, damping: 14 }}
-				className="mx-auto grid size-24 place-items-center rounded-full bg-marigold text-plum-900 shadow-coin"
+				initial={{ scale: 0.7, opacity: 0 }}
+				animate={{ scale: 1, opacity: 1 }}
+				transition={{ type: "spring", stiffness: 260, damping: 33 }}
+				className="mx-auto grid size-20 place-items-center rounded-full bg-accent-soft text-accent"
 			>
-				<MailCheck className="size-11" aria-hidden="true" />
+				<MailCheck className="size-9" aria-hidden="true" />
 			</motion.div>
 			<div className="mt-8 space-y-4">
 				<MaybeAlert
@@ -61,7 +61,7 @@ export function CheckEmailPage({ email }: { email?: string }) {
 						className={buttonClass(
 							"ghost",
 							"lg",
-							"w-full border-2 border-line",
+							"w-full bg-accent-soft text-accent hover:bg-accent-soft/70",
 						)}
 					>
 						{t("Send the link again")}

@@ -1,6 +1,7 @@
 import type { MerchantMemory } from "@spendid/server";
 import {
 	BudgetInputSchema,
+	CategoryInputSchema,
 	GoalDepositSchema,
 	type GoalInput,
 	type TransactionInput,
@@ -55,6 +56,28 @@ export async function moneyRoutes(
 		success: true,
 		data: await deps.categories.listFor(uid(req)),
 	}));
+	/** People add their own categories on top of the shared defaults. */
+	app.post("/categories", async (req, reply) => {
+		const input = CategoryInputSchema.parse(req.body);
+		reply.code(201);
+		return {
+			success: true,
+			data: await deps.categories.create(uid(req), input),
+		};
+	});
+	app.put("/categories/:id", async (req) => {
+		const { id } = IdParams.parse(req.params);
+		const input = CategoryInputSchema.parse(req.body);
+		return {
+			success: true,
+			data: await deps.categories.update(uid(req), id, input),
+		};
+	});
+	app.delete("/categories/:id", async (req) => {
+		const { id } = IdParams.parse(req.params);
+		await deps.categories.remove(uid(req), id);
+		return { success: true, data: null };
+	});
 	/** Shops this person has used that match what they're typing, with the category they use. */
 	app.get("/merchants", async (req) => {
 		const { q } = MerchantQuery.parse(req.query);

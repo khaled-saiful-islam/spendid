@@ -11,8 +11,6 @@
 	},
 	"dependencies": {
 		"@better-auth/passkey": "1.7.10",
-		"@fontsource-variable/bricolage-grotesque": "5.3.0",
-		"@fontsource-variable/figtree": "5.3.0",
 		"@ricky0123/vad-web": "0.0.31",
 		"@spendid/shared": "workspace:*",
 		"@tanstack/react-query": "5.104.3",

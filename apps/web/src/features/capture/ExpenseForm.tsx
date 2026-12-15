@@ -1,6 +1,6 @@
 import { formatMinor, minorDigits, type Transaction } from "@spendid/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, ChevronDown, Trash2 } from "lucide-react";
+import { CalendarDays, ChevronDown, Plus, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { MaybeAlert } from "@/components/form/Alert";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 import { ApiError } from "@/lib/http";
 import { categoriesQuery, moneyApi, refreshMoney } from "@/lib/money-api";
 import { addDays, appToday, formatDay } from "@/lib/time";
+import { CategorySheet } from "../categories/CategorySheet";
 import { currencyOptions } from "../onboarding/options";
 import type { TypePrefill } from "./capture-store";
 import {
@@ -33,12 +34,12 @@ interface ExpenseFormProps {
 }
 
 const chip =
-	"inline-flex h-10 items-center gap-2 rounded-full border-2 px-3.5 text-[0.92rem] font-medium transition-colors";
-const chipOn = "border-plum-500 bg-plum-500/10 text-ink";
+	"inline-flex h-10 items-center gap-2 rounded-full border px-3.5 text-[0.92rem] font-medium transition-colors";
+const chipOn = "border-accent bg-accent-soft text-ink";
 /** Categories shown before "More categories". */
 const COMMON_CATEGORIES = 10;
 
-const chipOff = "border-line text-ink-soft hover:border-plum-300";
+const chipOff = "border-line text-ink-soft hover:border-ink/30 hover:text-ink";
 
 export function ExpenseForm({
 	homeCurrency,
@@ -66,6 +67,7 @@ export function ExpenseForm({
 	const [shorthand, setShorthand] = useState(sharedText);
 	const [pickedByHand, setPickedByHand] = useState(Boolean(editing));
 	const [allCategories, setAllCategories] = useState(false);
+	const [newCategory, setNewCategory] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [pending, setPending] = useState(false);
 
@@ -185,7 +187,7 @@ export function ExpenseForm({
 								applyShorthand(d, e.target.value, categories, pickedByHand),
 							);
 						}}
-						className="h-14 w-full rounded-tile border-2 border-line bg-bg px-4 text-[1.1rem] outline-none focus:border-plum-500"
+						className="h-14 w-full rounded-tile border-2 border-line bg-bg px-4 text-[1.05rem] outline-none focus:border-plum-500"
 					/>
 				</div>
 			)}
@@ -201,7 +203,7 @@ export function ExpenseForm({
 						placeholder={t("What was it?")}
 						value={draft.merchant}
 						onChange={(e) => patch({ merchant: e.target.value })}
-						className="w-full bg-transparent font-display text-[1.25rem] font-bold text-plum-50 outline-none placeholder:text-plum-300"
+						className="w-full bg-transparent font-display text-[1.2rem] font-bold text-plum-50 outline-none placeholder:text-plum-300"
 					/>
 					<div className="flex items-center gap-2">
 						<select
@@ -330,7 +332,7 @@ export function ExpenseForm({
 								size="sm"
 								className="size-7"
 							/>
-							{t(c.name)}
+							{c.name}
 						</button>
 					))}
 					{!allCategories && categories.length > shownCategories.length && (
@@ -345,8 +347,26 @@ export function ExpenseForm({
 							})}
 						</button>
 					)}
+					{(allCategories || categories.length <= shownCategories.length) && (
+						<button
+							type="button"
+							onClick={() => setNewCategory(true)}
+							className={cn(chip, chipOff, "border-dashed text-accent")}
+						>
+							<Plus className="size-4" aria-hidden="true" />
+							{t("New category")}
+						</button>
+					)}
 				</div>
 			</fieldset>
+			<CategorySheet
+				open={newCategory}
+				onClose={() => setNewCategory(false)}
+				onSaved={(c) => {
+					setPickedByHand(true);
+					patch({ categoryId: c.id });
+				}}
+			/>
 
 			<div className="space-y-3">
 				<MaybeAlert tone="error" message={error} />

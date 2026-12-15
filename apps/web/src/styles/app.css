@@ -1,119 +1,168 @@
 @import "tailwindcss";
-@import "@fontsource-variable/bricolage-grotesque";
-@import "@fontsource-variable/figtree";
-
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
- * Spendid tokens. Plum is the brand ink, marigold is the coin (primary action),
- * jade means "safe", coral means "over". Surfaces flip with data-theme.
+ * Spendid tokens: the money-app standard (grouped white cards on a quiet grey ground, one blue
+ * for actions, green safe, red over). The coin logo wears the same blue. Surfaces flip with data-theme.
+ *
+ * The plum scale is the neutral scale (50 lightest → 950 darkest, 500 = the accent), and
+ * marigold is the accent: older class names follow the theme without their own dark: variants.
  */
 @theme {
-  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  --color-plum-50: #f6f3fc;
-  --color-plum-100: #ece5f8;
-  --color-plum-200: #d9ccf1;
-  --color-plum-300: #b9a3e3;
-  --color-plum-500: #7a4fc4;
-  --color-plum-700: #4b2a7b;
-  --color-plum-800: #331a5a;
-  --color-plum-900: #2a1446;
-  --color-plum-950: #170b26;
+  --color-plum-50: #f2f2f7;
+  --color-plum-100: #e9e9ee;
+  --color-plum-200: #d8d8de;
+  --color-plum-300: #aeaeb8;
+  --color-plum-500: #2563eb;
+  --color-plum-700: #3a3a42;
+  --color-plum-800: #26262c;
+  --color-plum-900: #16161b;
+  --color-plum-950: #0b0b0f;
 
-  --color-marigold: #ffb224;
-  --color-marigold-deep: #f59300;
-  --color-jade: #12b886;
-  --color-coral: #ff5c7a;
-  --color-sky: #38bdf8;
+  --color-marigold: #2563eb;
+  --color-marigold-deep: #1d4ed8;
+  --color-jade: #16a34a;
+  --color-coral: #e5484d;
+  --color-sky: #0ea5e9;
+  /* The one deep-blue card (Money Wrapped): white text holds AA on it in both themes. */
+  --color-poster: #1d4ed8;
+  /* The coin in the logo: the brand blue with a white S, the same in both themes. */
+  --color-coin: #2563eb;
+  --color-coin-ink: #ffffff;
 
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
   --color-line: var(--line);
   --color-safe: var(--safe);
   --color-over: var(--over);
   --color-warn: var(--warn);
 
   --radius-coin: 9999px;
-  --radius-panel: 1.75rem;
-  --radius-tile: 1.125rem;
+  --radius-panel: 1.25rem;
+  --radius-tile: 0.875rem;
 
-  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 18px 40px -18px rgb(42 20 70 / 0.35);
-  --shadow-coin: 0 10px 30px -6px rgb(245 147 0 / 0.55), 0 0 0 6px rgb(255 178 36 / 0.18);
+  --shadow-lift: 0 1px 2px rgb(16 16 24 / 0.04), 0 1px 1px rgb(16 16 24 / 0.02);
+  --shadow-coin: 0 6px 16px -6px rgb(37 99 235 / 0.45);
+  --shadow-float: 0 12px 32px -12px rgb(16 16 24 / 0.25), 0 2px 6px rgb(16 16 24 / 0.06);
 
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root {
-  --bg: #f6f3fc;
+  --bg: #f2f2f7;
   --surface: #ffffff;
-  --surface-2: #ece5f8;
-  --ink: #20123a;
-  --ink-soft: #5b4d72;
-  --line: #ddd3ee;
-  --safe: #077a57;
-  --warn: #8a4600;
-  --over: #d6334f;
-  --scale-stroke: rgb(75 42 123 / 0.07);
-  /* Chart mark colour, validated for contrast and chroma on each surface. */
-  --chart-1: #7a4fc4;
-  /* Heatmap: one hue, light → dark = less → more. Validated (ordinal, light end ≥ 2:1 on surface). */
-  --heat-1: #b9a3e3;
-  --heat-2: #9a7cd8;
-  --heat-3: #7a4fc4;
-  --heat-4: #5e3699;
-  --heat-5: #3f2168;
-  --heat-ink-low: #20123a;
+  --surface-2: #f0f0f4;
+  --ink: #0b0b0f;
+  --ink-soft: #55555f;
+  --ink-faint: #68686f;
+  --line: #e5e5ea;
+  --accent: #2563eb;
+  --accent-soft: #eef3ff;
+  --safe: #13703a;
+  --warn: #8f5206;
+  --over: #c4242d;
+  --scale-stroke: transparent;
+  /* Chart mark colour, validated for contrast on each surface. */
+  --chart-1: #2563eb;
+  --chart-2: #6890ec;
+  --chart-grid: #ececf1;
+  /* Heatmap: one hue, light → dark = less → more (ordinal, light end ≥ 2:1 on surface). */
+  --heat-1: #a9c2f7;
+  --heat-2: #7ea2f1;
+  --heat-3: #4f7fe9;
+  --heat-4: #2563eb;
+  --heat-5: #173f9e;
+  --heat-ink-low: #0b0b0f;
   --heat-ink-high: #ffffff;
+
+  /* Category colours (one per palette key), solid; icons sit on a 14% wash of the same colour. */
+  --tint-orange: #e8590c;
+  --tint-amber: #c27803;
+  --tint-lime: #4d8f12;
+  --tint-teal: #0d9488;
+  --tint-cyan: #0891b2;
+  --tint-sky: #0284c7;
+  --tint-blue: #2563eb;
+  --tint-indigo: #4f46e5;
+  --tint-violet: #7c3aed;
+  --tint-purple: #9333ea;
+  --tint-fuchsia: #c026d3;
+  --tint-pink: #db2777;
+  --tint-rose: #e11d48;
+  --tint-red: #dc2626;
+  --tint-slate: #64748b;
   color-scheme: light;
 }
 
 /*
- * Dark is Graphite: near-black neutrals with a gold accent, no purple. Cards sit two clear
- * steps above the page (and carry a visible border), so they never melt into it. The plum scale is
- * remapped step for step (same light/dark role, no hue), so every bg-/text-plum-* class
- * follows without its own dark: variant; plum-500, the accent, becomes gold.
+ * Dark: true black ground (OLED), cards one clear step up with hairlines, the same blue lifted
+ * for contrast. The plum scale flips step for step.
  */
 [data-theme="dark"] {
-  --color-plum-50: #f2f3f5;
-  --color-plum-100: #e2e4e8;
-  --color-plum-200: #c4c8cf;
-  --color-plum-300: #9ba1aa;
-  --color-plum-500: #f5b83d;
-  --color-plum-700: #343a42;
-  --color-plum-800: #252a30;
-  --color-plum-900: #1b1e23;
-  --color-plum-950: #0a0b0d;
-  --color-marigold: #f5b83d;
-  --color-jade: #3dd68c;
-  --color-coral: #ff6b5e;
+  --color-plum-50: #f5f5f7;
+  --color-plum-100: #e5e5ea;
+  --color-plum-200: #c7c7cc;
+  --color-plum-300: #98989f;
+  --color-plum-500: #4c8dff;
+  --color-plum-700: #3a3a3c;
+  --color-plum-800: #2c2c2e;
+  --color-plum-900: #1c1c1e;
+  --color-plum-950: #000000;
+  --color-marigold: #4c8dff;
+  --color-marigold-deep: #3b7bf0;
+  --color-jade: #30d158;
+  --color-coral: #ff6961;
 
-  --bg: #0a0b0d;
-  --surface: #1b1e23;
-  --surface-2: #252a30;
-  --ink: #f2f3f5;
-  --ink-soft: #9ba1aa;
-  --line: #343a42;
-  --safe: #3dd68c;
-  --warn: #ffcf70;
-  --over: #ff6b5e;
-  --scale-stroke: rgb(255 255 255 / 0.035);
-  --chart-1: #f5b83d;
-  /* Dark heatmap: dim → bright gold = less → more, its own validated steps. */
-  --heat-1: #6b4f18;
-  --heat-2: #946c22;
-  --heat-3: #bf8c2c;
-  --heat-4: #e3a838;
-  --heat-5: #f8cf72;
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --ink: #f5f5f7;
+  --ink-soft: #b0b0b7;
+  --ink-faint: #98989f;
+  --line: #2f2f33;
+  --accent: #4c8dff;
+  --accent-soft: #14254a;
+  --safe: #30d158;
+  --warn: #ffb340;
+  --over: #ff6961;
+  --chart-1: #4c8dff;
+  --chart-2: #3a6cb3;
+  --chart-grid: #2a2a2e;
+  --heat-1: #1d3566;
+  --heat-2: #24488c;
+  --heat-3: #2f63c2;
+  --heat-4: #4c8dff;
+  --heat-5: #9cc0ff;
   --heat-ink-low: #ffffff;
-  --heat-ink-high: #0a0b0d;
-  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 18px 40px -18px rgb(0 0 0 / 0.8);
-  /* A faint warm light from the top, so the page has depth and cards sit on it. */
-  --bg-glow: radial-gradient(120% 60% at 50% -10%, rgb(245 184 61 / 0.07), transparent 60%);
+  --heat-ink-high: #000000;
+  --shadow-lift: 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-float: 0 12px 32px -12px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.06);
+
+  --tint-orange: #ff9f45;
+  --tint-amber: #ffc53d;
+  --tint-lime: #9fdc4a;
+  --tint-teal: #2dd4bf;
+  --tint-cyan: #3fd0ec;
+  --tint-sky: #4cc2ff;
+  --tint-blue: #6ea2ff;
+  --tint-indigo: #8f8cff;
+  --tint-violet: #b394ff;
+  --tint-purple: #cf8bff;
+  --tint-fuchsia: #ef84f7;
+  --tint-pink: #ff7ab8;
+  --tint-rose: #ff7a90;
+  --tint-red: #ff7b72;
+  --tint-slate: #9aa6b8;
   color-scheme: dark;
 }
 
@@ -123,47 +172,72 @@
     text-rendering: optimizeLegibility;
   }
   body {
-    background: var(--bg-glow, none) fixed, var(--bg);
+    background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 1rem;
-    line-height: 1.55;
+    line-height: 1.5;
     min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
     text-wrap: balance;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 28%, transparent);
+  }
+  input,
+  textarea {
+    caret-color: var(--accent);
   }
   p {
     text-wrap: pretty;
   }
   :focus-visible {
-    outline: 3px solid var(--color-marigold);
-    outline-offset: 3px;
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
     border-radius: 0.5rem;
   }
 }
 
-/* Overlapping pangolin scales — Spendid's background texture. */
-@utility bg-scales {
-  background-image: radial-gradient(
-    circle at 50% 0,
-    transparent 0 13px,
-    var(--scale-stroke) 13px 15px,
-    transparent 15px
-  );
-  background-size: 30px 15px;
-}
-
-/* Money and big numbers: display face with aligned digits. */
+/* Money and big numbers: aligned digits, slightly tighter at display sizes. */
 @utility num {
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
+  letter-spacing: -0.01em;
+}
+
+/* A category's colour, from its palette key: set --tint on the element (see CategoryIcon). */
+@utility tint-wash {
+  background-color: color-mix(in oklab, var(--tint, var(--tint-slate)) 14%, transparent);
+  /* Toward the ink (dark in light mode, light in dark), so text on the wash holds 4.5:1. */
+  color: color-mix(in oklab, var(--tint, var(--tint-slate)) 62%, var(--ink));
+}
+
+/* A tile shaded in its tint: strongest at the top-left corner, fading across. */
+@utility tint-shade {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--tint, var(--tint-slate)) 17%, transparent),
+    color-mix(in oklab, var(--tint, var(--tint-slate)) 4%, transparent) 80%
+  );
+}
+
+/* A sideways row that scrolls by touch without showing a bar. */
+@utility scroll-row {
+	overflow-x: auto;
+	scrollbar-width: none;
+	-webkit-overflow-scrolling: touch;
+	&::-webkit-scrollbar {
+		display: none;
+	}
 }
 
 @utility pb-safe {
@@ -172,16 +246,6 @@
 
 @utility pt-safe {
   padding-top: max(env(safe-area-inset-top), 0.75rem);
-}
-
-/* Ask: the answer card's border shimmers while the reply streams in. */
-@keyframes ask-shimmer {
-  from {
-    background-position: 0% 0;
-  }
-  to {
-    background-position: 200% 0;
-  }
 }
 
 /* Hide balances: amounts blur in place (layout doesn't jump). Toggle with the eye in the header. */

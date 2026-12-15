@@ -11,6 +11,7 @@ const cats: Category[] = [
 		icon: "UtensilsCrossed",
 		tint: "orange",
 		kind: "want",
+		own: false,
 	},
 	{
 		id: "22222222-2222-4222-8222-222222222222",
@@ -19,6 +20,7 @@ const cats: Category[] = [
 		icon: "Car",
 		tint: "sky",
 		kind: "need",
+		own: false,
 	},
 ];
 

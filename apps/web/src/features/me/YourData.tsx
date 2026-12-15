@@ -100,7 +100,7 @@ function DeleteAccount({
 				<button
 					type="submit"
 					disabled={pending || confirm !== "DELETE" || !password}
-					className="h-14 w-full rounded-full bg-coral font-semibold text-white transition-opacity disabled:opacity-40"
+					className="h-14 w-full rounded-full bg-over font-semibold text-white transition-opacity disabled:opacity-40"
 				>
 					{pending ? t("Deleting…") : t("Delete my account forever")}
 				</button>
@@ -135,7 +135,7 @@ export function YourData() {
 	return (
 		<section
 			aria-labelledby="data-heading"
-			className="rounded-panel border border-line bg-surface p-5 sm:p-6"
+			className="rounded-panel bg-surface shadow-lift p-5 sm:p-6"
 		>
 			<SectionHeader
 				id="data-heading"
@@ -145,11 +145,8 @@ export function YourData() {
 				sub={t("It's yours. Take a full copy any time, or delete everything.")}
 			/>
 
-			<div className="mt-4 flex flex-wrap items-center gap-3 rounded-tile bg-bg p-4">
-				<FileText
-					className="size-8 shrink-0 text-plum-500"
-					aria-hidden="true"
-				/>
+			<div className="mt-4 flex flex-wrap items-center gap-3 rounded-tile bg-surface-2 p-4">
+				<FileText className="size-8 shrink-0 text-accent" aria-hidden="true" />
 				<div className="min-w-[12rem] flex-1">
 					<p className="font-semibold">{t("Download everything")}</p>
 					<p className="text-[0.9rem] text-ink-soft">
@@ -171,7 +168,7 @@ export function YourData() {
 				</div>
 				{latest?.status === "building" ? (
 					<LoaderCircle
-						className="size-6 animate-spin text-plum-500"
+						className="size-6 animate-spin text-accent"
 						aria-label={t("Packing your data")}
 					/>
 				) : ready ? (

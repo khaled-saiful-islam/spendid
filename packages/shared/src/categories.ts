@@ -730,3 +730,70 @@ export function guessCategorySlug(text: string): string | null {
 				return c.slug;
 	return null;
 }
+
+/** Icons a person can give their own category (lucide names the web app knows how to draw). */
+export const CATEGORY_ICONS = [
+	"Shapes",
+	"ShoppingBasket",
+	"UtensilsCrossed",
+	"Coffee",
+	"Bus",
+	"Car",
+	"Fuel",
+	"House",
+	"Wrench",
+	"ShoppingBag",
+	"Shirt",
+	"Laptop",
+	"Smartphone",
+	"HeartPulse",
+	"Dumbbell",
+	"ShieldCheck",
+	"Landmark",
+	"Ticket",
+	"Gamepad2",
+	"Music",
+	"Repeat",
+	"Plane",
+	"GraduationCap",
+	"BookOpen",
+	"Baby",
+	"PawPrint",
+	"Gift",
+	"HandHeart",
+	"Sparkles",
+	"Scissors",
+	"FileText",
+	"Coins",
+	"PiggyBank",
+	"Briefcase",
+	"Leaf",
+	"Flower2",
+] as const;
+export type CategoryIconName = (typeof CATEGORY_ICONS)[number];
+
+/** Colour keys a category can wear; the web app maps each to its colour in both themes. */
+export const CATEGORY_TINTS = [
+	"orange",
+	"amber",
+	"lime",
+	"teal",
+	"cyan",
+	"sky",
+	"blue",
+	"indigo",
+	"violet",
+	"purple",
+	"fuchsia",
+	"pink",
+	"rose",
+	"red",
+	"slate",
+] as const;
+export type CategoryTint = (typeof CATEGORY_TINTS)[number];
+
+/** How many categories one person can add on top of the defaults. */
+export const MAX_OWN_CATEGORIES = 30;
+
+/** Where a deleted category's expenses go. */
+export const FALLBACK_CATEGORY_SLUG = "other";

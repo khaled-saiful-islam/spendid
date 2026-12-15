@@ -60,7 +60,7 @@ export function JoinPage({ token }: { token: string }) {
 					particleCount: 150,
 					spread: 90,
 					origin: { y: 0.6 },
-					colors: ["#FFB224", "#12B886", "#7A4FC4", "#FF5C7A"],
+					colors: ["#2563EB", "#16A34A", "#F5B53D", "#0EA5E9"],
 				});
 			toast(
 				t("You're in {name}'s circle.", { name: invite?.inviterName ?? "" }),
@@ -108,12 +108,12 @@ export function JoinPage({ token }: { token: string }) {
 			intro={intro}
 		>
 			<motion.div
-				initial={{ scale: 0.6, rotate: -8 }}
-				animate={{ scale: 1, rotate: 0 }}
-				transition={{ type: "spring", stiffness: 260, damping: 14 }}
-				className="mx-auto grid size-24 place-items-center rounded-full bg-linear-to-br from-marigold to-coral text-plum-900 shadow-coin"
+				initial={{ scale: 0.7, opacity: 0 }}
+				animate={{ scale: 1, opacity: 1 }}
+				transition={{ type: "spring", stiffness: 260, damping: 33 }}
+				className="mx-auto grid size-20 place-items-center rounded-full bg-accent-soft text-accent"
 			>
-				<HeartHandshake className="size-11" aria-hidden="true" />
+				<HeartHandshake className="size-9" aria-hidden="true" />
 			</motion.div>
 			<div className="mt-8 space-y-5">
 				{invite.state !== "ok" ? (
@@ -164,7 +164,7 @@ export function JoinPage({ token }: { token: string }) {
 									className={buttonClass(
 										"ghost",
 										"lg",
-										"w-full border-2 border-line",
+										"w-full bg-accent-soft text-accent hover:bg-accent-soft/70",
 									)}
 								>
 									{t("I already have one")}

@@ -8,17 +8,7 @@ import {
 	toMinor,
 } from "@spendid/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-	Archive,
-	BellRing,
-	CalendarClock,
-	Check,
-	ChevronRight,
-	Plus,
-	Repeat,
-	RotateCcw,
-	Sparkles,
-} from "lucide-react";
+import { BellRing, Check, ChevronRight, Plus, RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type FormEvent, useState } from "react";
 import { MaybeAlert } from "@/components/form/Alert";
@@ -109,12 +99,14 @@ export function SubscriptionsPage() {
 
 function EmptyStart({ onAdd }: { onAdd: () => void }) {
 	return (
-		<section className="bg-scales rounded-panel bg-plum-900 p-6 text-plum-50 sm:p-8 dark:bg-plum-800">
-			<BellRing className="size-9 text-marigold" aria-hidden="true" />
-			<h2 className="mt-3 max-w-[24ch] text-[1.7rem] leading-tight font-extrabold">
+		<section className="rounded-panel bg-surface p-5 shadow-lift sm:p-6">
+			<span className="grid size-12 place-items-center rounded-full bg-accent-soft text-accent">
+				<BellRing className="size-6" aria-hidden="true" />
+			</span>
+			<h2 className="mt-4 max-w-[24ch] text-[1.2rem] leading-snug font-semibold">
 				{t("Never be surprised by a bill again")}
 			</h2>
-			<p className="mt-2 max-w-[48ch] text-plum-100">
+			<p className="mt-1.5 max-w-[48ch] text-[0.95rem] text-ink-soft">
 				{t(
 					"Add Netflix, your phone bill, the gym or insurance. On the 1st, Spendid works out what's due this month and keeps it aside, then reminds you a few days before each one.",
 				)}
@@ -122,7 +114,7 @@ function EmptyStart({ onAdd }: { onAdd: () => void }) {
 			<button
 				type="button"
 				onClick={onAdd}
-				className={buttonClass("coin", "lg", "mt-5")}
+				className={buttonClass("coin", "md", "mt-5")}
 			>
 				<Plus className="size-5" aria-hidden="true" /> {t("Add your first")}
 			</button>
@@ -145,15 +137,13 @@ function ComingUp({
 	const paidThisMonth = data.thisMonth.filter((p) => p.paid);
 
 	return (
-		<section aria-labelledby="coming-up" className="space-y-3">
+		<section aria-labelledby="coming-up" className="space-y-2.5">
 			<SectionHeader
 				id="coming-up"
 				title={t("Coming up")}
-				icon={CalendarClock}
-				tint="amber"
 				sub={t("Soonest first. Mark one paid when it goes out.")}
 			/>
-			<ol className="space-y-2">
+			<ol className="divide-y divide-line overflow-hidden rounded-panel bg-surface shadow-lift">
 				<AnimatePresence initial={false}>
 					{soonest.map((s, i) => {
 						const due = dueLabel(s.nextDue, data.today);
@@ -165,38 +155,42 @@ function ComingUp({
 								initial={{ opacity: 0, y: 10 }}
 								animate={{ opacity: 1, y: 0 }}
 								transition={{ delay: i * 0.04 }}
-								className={cn(
-									"flex flex-wrap items-center gap-3 rounded-panel border bg-surface p-3 sm:p-4",
-									near ? "border-marigold/50 shadow-sm" : "border-line",
-								)}
+								className="flex items-center gap-3 px-4 py-3"
 							>
-								<DateBadge day={s.nextDue} />
-								<BrandTile sub={s} />
+								<BrandTile sub={s} size="sm" />
 								<div className="min-w-0 flex-1">
-									<p className="font-semibold break-words">{s.name}</p>
-									<p className="num text-[0.92rem] text-ink-soft">
-										{s.amountVaries
-											? t("about {amount}", {
-													amount: formatMinor(s.amountMinor, s.currency),
-												})
-											: formatMinor(s.amountMinor, s.currency)}
+									<p className="font-medium break-words">{s.name}</p>
+									<p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+										<span
+											data-money
+											className="num text-[0.85rem] text-ink-soft"
+										>
+											{s.amountVaries
+												? t("about {amount}", {
+														amount: formatMinor(s.amountMinor, s.currency),
+													})
+												: formatMinor(s.amountMinor, s.currency)}
+										</span>
+										<span className="text-[0.85rem] text-ink-faint">
+											{shortDay(s.nextDue)}
+										</span>
+										<span
+											className={cn(
+												"rounded-full px-1.5 py-px text-[0.75rem] font-semibold",
+												TONE_CLASS[due.tone],
+											)}
+										>
+											{due.text}
+										</span>
 									</p>
 								</div>
-								<span
-									className={cn(
-										"rounded-full px-2.5 py-1 text-[0.82rem] font-semibold",
-										TONE_CLASS[due.tone],
-									)}
-								>
-									{due.text}
-								</span>
 								{near && (
 									<button
 										type="button"
 										onClick={() => onPay(s)}
-										className={buttonClass("ink", "sm", "w-full sm:w-auto")}
+										className="inline-flex h-10 shrink-0 items-center gap-1 rounded-full bg-accent-soft px-3.5 text-[0.85rem] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
 									>
-										<Check className="size-4" aria-hidden="true" />{" "}
+										<Check className="size-4" aria-hidden="true" />
 										{t("Mark paid")}
 									</button>
 								)}
@@ -206,7 +200,7 @@ function ComingUp({
 				</AnimatePresence>
 			</ol>
 			{paidThisMonth.length > 0 && (
-				<p className="flex flex-wrap items-center gap-2 text-[0.92rem] text-ink-soft">
+				<p className="flex flex-wrap items-center gap-2 px-1 text-[0.9rem] text-ink-soft">
 					<Check className="size-4 text-safe" aria-hidden="true" />
 					{t("Paid this month: {list}", {
 						list: paidThisMonth
@@ -220,19 +214,6 @@ function ComingUp({
 	);
 }
 
-function DateBadge({ day }: { day: string }) {
-	return (
-		<span className="grid w-12 shrink-0 place-items-center rounded-tile bg-surface-2 py-1.5 text-center leading-none">
-			<span className="text-[0.7rem] font-semibold text-ink-soft">
-				{formatDay(day, { month: "short" })}
-			</span>
-			<span className="num font-display text-[1.35rem] font-extrabold">
-				{Number(day.slice(8, 10))}
-			</span>
-		</span>
-	);
-}
-
 function AllSubscriptions({
 	data,
 	onEdit,
@@ -241,27 +222,23 @@ function AllSubscriptions({
 	onEdit: (s: Subscription) => void;
 }) {
 	return (
-		<section aria-labelledby="all-subs" className="space-y-3">
+		<section aria-labelledby="all-subs" className="space-y-2.5">
 			<SectionHeader
 				id="all-subs"
 				title={t("All of them")}
-				icon={Repeat}
-				tint="sky"
 				sub={t("Tap one to change it, cancel it or remove it.")}
 			/>
-			<ul className="rounded-panel border border-line bg-surface p-2">
+			<ul className="divide-y divide-line overflow-hidden rounded-panel bg-surface shadow-lift">
 				{data.active.map((s) => (
 					<li key={s.id}>
 						<button
 							type="button"
 							onClick={() => onEdit(s)}
-							className="flex w-full items-center gap-3 rounded-tile px-2 py-2.5 text-left hover:bg-surface-2"
+							className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-2/60"
 						>
 							<BrandTile sub={s} size="sm" />
 							<span className="min-w-0 flex-1">
-								<span className="block font-semibold break-words">
-									{s.name}
-								</span>
+								<span className="block font-medium break-words">{s.name}</span>
 								<span className="block text-[0.85rem] text-ink-soft">
 									{s.remindDays === 0
 										? t("Reminder on the day")
@@ -274,15 +251,15 @@ function AllSubscriptions({
 								data-money
 								className="num shrink-0 text-right text-[0.92rem]"
 							>
-								<strong className="block">
+								<span className="block font-semibold">
 									{formatMinor(s.amountMinor, s.currency)}
-								</strong>
+								</span>
 								<span className="block text-[0.8rem] text-ink-soft">
 									{t(CYCLE_LABEL[s.cycle])}
 								</span>
 							</span>
 							<ChevronRight
-								className="size-4 shrink-0 text-ink-soft"
+								className="size-4 shrink-0 text-ink-faint"
 								aria-hidden="true"
 							/>
 						</button>
@@ -304,25 +281,20 @@ function Suggestions({
 	if (data.suggestions.length === 0) return null;
 	const digits = minorDigits(data.currency);
 	return (
-		<section
-			aria-labelledby="noticed"
-			className="space-y-3 rounded-panel border border-dashed border-plum-300 p-4 sm:p-5"
-		>
-			<SectionHeader
-				id="noticed"
-				title={t("Spendid noticed these repeat")}
-				icon={Sparkles}
-				tint="teal"
-			/>
-			<ul className="space-y-2">
+		<section aria-labelledby="noticed" className="space-y-2.5">
+			<SectionHeader id="noticed" title={t("Spendid noticed these repeat")} />
+			<ul className="divide-y divide-line overflow-hidden rounded-panel bg-surface shadow-lift">
 				{data.suggestions.map((s) => (
-					<li key={s.merchant} className="flex flex-wrap items-center gap-3">
+					<li key={s.merchant} className="flex items-center gap-3 px-4 py-3">
 						<BrandTile sub={{ brand: null, name: s.merchant }} size="sm" />
 						<span className="min-w-0 flex-1">
-							<span className="block font-semibold break-words">
+							<span className="block font-medium break-words">
 								{s.merchant}
 							</span>
-							<span className="num block text-[0.88rem] text-ink-soft">
+							<span
+								data-money
+								className="num block text-[0.85rem] text-ink-soft"
+							>
 								{formatMinor(s.amountMinor, data.currency)},{" "}
 								{t(
 									s.cadence === "weekly"
@@ -347,7 +319,7 @@ function Suggestions({
 												: "monthly",
 								})
 							}
-							className={buttonClass("ghost", "sm", "border-2 border-line")}
+							className="inline-flex h-10 shrink-0 items-center gap-1 rounded-full bg-accent-soft px-3.5 text-[0.85rem] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
 						>
 							<Plus className="size-4" aria-hidden="true" /> {t("Add")}
 						</button>
@@ -366,23 +338,26 @@ function Cancelled({ data }: { data: SubscriptionOverview }) {
 		0,
 	);
 	return (
-		<section aria-labelledby="cancelled" className="space-y-3">
+		<section aria-labelledby="cancelled" className="space-y-2.5">
 			<SectionHeader
 				id="cancelled"
 				title={t("Cancelled")}
-				icon={Archive}
-				tint="slate"
+				sub={
+					<span data-money className="font-medium text-safe">
+						{t("You're saving {amount} a month by cancelling these.", {
+							amount: formatMinor(saved, data.currency),
+						})}
+					</span>
+				}
 			/>
-			<p className="text-safe font-semibold">
-				{t("You're saving {amount} a month by cancelling these.", {
-					amount: formatMinor(saved, data.currency),
-				})}
-			</p>
-			<ul className="space-y-2">
+			<ul className="divide-y divide-line overflow-hidden rounded-panel bg-surface shadow-lift">
 				{data.cancelled.map((s) => (
-					<li key={s.id} className="flex flex-wrap items-center gap-3">
-						<BrandTile sub={s} size="sm" className="opacity-80 grayscale" />
-						<span className="min-w-0 flex-1 font-semibold break-words line-through decoration-ink-soft/60 opacity-80">
+					<li
+						key={s.id}
+						className="flex flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3"
+					>
+						<BrandTile sub={s} size="sm" className="opacity-70 grayscale" />
+						<span className="ml-1 min-w-0 flex-1 font-medium break-words text-ink-soft line-through decoration-ink-soft/60">
 							{s.name}
 						</span>
 						<button
@@ -393,7 +368,7 @@ function Cancelled({ data }: { data: SubscriptionOverview }) {
 									.then(() => refreshSubscriptions(queryClient))
 									.catch(() => toast(t("Couldn't save. Try again.")))
 							}
-							className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 font-semibold text-ink-soft hover:bg-surface-2 hover:text-ink"
+							className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[0.92rem] font-semibold text-accent hover:bg-accent-soft"
 						>
 							<RotateCcw className="size-4" aria-hidden="true" />{" "}
 							{t("Bring back")}

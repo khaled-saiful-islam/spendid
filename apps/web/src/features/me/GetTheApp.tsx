@@ -13,7 +13,7 @@ export function GetTheApp() {
 	return (
 		<section
 			aria-labelledby="app-heading"
-			className="rounded-panel border border-line bg-surface p-5 sm:p-6"
+			className="rounded-panel bg-surface shadow-lift p-5 sm:p-6"
 		>
 			<SectionHeader
 				id="app-heading"
@@ -32,7 +32,9 @@ export function GetTheApp() {
 				className={buttonClass(
 					install.installed ? "ghost" : "coin",
 					"md",
-					install.installed ? "mt-4 border-2 border-line" : "mt-4",
+					install.installed
+						? "mt-4 bg-accent-soft text-accent hover:bg-accent-soft/70"
+						: "mt-4",
 				)}
 			>
 				{install.installed ? (

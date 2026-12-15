@@ -38,20 +38,18 @@ export function WarrantyVault() {
 			<SectionHeader
 				id="warranty-heading"
 				title={t("Warranty vault")}
-				icon={ShieldCheck}
-				tint="teal"
 				sub={t("Found on your receipts, with time left on each")}
 			/>
-			<ul className="divide-y divide-line rounded-panel border border-line bg-surface">
+			<ul className="divide-y divide-line overflow-hidden rounded-panel bg-surface shadow-lift">
 				{warranties.map((w) => {
 					const status = left(w.endsOn);
 					return (
-						<li key={w.id} className="flex items-center gap-3 p-4">
-							<span className="grid size-11 shrink-0 place-items-center rounded-full bg-plum-500/12 text-plum-500">
-								<ShieldCheck className="size-5" aria-hidden="true" />
+						<li key={w.id} className="flex items-center gap-3 px-4 py-3">
+							<span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+								<ShieldCheck className="size-[1.15rem]" aria-hidden="true" />
 							</span>
 							<span className="min-w-0 flex-1">
-								<span className="block font-semibold break-words">
+								<span className="block font-medium break-words">
 									{w.itemName}
 								</span>
 								<span className="block text-[0.85rem] text-ink-soft">
@@ -67,10 +65,10 @@ export function WarrantyVault() {
 								className={cn(
 									"shrink-0 rounded-full px-2.5 py-1 text-[0.8rem] font-semibold",
 									status.tone === "soon"
-										? "bg-marigold/20"
+										? "bg-warn/14 text-warn"
 										: status.tone === "ended"
 											? "bg-surface-2 text-ink-soft"
-											: "bg-jade/12 text-safe",
+											: "bg-safe/12 text-safe",
 								)}
 							>
 								{status.label}

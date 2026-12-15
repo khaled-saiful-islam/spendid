@@ -33,7 +33,7 @@ function Shine() {
 	return (
 		<motion.span
 			aria-hidden="true"
-			className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 skew-x-[-20deg] bg-linear-to-r from-transparent via-white/70 to-transparent"
+			className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 skew-x-[-20deg] bg-linear-to-r from-transparent via-white/45 to-transparent"
 			animate={{ left: ["-50%", "150%"] }}
 			transition={{
 				duration: 1.1,
@@ -64,8 +64,8 @@ function Rim({ className }: { className?: string }) {
 				cy="50"
 				r="46"
 				fill="none"
-				stroke="#2A1446"
-				strokeOpacity=".28"
+				stroke="#FFFFFF"
+				strokeOpacity=".4"
 				strokeWidth="3"
 				strokeDasharray="3 7"
 				strokeLinecap="round"
@@ -74,7 +74,7 @@ function Rim({ className }: { className?: string }) {
 	);
 }
 
-/** Phone: a big glowing coin in the tab bar. Desktop: a wide coin-pill in the sidebar. */
+/** Phone: a big blue coin in the tab bar. Desktop: a wide coin-pill in the sidebar. */
 export function AddButton({ wide }: { wide?: boolean }) {
 	const reduce = useReducedMotion() ?? false;
 	const index = useCycle(!reduce);
@@ -95,10 +95,10 @@ export function AddButton({ wide }: { wide?: boolean }) {
 				onClick={capture.openMenu}
 				whileHover={{ scale: 1.03, y: -1 }}
 				whileTap={{ scale: 0.94, rotate: -2 }}
-				className="relative flex h-13 w-full items-center gap-3 overflow-hidden rounded-full bg-[radial-gradient(circle_at_30%_25%,#FFD27A,#FFB224_55%,#F59300)] pr-5 pl-1.5 font-semibold text-plum-900 shadow-coin"
+				className="relative flex h-13 w-full items-center gap-3 overflow-hidden rounded-full bg-[radial-gradient(circle_at_30%_25%,#6B9BFA,var(--color-coin)_55%,#1D4ED8)] pr-5 pl-1.5 font-semibold text-white shadow-coin"
 			>
 				<span
-					className="relative grid size-10 shrink-0 place-items-center rounded-full bg-plum-900 text-marigold"
+					className="relative grid size-10 shrink-0 place-items-center rounded-full bg-white text-(--color-coin)"
 					style={{ perspective: 400 }}
 				>
 					<AnimatePresence mode="popLayout" initial={false}>
@@ -143,7 +143,7 @@ export function AddButton({ wide }: { wide?: boolean }) {
 			whileHover={{ scale: 1.06 }}
 			transition={{ type: "spring", stiffness: 420, damping: 18 }}
 			aria-label={t("Add spending: say it, snap it or type it")}
-			className="relative grid size-16 -translate-y-4 place-items-center overflow-hidden rounded-full bg-[radial-gradient(circle_at_32%_28%,#FFD27A,#FFB224_58%,#F59300)] text-plum-900 shadow-coin"
+			className="relative grid size-16 -translate-y-4 place-items-center overflow-hidden rounded-full bg-[radial-gradient(circle_at_32%_28%,#6B9BFA,var(--color-coin)_58%,#1D4ED8)] text-white shadow-coin"
 			style={{ perspective: 400 }}
 		>
 			{!reduce && <Rim className="inset-0.5" />}

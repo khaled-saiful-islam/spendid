@@ -131,11 +131,14 @@ export function SplitBuilder({
 
 			{/* One wrapper around people and lines, so the sticky people bar stays up while scrolling the lines. */}
 			<div className="space-y-3">
-				<h2 id="split-people" className="text-[1.3rem] font-bold">
+				<h2
+					id="split-people"
+					className="px-1 text-[1.2rem] leading-tight font-semibold tracking-[-0.01em]"
+				>
 					{t("Who's in")}
 				</h2>
 				{/* Sticky so people stay in reach while dragging lines from further down. */}
-				<ul className="sticky top-2 z-20 -mx-2 flex flex-wrap gap-2 rounded-panel bg-bg/85 p-2 backdrop-blur-md select-none">
+				<ul className="sticky top-2 z-20 -mx-2 flex flex-wrap gap-2 rounded-panel bg-bg p-2 select-none">
 					{draft.people.map((p) => (
 						<motion.li
 							key={p.key}
@@ -143,10 +146,10 @@ export function SplitBuilder({
 							{...{ [PERSON_ATTR]: p.key }}
 							animate={{ scale: hover === p.key ? 1.08 : 1 }}
 							className={cn(
-								"flex items-center gap-2 rounded-full border-2 bg-surface py-1.5 pr-2 pl-1.5 transition-colors",
+								"flex items-center gap-2 rounded-full border py-1.5 pr-2 pl-1.5 shadow-lift transition-colors",
 								hover === p.key
-									? "border-plum-500 bg-plum-500/12 shadow-lift"
-									: "border-line",
+									? "border-accent bg-accent-soft"
+									: "border-transparent bg-surface",
 							)}
 						>
 							<Avatar name={p.name} seed={p.userId ?? p.key} size="sm" />
@@ -157,7 +160,10 @@ export function SplitBuilder({
 								>
 									{p.key === "me" ? t("You") : firstName(p.name)}
 								</span>
-								<span className="num block text-[0.85rem] leading-tight text-ink-soft">
+								<span
+									data-money
+									className="num block text-[0.85rem] leading-tight text-ink-soft"
+								>
 									{formatMinor(shareOf.get(p.key) ?? 0, cur)}
 								</span>
 							</span>
@@ -178,7 +184,7 @@ export function SplitBuilder({
 							type="button"
 							onClick={() => setAdding((a) => !a)}
 							aria-expanded={adding}
-							className="flex h-full min-h-12 items-center gap-2 rounded-full border-2 border-dashed border-plum-300 px-4 font-semibold text-plum-500 hover:bg-plum-500/8"
+							className="flex h-full min-h-12 items-center gap-2 rounded-full bg-accent-soft px-4 font-semibold text-accent hover:bg-accent-soft/70"
 						>
 							<UserPlus className="size-5" aria-hidden="true" /> {t("Add")}
 						</button>
@@ -192,7 +198,7 @@ export function SplitBuilder({
 							exit={{ opacity: 0, height: 0 }}
 							className="overflow-hidden"
 						>
-							<div className="space-y-3 rounded-panel border border-line bg-surface p-4">
+							<div className="space-y-3 rounded-panel bg-surface p-4 shadow-lift">
 								{notAdded.length > 0 && (
 									<div className="flex flex-wrap gap-2">
 										{notAdded.map((p) => (
@@ -206,13 +212,13 @@ export function SplitBuilder({
 														userId: p.userId,
 													})
 												}
-												className="inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-line py-1 pr-3 pl-1 font-semibold hover:bg-surface-2"
+												className="inline-flex min-h-10 items-center gap-2 rounded-full bg-surface-2 py-1 pr-3 pl-1 font-medium transition-colors hover:bg-accent-soft hover:text-accent"
 											>
 												<Avatar
 													name={p.name}
 													seed={p.userId}
 													size="sm"
-													className="size-7 text-[0.65rem]"
+													className="size-7 text-[0.75rem]"
 												/>{" "}
 												{p.name}
 											</button>
@@ -230,7 +236,7 @@ export function SplitBuilder({
 									/>
 									<button
 										type="submit"
-										className="h-13 shrink-0 rounded-tile bg-plum-900 px-4 font-semibold text-plum-50 dark:bg-plum-50 dark:text-plum-900"
+										className="h-13 shrink-0 rounded-tile bg-accent px-4 font-semibold text-white"
 									>
 										{t("Add")}
 									</button>
@@ -243,10 +249,13 @@ export function SplitBuilder({
 
 				<section aria-labelledby="split-items" className="space-y-3">
 					<div>
-						<h2 id="split-items" className="text-[1.3rem] font-bold">
+						<h2
+							id="split-items"
+							className="px-1 text-[1.2rem] leading-tight font-semibold tracking-[-0.01em]"
+						>
 							{t("Who had what")}
 						</h2>
-						<p className="text-ink-soft">
+						<p className="mt-0.5 px-1 text-[0.9rem] text-ink-soft">
 							{t(
 								"Drag a line onto someone, or tap it to choose. Shared lines split evenly.",
 							)}
@@ -301,7 +310,7 @@ export function SplitBuilder({
 						<button
 							type="submit"
 							aria-label={t("Add line")}
-							className="grid size-13 place-items-center rounded-tile bg-marigold text-plum-900"
+							className="grid size-13 place-items-center rounded-tile bg-accent text-white"
 						>
 							<Plus className="size-6" aria-hidden="true" />
 						</button>
@@ -321,10 +330,13 @@ export function SplitBuilder({
 				</section>
 			</div>
 
-			<div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 rounded-panel border border-line bg-surface/95 p-3 shadow-lift backdrop-blur md:bottom-4">
+			<div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 rounded-panel bg-surface p-3 shadow-float md:bottom-4">
 				<div className="space-y-2">
 					{result.unassignedMinor > 0 && (
-						<p className="text-center text-[0.92rem] font-semibold text-warn">
+						<p
+							data-money
+							className="text-center text-[0.92rem] font-semibold text-warn"
+						>
 							{t("{amount} still needs someone.", {
 								amount: formatMinor(result.unassignedMinor, cur),
 							})}

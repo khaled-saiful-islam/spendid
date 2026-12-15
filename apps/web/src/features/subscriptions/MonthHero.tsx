@@ -26,15 +26,21 @@ export function MonthHero({ data }: { data: SubscriptionOverview }) {
 	return (
 		<section
 			aria-labelledby="subs-month"
-			className="bg-scales relative overflow-hidden rounded-panel bg-plum-900 p-5 text-plum-50 sm:p-7 dark:bg-plum-800"
+			className="rounded-panel bg-surface p-5 shadow-lift sm:p-6"
 		>
-			<p id="subs-month" className="font-semibold text-plum-200">
+			<p id="subs-month" className="text-[0.95rem] font-medium text-ink-soft">
 				{t("Due in {month}", { month: monthName })}
 			</p>
-			<p className="num mt-1 font-display text-[clamp(2.4rem,10vw,3.4rem)] leading-none font-extrabold text-marigold">
+			<p
+				data-money
+				className="num mt-1 text-[clamp(2.4rem,11vw,3.1rem)] leading-[1.05] font-bold tracking-[-0.03em]"
+			>
 				<CountUp minor={data.thisMonthMinor} currency={data.currency} />
 			</p>
-			<p className="mt-2 max-w-[46ch] text-plum-100">
+			<p
+				data-money
+				className="mt-2 max-w-[46ch] text-[0.92rem] leading-snug text-ink-soft"
+			>
 				{data.stillDueMinor > 0
 					? t(
 							"{amount} still to pay. It's already kept aside in your safe-to-spend.",
@@ -46,7 +52,7 @@ export function MonthHero({ data }: { data: SubscriptionOverview }) {
 			</p>
 
 			<div
-				className="mt-5 flex h-4 w-full gap-[2px] overflow-hidden rounded-full bg-white/10"
+				className="mt-5 flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-surface-2"
 				role="img"
 				aria-label={t("Monthly cost by subscription")}
 			>
@@ -65,35 +71,35 @@ export function MonthHero({ data }: { data: SubscriptionOverview }) {
 					/>
 				))}
 			</div>
-			<ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[0.88rem] text-plum-100">
+			<ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[0.85rem] text-ink-soft">
 				{monthly.map(({ s, minor }) => (
 					<li key={s.id} className="inline-flex items-center gap-1.5">
 						<span
 							aria-hidden="true"
-							className="size-2.5 rounded-full"
+							className="size-2 rounded-full"
 							style={{ backgroundColor: looksOf(s).color }}
 						/>
 						{s.name}{" "}
-						<span className="num font-semibold text-plum-50">
+						<span data-money className="num font-semibold text-ink">
 							{money(minor)}
 						</span>
 					</li>
 				))}
 			</ul>
 
-			<div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-[1fr_auto] sm:items-end">
+			<div className="mt-5 grid grid-cols-1 gap-5 border-t border-line pt-4 sm:grid-cols-[1fr_auto] sm:items-end">
 				<dl className="grid grid-cols-2 gap-4">
 					<div>
-						<dt className="text-[0.85rem] text-plum-200">
+						<dt className="text-[0.82rem] text-ink-soft">
 							{t("Every month, on average")}
 						</dt>
-						<dd className="num text-[1.3rem] font-bold">
+						<dd data-money className="num mt-0.5 text-[1.05rem] font-semibold">
 							{money(Math.round(data.yearlyMinor / 12))}
 						</dd>
 					</div>
 					<div>
-						<dt className="text-[0.85rem] text-plum-200">{t("Over a year")}</dt>
-						<dd className="num text-[1.3rem] font-bold">
+						<dt className="text-[0.82rem] text-ink-soft">{t("Over a year")}</dt>
+						<dd data-money className="num mt-0.5 text-[1.05rem] font-semibold">
 							{money(data.yearlyMinor)}
 						</dd>
 					</div>
@@ -126,9 +132,9 @@ function MiniCalendar({ data }: { data: SubscriptionOverview }) {
 	const pickedItems = picked ? (byDay.get(picked) ?? []) : [];
 
 	return (
-		<div className="rounded-tile bg-white/8 p-3">
+		<div className="rounded-tile bg-surface-2 p-3">
 			<div
-				className="grid grid-cols-7 gap-1 text-center text-[0.7rem] text-plum-200"
+				className="grid grid-cols-7 gap-1 text-center text-[0.75rem] font-medium text-ink-faint"
 				aria-hidden="true"
 			>
 				{weekdays.map((w, i) => (
@@ -157,10 +163,10 @@ function MiniCalendar({ data }: { data: SubscriptionOverview }) {
 							aria-pressed={due.length ? picked === n : undefined}
 							className={cn(
 								"relative grid size-8 place-items-center rounded-lg text-[0.78rem] font-semibold",
-								n === todayN && "ring-2 ring-marigold",
-								n < todayN ? "text-plum-300" : "text-plum-50",
-								due.length > 0 && "bg-white/14 hover:bg-white/24",
-								picked === n && "bg-white/30",
+								n === todayN && "ring-2 ring-accent ring-inset",
+								n < todayN ? "text-ink-faint" : "text-ink",
+								due.length > 0 && "bg-surface hover:bg-accent-soft",
+								picked === n && "bg-accent-soft text-accent",
 							)}
 						>
 							{n}
@@ -176,7 +182,9 @@ function MiniCalendar({ data }: { data: SubscriptionOverview }) {
 												key={`${p.subscriptionId}-${p.day}`}
 												className="size-1.5 rounded-full"
 												style={{
-													backgroundColor: s ? looksOf(s).color : "#fff",
+													backgroundColor: s
+														? looksOf(s).color
+														: "var(--ink-faint)",
 												}}
 											/>
 										);
@@ -188,7 +196,11 @@ function MiniCalendar({ data }: { data: SubscriptionOverview }) {
 				})}
 			</div>
 			{pickedItems.length > 0 && (
-				<p className="mt-2 text-[0.85rem] text-plum-100" aria-live="polite">
+				<p
+					data-money
+					className="mt-2 text-[0.85rem] text-ink-soft"
+					aria-live="polite"
+				>
 					{pickedItems
 						.map(
 							(p) =>

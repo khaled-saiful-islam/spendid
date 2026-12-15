@@ -7,13 +7,13 @@ import {
 } from "@spendid/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import confetti from "canvas-confetti";
-import { Plus, Target } from "lucide-react";
+import { Plus } from "lucide-react";
 import { motion } from "motion/react";
 import { type FormEvent, useState } from "react";
 import { MaybeAlert } from "@/components/form/Alert";
 import { Field } from "@/components/form/Field";
 import { SubmitButton } from "@/components/form/SubmitButton";
-import { buttonClass } from "@/components/ui/Button";
+import { tintColor } from "@/components/money/CategoryIcon";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { toast } from "@/components/ui/Toast";
@@ -25,7 +25,7 @@ import { periodWords } from "@/lib/period-words";
 import { formatDay } from "@/lib/time";
 import { currencySymbol } from "../onboarding/options";
 import { GoalJar } from "./GoalJar";
-import { goalTint } from "./goal-tint";
+import { goalTintKey } from "./goal-tint";
 
 const EMOJIS = ["🎯", "🏝️", "🏠", "🚗", "🎓", "💍", "☂️", "🎁"];
 
@@ -35,16 +35,17 @@ function cheer() {
 		particleCount: 140,
 		spread: 90,
 		origin: { y: 0.6 },
-		colors: ["#FFB224", "#12B886", "#7A4FC4"],
+		colors: ["#2563EB", "#16A34A", "#F5B53D"],
 	});
 }
 
 /** Progress with quarter marks, so a step like "past halfway" is easy to see. */
-function MilestoneBar({ ratio, tint }: { ratio: number; tint: string }) {
+function MilestoneBar({ ratio, color }: { ratio: number; color: string }) {
 	return (
-		<span className="relative mt-2 block h-2.5 overflow-hidden rounded-full bg-ink/10">
+		<span className="relative mt-2.5 block h-2 overflow-hidden rounded-full bg-surface-2">
 			<motion.span
-				className={cn("block h-full rounded-full bg-linear-to-r", tint)}
+				className="block h-full rounded-full"
+				style={{ backgroundColor: color }}
 				initial={{ width: 0 }}
 				animate={{ width: `${ratio * 100}%` }}
 				transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
@@ -53,7 +54,7 @@ function MilestoneBar({ ratio, tint }: { ratio: number; tint: string }) {
 				<span
 					key={m}
 					aria-hidden="true"
-					className="absolute inset-y-0 w-0.5 bg-surface/80"
+					className="absolute inset-y-0 w-0.5 bg-surface"
 					style={{ left: `${m}%` }}
 				/>
 			))}
@@ -128,7 +129,8 @@ function DepositForm({
 						key={q}
 						type="button"
 						onClick={() => void add(q)}
-						className={buttonClass("ghost", "md", "border-2 border-line")}
+						data-money
+						className="num h-11 rounded-full bg-surface-2 px-5 font-semibold transition-colors hover:bg-accent-soft hover:text-accent"
 					>
 						+{formatMinor(toMinor(q, cur), cur)}
 					</button>
@@ -211,8 +213,10 @@ function NewGoalForm({
 							aria-pressed={emoji === e}
 							onClick={() => setEmoji(e)}
 							className={cn(
-								"grid size-12 place-items-center rounded-full border-2 text-[1.4rem]",
-								emoji === e ? "border-plum-500 bg-plum-500/10" : "border-line",
+								"grid size-12 place-items-center rounded-full text-[1.4rem] transition-colors",
+								emoji === e
+									? "bg-accent-soft ring-2 ring-accent ring-inset"
+									: "bg-surface-2 hover:bg-plum-100 dark:hover:bg-plum-700",
 							)}
 						>
 							{e}
@@ -262,11 +266,10 @@ export function GoalsSection({
 			<SectionHeader
 				id="goals-heading"
 				title={t("Goals")}
-				icon={Target}
-				tint="lime"
 				sub={
-					goals.length > 0
-						? t("{saved} saved of {target}", {
+					goals.length > 0 ? (
+						<span data-money>
+							{t("{saved} saved of {target}", {
 								saved: formatMinor(
 									goals.reduce((s, g) => s + g.savedMinor, 0),
 									cur,
@@ -275,16 +278,17 @@ export function GoalsSection({
 									goals.reduce((s, g) => s + g.targetMinor, 0),
 									cur,
 								),
-							})
-						: undefined
+							})}
+						</span>
+					) : undefined
 				}
 				action={
 					<button
 						type="button"
 						onClick={() => setCreating(true)}
-						className={buttonClass("ghost", "md", "border-2 border-line")}
+						className="inline-flex min-h-10 items-center gap-0.5 rounded-full px-2 text-[0.92rem] font-medium text-accent hover:bg-accent-soft"
 					>
-						<Plus className="size-5" aria-hidden="true" /> {t("New goal")}
+						<Plus className="size-4" aria-hidden="true" /> {t("New goal")}
 					</button>
 				}
 			/>
@@ -292,16 +296,20 @@ export function GoalsSection({
 				<button
 					type="button"
 					onClick={() => setCreating(true)}
-					className="relative w-full overflow-hidden rounded-panel border-2 border-dashed border-line p-5 text-left hover:border-plum-300"
+					className="w-full rounded-panel bg-surface p-5 text-left shadow-lift transition-colors hover:bg-surface-2/60"
 				>
 					<span className="flex items-center gap-4">
 						<GoalJar ratio={0.35} emoji="🏝️" className="h-20 shrink-0" />
-						<span>
+						<span className="min-w-0 flex-1">
 							<span className="block font-semibold">
 								{t("Saving for something?")}
 							</span>
-							<span className="block text-ink-soft">
+							<span className="block text-[0.92rem] text-ink-soft">
 								{t("Make a jar, set a date, and watch it fill.")}
+							</span>
+							<span className="mt-2 inline-flex items-center gap-1 text-[0.92rem] font-semibold text-accent">
+								<Plus className="size-4" aria-hidden="true" />
+								{t("New goal")}
 							</span>
 						</span>
 					</span>
@@ -310,54 +318,48 @@ export function GoalsSection({
 				<ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					{goals.map((g) => {
 						const ratio = Math.min(1, g.savedMinor / g.targetMinor);
-						const tint = goalTint(g.id);
+						const color = tintColor(goalTintKey(g.id));
 						return (
 							<li
 								key={g.id}
-								className="relative overflow-hidden rounded-panel border border-line bg-surface p-4"
+								className="rounded-panel bg-surface p-4 shadow-lift"
 							>
-								<span
-									aria-hidden="true"
-									className={cn(
-										"pointer-events-none absolute inset-0 bg-linear-to-br opacity-[0.16] dark:opacity-[0.12]",
-										tint,
-									)}
-								/>
-								<div className="relative flex gap-4">
+								<div className="flex gap-4">
 									<GoalJar
 										ratio={ratio}
 										emoji={g.emoji}
+										fill={color}
 										className="h-24 shrink-0"
 									/>
 									<div className="min-w-0 flex-1">
-										<p className="font-display text-[1.1rem] leading-tight font-bold break-words">
+										<p className="text-[1.05rem] leading-tight font-semibold break-words">
 											{g.name}
 										</p>
 										<p data-money className="num mt-1 leading-tight">
-											<span className="text-[1.6rem] font-extrabold">
+											<span className="text-[1.6rem] font-bold tracking-[-0.02em]">
 												{Math.round(ratio * 100)}%
 											</span>{" "}
-											<span className="block text-[0.88rem] text-ink-soft">
+											<span className="block text-[0.92rem] text-ink-soft">
 												{t("{saved} of {target}", {
 													saved: formatMinor(g.savedMinor, cur),
 													target: formatMinor(g.targetMinor, cur),
 												})}
 											</span>
 										</p>
-										<MilestoneBar ratio={ratio} tint={tint} />
+										<MilestoneBar ratio={ratio} color={color} />
 									</div>
 								</div>
-								<div className="relative mt-3 flex flex-wrap items-center justify-between gap-2">
+								<div className="mt-3 flex flex-wrap items-center justify-between gap-2">
 									<span
 										data-money
-										className="rounded-full bg-surface/80 px-3 py-1 text-[0.82rem] font-medium ring-1 ring-line"
+										className="rounded-full bg-surface-2 px-3 py-1 text-[0.82rem] font-medium text-ink-soft"
 									>
 										{untilLabel(g, cur, kind)}
 									</span>
 									<button
 										type="button"
 										onClick={() => setDepositFor(g)}
-										className={buttonClass("coin", "md", "h-10 px-4")}
+										className="inline-flex h-10 items-center gap-1.5 rounded-full bg-accent-soft px-4 text-[0.92rem] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
 									>
 										<Plus className="size-4" aria-hidden="true" />{" "}
 										{t("Add money")}

@@ -80,113 +80,117 @@ export function Composer({
 			onSubmit={submit}
 			className={cn("z-20", floating && "sticky bottom-24 md:bottom-4")}
 		>
-			<div className="rounded-[1.75rem] bg-linear-to-r from-plum-500 via-coral to-marigold p-[2px] shadow-lift transition-shadow focus-within:shadow-[0_0_0_5px_color-mix(in_srgb,var(--color-marigold)_22%,transparent),0_18px_40px_-18px_rgb(0_0_0/0.45)]">
-				<div className="rounded-[calc(1.75rem-2px)] bg-surface p-1.5 pl-3">
-					{file && (
-						<div className="mb-1.5 flex items-center gap-3 rounded-[1.2rem] bg-surface-2 p-2 pr-1">
-							{preview ? (
-								<img
-									src={preview}
-									alt=""
-									className="size-12 rounded-tile object-cover"
-								/>
-							) : (
-								<span className="grid size-12 place-items-center rounded-tile bg-plum-500/12 text-plum-500">
-									<FileText className="size-6" aria-hidden="true" />
-								</span>
-							)}
-							<span className="min-w-0 flex-1">
-								<span className="block font-semibold break-words">
-									{t("Receipt attached")}
-								</span>
-								<span className="block text-[0.85rem] text-ink-soft break-all">
-									{file.name}
-								</span>
+			<div
+				className={cn(
+					"rounded-[1.75rem] bg-surface p-1.5 pl-3 ring-1 ring-line transition-shadow focus-within:ring-2 focus-within:ring-accent/60",
+					floating ? "shadow-float" : "shadow-lift",
+				)}
+			>
+				{file && (
+					<div className="mb-1.5 flex items-center gap-3 rounded-[1.2rem] bg-surface-2 p-2 pr-1">
+						{preview ? (
+							<img
+								src={preview}
+								alt=""
+								className="size-12 rounded-tile object-cover"
+							/>
+						) : (
+							<span className="grid size-12 place-items-center rounded-tile bg-accent-soft text-accent">
+								<FileText className="size-6" aria-hidden="true" />
 							</span>
-							<button
-								type="button"
-								onClick={() => setFile(null)}
-								aria-label={t("Remove the receipt")}
-								className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface"
-							>
-								<X className="size-5" aria-hidden="true" />
-							</button>
-						</div>
-					)}
-					<div className="flex items-end gap-1.5">
-						<Sparkles
-							className="mb-3 ml-1 size-5 shrink-0 text-plum-500"
-							aria-hidden="true"
-						/>
-						<label htmlFor="ask-input" className="sr-only">
-							{t("Your question")}
-						</label>
-						<textarea
-							ref={input}
-							id="ask-input"
-							rows={1}
-							value={draft}
-							maxLength={500}
-							placeholder={
-								file
-									? t("What should I do with it? (optional)")
-									: t("Ask or log something…")
-							}
-							onChange={(e) => {
-								setDraft(e.target.value);
-								if (!e.target.value) setSuggested(false);
-							}}
-							onKeyDown={(e) => {
-								if (e.key === "Enter" && !e.shiftKey) {
-									e.preventDefault();
-									e.currentTarget.form?.requestSubmit();
-								}
-							}}
-							className="max-h-32 min-h-11 flex-1 resize-none bg-transparent py-2.5 outline-none [field-sizing:content] placeholder:text-ink-soft/70"
-						/>
-						<input
-							ref={picker}
-							type="file"
-							accept="image/*,application/pdf"
-							className="sr-only"
-							tabIndex={-1}
-							aria-hidden="true"
-							onChange={(e) => {
-								setFile(e.target.files?.[0] ?? null);
-								e.target.value = "";
-							}}
-						/>
+						)}
+						<span className="min-w-0 flex-1">
+							<span className="block font-semibold break-words">
+								{t("Receipt attached")}
+							</span>
+							<span className="block text-[0.85rem] text-ink-soft break-all">
+								{file.name}
+							</span>
+						</span>
 						<button
 							type="button"
-							onClick={() => picker.current?.click()}
-							disabled={busy}
-							aria-label={t("Attach a receipt photo or PDF")}
-							className="grid size-11 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-surface-2 hover:text-ink disabled:opacity-40"
+							onClick={() => setFile(null)}
+							aria-label={t("Remove the receipt")}
+							className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface"
 						>
-							<Paperclip className="size-5" aria-hidden="true" />
+							<X className="size-5" aria-hidden="true" />
 						</button>
-						{busy ? (
-							<button
-								type="button"
-								onClick={onStop}
-								aria-label={t("Stop")}
-								className="relative grid size-11 shrink-0 place-items-center rounded-full bg-plum-900 text-plum-50 dark:bg-plum-50 dark:text-plum-900"
-							>
-								<span className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-marigold motion-reduce:hidden" />
-								<Square className="size-4" fill="currentColor" />
-							</button>
-						) : (
-							<motion.button
-								type="submit"
-								disabled={!draft.trim() && !file}
-								aria-label={t("Ask")}
-								whileTap={{ scale: 0.9 }}
-								className="grid size-11 shrink-0 place-items-center rounded-full bg-marigold text-plum-900 shadow-coin transition-opacity disabled:opacity-40 disabled:shadow-none"
-							>
-								<ArrowUp className="size-5" strokeWidth={2.5} />
-							</motion.button>
-						)}
 					</div>
+				)}
+				<div className="flex items-end gap-1.5">
+					<Sparkles
+						className="mb-3 ml-1 size-5 shrink-0 text-accent"
+						aria-hidden="true"
+					/>
+					<label htmlFor="ask-input" className="sr-only">
+						{t("Your question")}
+					</label>
+					<textarea
+						ref={input}
+						id="ask-input"
+						rows={1}
+						value={draft}
+						maxLength={500}
+						placeholder={
+							file
+								? t("What should I do with it? (optional)")
+								: t("Ask or log something…")
+						}
+						onChange={(e) => {
+							setDraft(e.target.value);
+							if (!e.target.value) setSuggested(false);
+						}}
+						onKeyDown={(e) => {
+							if (e.key === "Enter" && !e.shiftKey) {
+								e.preventDefault();
+								e.currentTarget.form?.requestSubmit();
+							}
+						}}
+						className="max-h-32 min-h-11 flex-1 resize-none bg-transparent py-2.5 outline-none [field-sizing:content] placeholder:text-ink-soft"
+					/>
+					<input
+						ref={picker}
+						type="file"
+						accept="image/*,application/pdf"
+						className="sr-only"
+						tabIndex={-1}
+						aria-hidden="true"
+						onChange={(e) => {
+							setFile(e.target.files?.[0] ?? null);
+							e.target.value = "";
+						}}
+					/>
+					<button
+						type="button"
+						onClick={() => picker.current?.click()}
+						disabled={busy}
+						aria-label={t("Attach a receipt photo or PDF")}
+						className="grid size-11 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-surface-2 hover:text-ink disabled:opacity-40"
+					>
+						<Paperclip className="size-5" aria-hidden="true" />
+					</button>
+					{busy ? (
+						<button
+							type="button"
+							onClick={onStop}
+							aria-label={t("Stop")}
+							className="relative grid size-11 shrink-0 place-items-center rounded-full bg-ink text-surface"
+						>
+							{/* A spinner, not an outline: the ring turns while the answer is coming. */}
+							<span className="absolute inset-0.5 animate-spin rounded-full border-2 border-transparent border-t-accent motion-reduce:hidden" />
+							<Square className="size-4" fill="currentColor" />
+						</button>
+					) : (
+						<motion.button
+							type="submit"
+							disabled={!draft.trim() && !file}
+							aria-label={t("Ask")}
+							whileTap={{ scale: 0.9 }}
+							className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-white transition-opacity disabled:opacity-40"
+						>
+							<ArrowUp className="size-5" strokeWidth={2.5} />
+						</motion.button>
+					)}
 				</div>
 			</div>
 			{suggested && draft && !busy && (

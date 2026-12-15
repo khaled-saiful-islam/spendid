@@ -45,17 +45,14 @@ export const INSTALL_STEPS: Record<InstallPlatform, Step[]> = {
 /** Numbered steps with an icon each, for browsers that can't show their own install dialog. */
 export function InstallSteps({ platform }: { platform: InstallPlatform }) {
 	return (
-		<ol className="space-y-2">
+		<ol className="divide-y divide-line overflow-hidden rounded-tile bg-surface-2">
 			{INSTALL_STEPS[platform].map(({ Icon, text }, i) => (
-				<li
-					key={text}
-					className="flex items-center gap-3 rounded-tile bg-surface-2 px-3 py-2.5"
-				>
-					<span className="num grid size-7 shrink-0 place-items-center rounded-full bg-marigold text-[0.85rem] font-bold text-plum-900">
+				<li key={text} className="flex items-center gap-3 px-4 py-3">
+					<span className="num grid size-7 shrink-0 place-items-center rounded-full bg-accent-soft text-[0.85rem] font-semibold text-accent">
 						{i + 1}
 					</span>
 					<span className="min-w-0 flex-1 text-[0.95rem]">{t(text)}</span>
-					<Icon className="size-5 shrink-0 text-plum-500" aria-hidden="true" />
+					<Icon className="size-5 shrink-0 text-ink-soft" aria-hidden="true" />
 				</li>
 			))}
 		</ol>
@@ -108,7 +105,7 @@ export function InstallSheet({
 		<Sheet open={open} onClose={onClose} title={t("Get the Spendid app")}>
 			<div className="space-y-5">
 				{install.inApp && !install.installed && (
-					<div className="rounded-tile border-2 border-marigold/60 bg-marigold/10 p-3">
+					<div className="rounded-tile bg-warn/14 p-3">
 						<p className="font-semibold">
 							{install.inApp === "another app"
 								? t(
@@ -130,7 +127,7 @@ export function InstallSheet({
 					</div>
 				)}
 				{install.installed ? (
-					<p className="flex items-center gap-2 rounded-tile bg-jade/12 px-3 py-2.5 font-semibold text-safe">
+					<p className="flex items-center gap-2 rounded-tile bg-safe/12 px-3 py-2.5 font-semibold text-safe">
 						<Check className="size-5 shrink-0" aria-hidden="true" />
 						{t("You're using the installed app on this device.")}
 					</p>
@@ -165,7 +162,7 @@ export function InstallSheet({
 					aria-labelledby="share-spendid"
 					className="space-y-3 border-t border-line pt-4"
 				>
-					<h3 id="share-spendid" className="font-sans text-[1rem] font-bold">
+					<h3 id="share-spendid" className="text-[1.05rem] font-semibold">
 						{t("Share Spendid")}
 					</h3>
 					<div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center">
@@ -188,7 +185,11 @@ export function InstallSheet({
 								<button
 									type="button"
 									onClick={() => void copy()}
-									className={buttonClass("ghost", "md", "border-2 border-line")}
+									className={buttonClass(
+										"ghost",
+										"md",
+										"bg-surface-2 hover:bg-plum-100 dark:hover:bg-plum-700",
+									)}
 								>
 									{copied ? (
 										<Check className="size-4 text-safe" aria-hidden="true" />
@@ -201,7 +202,11 @@ export function InstallSheet({
 									<button
 										type="button"
 										onClick={() => void share()}
-										className={buttonClass("ink", "md")}
+										className={buttonClass(
+											"ghost",
+											"md",
+											"bg-accent-soft text-accent hover:bg-accent-soft/70",
+										)}
 									>
 										<Share2 className="size-4" aria-hidden="true" />{" "}
 										{t("Share")}

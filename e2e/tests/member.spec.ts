@@ -147,8 +147,8 @@ test("Ask Spendid opens with question tiles, playful modes and the question box"
 	if (await fresh.count()) await fresh.first().click();
 	await expect(page.getByRole("textbox", { name: "Your question" })).toBeVisible();
 	const ideas = page.getByRole("region", { name: "Questions about your month" });
-	await expect(ideas.getByRole("button", { name: "How much have I spent this month?" })).toBeVisible();
-	await expect(ideas.getByRole("button", { name: /^Why so much on / })).toBeVisible();
+	// Questions come from this month's spending: Maya's biggest category is always asked about.
+	await expect(ideas.getByRole("button", { name: /^Why is .+ my biggest spend\?$/ })).toBeVisible();
 	// Tiles are questions only: no amounts or percentages (the example's made-up receipt aside).
 	for (const tile of await ideas.getByRole("listitem").filter({ hasNot: page.getByRole("figure") }).all())
 		await expect(tile).not.toContainText(/RM\s?\d|\d+%/);
@@ -323,14 +323,20 @@ test("challenges: start one, see its days, then stop it", async ({ page }) => {
 	await expect(card).toBeHidden();
 });
 
-test("month pace shows where the month is heading and a what-if", async ({ page }) => {
+test("Home's month chart reads any day so far, by arrow keys or a tap", async ({ page }) => {
 	await page.goto("/app");
-	const card = page.getByRole("region", { name: "Where your month is heading" });
-	await expect(card.getByText(/At this pace/)).toBeVisible();
-	await expect(card.getByText(/^(On track|Above pace|Runs out early)$/)).toBeVisible();
-	await card.getByRole("button", { name: "What if I spent less each day?" }).click();
-	await card.getByRole("slider").fill("20");
-	await expect(card.getByText(/You'd (finish|be)/)).toBeVisible();
+	const chart = page.getByRole("slider", { name: "Spending day by day" });
+	await expect(chart).toHaveAttribute("aria-valuetext", /^Today: .+ spent, .+ so far$/);
+	await chart.focus();
+	await page.keyboard.press("Home");
+	await expect(chart).toHaveAttribute("aria-valuenow", "1");
+	await expect(chart).not.toHaveAttribute("aria-valuetext", /^Today/);
+	await page.keyboard.press("End");
+	await expect(chart).toHaveAttribute("aria-valuetext", /^Today/);
+	const box = await chart.boundingBox();
+	if (!box) throw new Error("the chart has no size");
+	await page.mouse.click(box.x + 3, box.y + box.height / 2);
+	await expect(chart).toHaveAttribute("aria-valuenow", "1");
 });
 
 test("insights: tap a day for its expenses, tap a category for its list", async ({ page }) => {
@@ -345,7 +351,8 @@ test("insights: tap a day for its expenses, tap a category for its list", async 
 	await expect(sheet).toBeHidden();
 	await flow.getByRole("link", { name: /See these expenses$/ }).first().click();
 	await expect(page).toHaveURL(/\/app\/activity\?category=/);
-	await expect(page.getByRole("combobox").first()).not.toHaveValue("");
+	const chips = page.getByRole("group", { name: /categor/i });
+	await expect(chips.getByRole("button", { pressed: true })).not.toHaveText("All");
 });
 
 test("Money Wrapped downloads its card as a PDF", async ({ page }) => {
@@ -389,15 +396,14 @@ test("the animated splash plays on app start, then hands over; a browser tab ski
 	await expect(page.locator("#splash")).toBeHidden();
 });
 
-test("Activity shows 15 expenses at a time, and more only on Show more", async ({ page }) => {
+test("Activity shows 20 expenses at a time, and more only on Show more", async ({ page }) => {
 	await page.goto("/app/activity");
 	const rows = page.getByRole("main").getByRole("listitem");
-	await expect(page.getByText(/^Showing 15 of \d+$/)).toBeVisible();
-	await expect(rows).toHaveCount(15);
+	await expect(rows).toHaveCount(20);
 	await page.mouse.wheel(0, 20000);
-	await expect(rows).toHaveCount(15);
-	await page.getByRole("button", { name: /^Show \d+ more$/ }).click();
-	await expect.poll(() => rows.count()).toBeGreaterThan(15);
+	await expect(rows).toHaveCount(20);
+	await page.getByRole("button", { name: "Show more" }).click();
+	await expect.poll(() => rows.count()).toBeGreaterThan(20);
 });
 
 test("tapping a question on Ask fills the box to edit; nothing is asked until send", async ({ page }) => {
@@ -405,16 +411,20 @@ test("tapping a question on Ask fills the box to edit; nothing is asked until se
 	const fresh = page.getByRole("button", { name: /New chat/ });
 	if (await fresh.count()) await fresh.first().click();
 	const ideas = page.getByRole("region", { name: "Questions about your month" });
-	await ideas.getByRole("button", { name: "How much have I spent this month?" }).click();
+	// The questions come from the month's own spending, so take whichever is first.
+	const first = ideas.getByRole("button").first();
+	const question = (await first.textContent())?.trim() ?? "";
+	expect(question).toMatch(/\?$/);
+	await first.click();
 	const box = page.getByRole("textbox", { name: "Your question" });
-	await expect(box).toHaveValue("How much have I spent this month?");
+	await expect(box).toHaveValue(question);
 	await expect(box).toBeFocused();
 	await expect(page.getByText("Change the question if you like, then press send.")).toBeVisible();
 	// Still the start screen: no question was sent.
 	await expect(page.getByRole("figure", { name: /type expenses like a text message/ })).toBeVisible();
 });
 
-test("Ask: another category swaps the question, and a sent question leaves the box empty", async ({ page }) => {
+test("Ask: a sent question leaves the box empty", async ({ page }) => {
 	// No AI call and no saved chat: this is about the box, not the answer.
 	await page.route("**/api/ask", (route) => route.abort());
 	await page.route("**/api/ask/threads/*", (route) =>
@@ -424,13 +434,9 @@ test("Ask: another category swaps the question, and a sent question leaves the b
 	const fresh = page.getByRole("button", { name: /New chat/ });
 	if (await fresh.count()) await fresh.first().click();
 	const ideas = page.getByRole("region", { name: "Questions about your month" });
-	const category = ideas.getByRole("button", { name: /^Why so much on / });
-	const before = await category.getAttribute("aria-label");
-	await ideas.getByRole("button", { name: "Ask about another category" }).click();
-	await expect(category).not.toHaveAttribute("aria-label", before ?? "");
-	await category.click();
+	await ideas.getByRole("button").first().click();
 	const box = page.getByRole("textbox", { name: "Your question" });
-	await expect(box).toHaveValue(/^Why so much on /);
+	await expect(box).not.toHaveValue("");
 	await page.getByRole("button", { name: "Ask", exact: true }).click();
 	await expect(page.getByRole("figure", { name: /type expenses like a text message/ })).toBeHidden();
 	await expect(box).toHaveValue("");

@@ -85,18 +85,17 @@ export function WelcomePage() {
 			</header>
 
 			<main>
-				<section className="relative">
-					<div className="bg-scales absolute inset-x-0 top-0 h-[70%] [mask-image:linear-gradient(#000,transparent)]" />
-					<div className="relative mx-auto grid grid-cols-1 max-w-6xl items-center gap-10 px-4 pt-8 pb-16 sm:px-6 md:grid-cols-12 md:pt-16">
+				<section>
+					<div className="mx-auto grid grid-cols-1 max-w-6xl items-center gap-10 px-4 pt-8 pb-16 sm:px-6 md:grid-cols-12 md:pt-16">
 						<motion.div
 							className="md:col-span-7"
 							initial={{ opacity: 0, y: 24 }}
 							animate={{ opacity: 1, y: 0 }}
 							transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
 						>
-							<h1 className="text-[clamp(2.4rem,8vw,4.6rem)] font-extrabold">
+							<h1 className="text-[clamp(2.4rem,8vw,4.4rem)] leading-[1.05] font-bold tracking-[-0.03em]">
 								{t("Today you can spend")}{" "}
-								<span className="inline-block rounded-[0.4em] bg-marigold px-[0.25em] text-plum-900 shadow-coin">
+								<span className="whitespace-nowrap text-accent">
 									<CountUp
 										minor={demo.remaining}
 										currency={DEMO_CURRENCY}
@@ -106,7 +105,7 @@ export function WelcomePage() {
 								</span>{" "}
 								{t("and still hit your goals.")}
 							</h1>
-							<p className="mt-5 max-w-[46ch] text-[1.1rem] text-ink-soft">
+							<p className="mt-5 max-w-[46ch] text-[1.05rem] text-ink-soft">
 								{t(
 									"Say it, snap it or type it. Spendid logs your spending in seconds and keeps that one number honest, every day.",
 								)}
@@ -133,7 +132,7 @@ export function WelcomePage() {
 							</div>
 
 							{/* Computers: scan to get it on the phone. */}
-							<div className="mt-8 hidden max-w-xl items-center gap-5 rounded-panel border border-line bg-surface p-4 shadow-lift sm:flex">
+							<div className="mt-8 hidden max-w-xl items-center gap-5 rounded-panel bg-surface p-4 shadow-lift sm:flex">
 								<div className="w-28 shrink-0">
 									<QrCode
 										text={link}
@@ -141,7 +140,7 @@ export function WelcomePage() {
 									/>
 								</div>
 								<div className="min-w-0">
-									<p className="font-display text-[1.2rem] font-bold">
+									<p className="text-[1.05rem] font-semibold">
 										{t("Get Spendid on your phone")}
 									</p>
 									<p className="mt-1 text-[0.92rem] text-ink-soft">
@@ -170,10 +169,10 @@ export function WelcomePage() {
 								</div>
 							</div>
 
-							<ul className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.88rem] font-semibold text-ink-soft">
+							<ul className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.92rem] font-semibold text-ink-soft">
 								{PLATFORMS.map(({ label, Icon }) => (
 									<li key={label} className="inline-flex items-center gap-1.5">
-										<Icon className="size-4 text-plum-500" aria-hidden="true" />
+										<Icon className="size-4 text-accent" aria-hidden="true" />
 										{t(label)}
 									</li>
 								))}
@@ -197,7 +196,7 @@ export function WelcomePage() {
 					<div>
 						<h2
 							id="try-title"
-							className="text-[clamp(2rem,5vw,3rem)] leading-tight font-extrabold"
+							className="text-[clamp(2rem,5vw,3rem)] leading-tight font-bold tracking-[-0.025em]"
 						>
 							{t("One number, always honest.")}
 						</h2>

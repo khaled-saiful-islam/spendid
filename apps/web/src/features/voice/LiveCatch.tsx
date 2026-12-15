@@ -28,7 +28,7 @@ export function LiveCatch({ live }: { live: LiveNote }) {
 						className="flex gap-2 text-[0.95rem] text-ink-soft"
 					>
 						<Quote
-							className="mt-0.5 size-4 shrink-0 text-marigold-deep"
+							className="mt-0.5 size-4 shrink-0 text-ink-faint"
 							aria-hidden="true"
 						/>
 						<span className="break-words">{last}</span>
@@ -49,7 +49,7 @@ export function LiveCatch({ live }: { live: LiveNote }) {
 						{[0, 1, 2].map((i) => (
 							<motion.span
 								key={i}
-								className="size-1.5 rounded-full bg-plum-500"
+								className="size-1.5 rounded-full bg-accent"
 								animate={{ opacity: [0.25, 1, 0.25] }}
 								transition={{
 									duration: 1,
@@ -61,7 +61,10 @@ export function LiveCatch({ live }: { live: LiveNote }) {
 					</span>
 				)}
 			</div>
-			<ul className="space-y-2" aria-live="polite">
+			<ul
+				className="divide-y divide-line overflow-hidden rounded-panel bg-surface-2 empty:hidden"
+				aria-live="polite"
+			>
 				<AnimatePresence initial={false}>
 					{live.drafts.map((d, i) => {
 						const cat = categories.find((c) => c.id === d.categoryId);
@@ -74,12 +77,12 @@ export function LiveCatch({ live }: { live: LiveNote }) {
 								layout
 								initial={{ opacity: 0, y: 18, scale: 0.9 }}
 								animate={{ opacity: 1, y: 0, scale: 1 }}
-								transition={{ type: "spring", stiffness: 320, damping: 22 }}
-								className="flex items-center gap-3 rounded-tile border border-line bg-surface p-2.5 shadow-sm"
+								transition={{ type: "spring", stiffness: 320, damping: 36 }}
+								className="flex items-center gap-3 px-4 py-3"
 							>
 								<CategoryIcon icon={cat?.icon} tint={cat?.tint} size="sm" />
 								<span className="min-w-0 flex-1">
-									<span className="block font-semibold break-words">
+									<span className="block font-medium break-words">
 										{d.merchant}
 									</span>
 									<span className="block text-[0.85rem] text-ink-soft">
@@ -87,7 +90,7 @@ export function LiveCatch({ live }: { live: LiveNote }) {
 										{day ? `, ${day}` : ""}
 									</span>
 								</span>
-								<span className="num shrink-0 font-bold">
+								<span data-money className="num shrink-0 font-semibold">
 									{formatMinor(d.amountMinor, d.currency)}
 								</span>
 							</motion.li>
@@ -96,7 +99,7 @@ export function LiveCatch({ live }: { live: LiveNote }) {
 				</AnimatePresence>
 			</ul>
 			{live.missed && (
-				<p className="text-[0.9rem] text-coral">
+				<p className="text-[0.9rem] text-over">
 					{t("Missed one bit. Say it again if something's not on the list.")}
 				</p>
 			)}

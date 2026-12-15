@@ -28,9 +28,9 @@ function levelOf(u: AiUsage): { level: Level; left: number } {
 }
 
 const FILL: Record<Level, string> = {
-	plenty: "bg-jade",
-	some: "bg-marigold",
-	low: "bg-coral",
+	plenty: "bg-safe",
+	some: "bg-warn",
+	low: "bg-over",
 	off: "bg-ink-soft/30",
 };
 
@@ -52,8 +52,10 @@ function Battery({
 	return (
 		<span
 			className={cn(
-				"inline-flex shrink-0 items-center rounded-[0.45rem] border-2 border-ink/70 p-[2px]",
-				big ? "h-9 gap-[3px] pr-[3px]" : "h-4 gap-[1.5px]",
+				"inline-flex shrink-0 items-center border border-ink-soft p-[2px]",
+				big
+					? "h-9 gap-[3px] rounded-[0.5rem] pr-[3px]"
+					: "h-4 gap-[1.5px] rounded-[0.3rem]",
 			)}
 			aria-hidden="true"
 		>
@@ -73,13 +75,13 @@ function Battery({
 						delay: i * 0.035,
 						type: "spring",
 						stiffness: 400,
-						damping: 24,
+						damping: 40,
 					}}
 				/>
 			))}
 			<span
 				className={cn(
-					"rounded-r-sm bg-ink/70",
+					"rounded-r-sm bg-ink-soft",
 					big ? "ml-0.5 h-3.5 w-1" : "ml-px h-1.5 w-[2px]",
 				)}
 			/>
@@ -106,7 +108,7 @@ export function AiAllowance() {
 			<button
 				type="button"
 				onClick={() => setOpen(true)}
-				className="inline-flex items-center gap-2 rounded-full py-0.5 pr-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink"
+				className="inline-flex min-h-8 items-center gap-2 rounded-full pr-1 text-[0.85rem] font-medium text-ink-soft hover:text-ink"
 			>
 				<Battery left={left} level={level} />
 				<span>{shortLabel(data, level)}</span>
@@ -186,12 +188,12 @@ function AllowanceDetails({
 				<div className="space-y-4">
 					<div className="flex flex-wrap items-end justify-between gap-4">
 						<div>
-							<p className="font-display text-[clamp(2.4rem,9vw,3.2rem)] leading-none font-extrabold">
+							<p className="text-[clamp(2.4rem,9vw,3rem)] leading-none font-bold tracking-[-0.03em] tabular-nums">
 								{usage.left.questions > 0
 									? t("About {n}", { n: count(usage.left.questions) })
 									: t("Used up")}
 							</p>
-							<p className="mt-1 font-semibold">
+							<p className="mt-1.5 font-medium">
 								{usage.left.questions > 0
 									? t("more questions this month")
 									: t("Ask, voice and receipts are back on {date}.", {
@@ -220,7 +222,7 @@ function AllowanceDetails({
 
 			{shown.length > 0 && (
 				<section aria-labelledby="ai-where" className="space-y-3">
-					<h3 id="ai-where" className="font-display text-[1.15rem] font-bold">
+					<h3 id="ai-where" className="text-[1.05rem] font-semibold">
 						{t("Where it went")}
 					</h3>
 					<ul className="space-y-3">
@@ -228,21 +230,21 @@ function AllowanceDetails({
 							const info = FEATURE[f.key];
 							return (
 								<li key={f.key} className="flex items-center gap-3">
-									<span className="grid size-10 shrink-0 place-items-center rounded-full bg-plum-500/10 text-plum-500">
+									<span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
 										{info.icon}
 									</span>
 									<div className="min-w-0 flex-1 space-y-1">
 										<div className="flex flex-wrap items-baseline justify-between gap-x-3">
-											<span className="font-semibold">{t(info.label)}</span>
+											<span className="font-medium">{t(info.label)}</span>
 											{f.uses > 0 && (
-												<span className="text-[0.88rem] text-ink-soft">
+												<span className="text-[0.92rem] text-ink-soft">
 													{info.uses(f.uses)}
 												</span>
 											)}
 										</div>
-										<div className="h-2 overflow-hidden rounded-full bg-surface-2">
+										<div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
 											<motion.div
-												className="h-full rounded-full bg-plum-500"
+												className="h-full rounded-full bg-accent"
 												initial={{
 													width: reduce ? `${(f.tokens / most) * 100}%` : 0,
 												}}
@@ -273,7 +275,7 @@ function AllowanceDetails({
 							n: days,
 						})}
 			</p>
-			<p className="flex items-start gap-3 rounded-tile bg-jade/10 p-4 text-[0.95rem]">
+			<p className="flex items-start gap-3 rounded-tile bg-safe/10 p-4 text-[0.95rem]">
 				<Keyboard
 					className="mt-0.5 size-5 shrink-0 text-safe"
 					aria-hidden="true"

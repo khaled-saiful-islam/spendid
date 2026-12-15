@@ -60,24 +60,24 @@ function Row({
 			: 100;
 	const isAdmin = p.role === "admin";
 	const action =
-		"inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[0.88rem] font-medium hover:bg-surface-2";
+		"inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[0.92rem] font-medium hover:bg-surface-2";
 
 	return (
-		<li className="rounded-panel border border-line bg-surface p-4">
+		<li className="rounded-panel bg-surface shadow-lift p-4">
 			<div className="flex items-start gap-3">
-				<span className="grid size-11 shrink-0 place-items-center rounded-full bg-plum-900 font-display font-bold text-marigold dark:bg-plum-50 dark:text-plum-900">
+				<span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft font-semibold text-accent">
 					{initials(p.name)}
 				</span>
 				<div className="min-w-0 flex-1">
 					<p className="flex flex-wrap items-center gap-2 font-semibold">
 						<span className="break-words">{p.name}</span>
 						{isAdmin && (
-							<span className="rounded-full bg-plum-500/12 px-2 py-0.5 text-[0.75rem] text-plum-500">
+							<span className="rounded-full bg-accent-soft px-2 py-0.5 text-[0.75rem] text-accent">
 								Admin
 							</span>
 						)}
 						{p.banned && (
-							<span className="rounded-full bg-coral/12 px-2 py-0.5 text-[0.75rem] text-over">
+							<span className="rounded-full bg-over/12 px-2 py-0.5 text-[0.75rem] text-over">
 								Paused
 							</span>
 						)}
@@ -107,7 +107,7 @@ function Row({
 							<span
 								className={cn(
 									"block h-full rounded-full",
-									!p.ai.enabled ? "bg-line" : pct > 85 ? "bg-coral" : "bg-jade",
+									!p.ai.enabled ? "bg-line" : pct > 85 ? "bg-over" : "bg-safe",
 								)}
 								style={{ width: `${pct}%` }}
 							/>
@@ -152,7 +152,7 @@ function Row({
 						</button>
 						<button
 							type="button"
-							className={cn(action, "text-over hover:bg-coral/12")}
+							className={cn(action, "text-over hover:bg-over/12")}
 							onClick={() => onAction("delete")}
 						>
 							<Trash2 className="size-4" aria-hidden="true" /> Delete
@@ -195,7 +195,7 @@ export function PeopleTab() {
 					value={search}
 					onChange={(e) => setSearch(e.target.value)}
 					placeholder="Search by name, email or username"
-					className="h-12 w-full rounded-full border-2 border-line bg-surface pr-4 pl-12 outline-none focus:border-plum-500"
+					className="h-12 w-full rounded-full border border-line bg-surface pr-4 pl-12 outline-none focus:border-accent focus:ring-4 focus:ring-accent/15"
 				/>
 			</label>
 			{isPending ? (

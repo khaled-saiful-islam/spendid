@@ -12,6 +12,7 @@ import {
 } from "motion/react";
 import { useEffect } from "react";
 import { t } from "@/i18n";
+import { cn } from "@/lib/cn";
 import { transferFill } from "../plan/transfer-drafts";
 import { METHODS } from "./options";
 
@@ -24,6 +25,8 @@ interface PreviewProps {
 	step: number;
 	/** Pay yourself first: the transfers typed so far. */
 	transfers?: { name: string; amountMinor: number }[];
+	/** Sits inside another card (phones): a grey well instead of a card of its own. */
+	inset?: boolean;
 }
 
 interface PreviewBar {
@@ -46,7 +49,7 @@ function barsFor(
 			{
 				key: "spend",
 				label: t("To spend"),
-				color: "bg-jade",
+				color: "bg-accent",
 				share: 100,
 				minor: income,
 			},
@@ -73,7 +76,7 @@ function barsFor(
 		{
 			key: "spend",
 			label: t("To spend"),
-			color: "bg-jade",
+			color: "bg-accent",
 			share: (rest / whole) * 100,
 			minor: rest,
 		},
@@ -108,6 +111,7 @@ export function LivePreview({
 	method,
 	step,
 	transfers = [],
+	inset = false,
 }: PreviewProps) {
 	const reduce = useReducedMotion();
 	const income = incomeMinor ?? 0;
@@ -126,22 +130,25 @@ export function LivePreview({
 	return (
 		<section
 			aria-label={t("Your month, sorted")}
-			className="relative overflow-hidden rounded-panel border border-white/10 bg-white/6 p-5 text-plum-50 backdrop-blur-md sm:p-6"
+			className={cn(
+				"rounded-panel p-5 sm:p-6",
+				inset ? "bg-surface-2" : "bg-surface shadow-lift",
+			)}
 		>
-			<p className="font-semibold text-plum-200">
+			<p className="font-medium text-ink-soft">
 				{first
 					? t("{name}'s month, sorted", { name: first })
 					: t("Your month, sorted")}
 			</p>
 
-			<p className="num mt-2 font-display text-[clamp(2.2rem,8vw,3rem)] leading-none font-extrabold text-marigold">
+			<p className="num mt-1 text-[clamp(2.2rem,8vw,2.9rem)] leading-none font-bold tracking-[-0.03em]">
 				{income > 0 ? (
 					<Glide minor={income} currency={currency} />
 				) : (
 					formatMinor(0, currency)
 				)}
 			</p>
-			<p className="mt-1 text-[0.92rem] text-plum-200">
+			<p className="mt-1.5 text-[0.92rem] text-ink-soft">
 				{income > 0
 					? t("comes in each month")
 					: step >= 1
@@ -149,11 +156,17 @@ export function LivePreview({
 						: t("Your pay goes here next")}
 			</p>
 
-			<div className="mt-5 flex h-14 w-full gap-[3px]" aria-hidden="true">
+			<div
+				className={cn(
+					"mt-5 flex h-3 w-full gap-0.5 overflow-hidden rounded-full",
+					inset ? "bg-surface" : "bg-surface-2",
+				)}
+				aria-hidden="true"
+			>
 				{bars.map((b, i) => (
 					<motion.div
 						key={`${method}-${b.key}`}
-						className={`${b.color} flex h-full items-end overflow-hidden rounded-xl`}
+						className={`${b.color} h-full`}
 						initial={reduce ? false : { width: 0, opacity: 0 }}
 						animate={{
 							width: `${b.share}%`,
@@ -163,59 +176,44 @@ export function LivePreview({
 							delay: i * 0.08,
 							type: "spring",
 							stiffness: 160,
-							damping: 20,
+							damping: 26,
 						}}
-					>
-						<motion.span
-							className="block w-full bg-white/25"
-							initial={false}
-							animate={{ height: income > 0 ? "100%" : "18%" }}
-							transition={{
-								delay: 0.2 + i * 0.1,
-								duration: 0.7,
-								ease: "easeOut",
-							}}
-						/>
-					</motion.div>
+					/>
 				))}
 			</div>
-			<ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[0.9rem] sm:grid-cols-3">
+			<ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
 				{bars.map((b) => (
-					<li key={b.key} className="flex items-start gap-2">
-						<span
-							className={`${b.color} mt-1.5 size-2.5 shrink-0 rounded-full`}
-							aria-hidden="true"
-						/>
-						<span>
-							<span className="block break-words text-plum-100">{b.label}</span>
-							<span className="num block font-bold">
-								{income > 0 ? (
-									<Glide minor={b.minor} currency={currency} />
-								) : (
-									"–"
-								)}
-							</span>
+					<li key={b.key} className="min-w-0">
+						<span className="flex items-center gap-1.5 text-[0.82rem] text-ink-soft">
+							<span
+								className={`${b.color} size-2 shrink-0 rounded-full`}
+								aria-hidden="true"
+							/>
+							<span className="break-words">{b.label}</span>
+						</span>
+						<span className="num mt-0.5 block text-[1.02rem] font-semibold">
+							{income > 0 ? <Glide minor={b.minor} currency={currency} /> : "–"}
 						</span>
 					</li>
 				))}
 			</ul>
 
-			<div className="mt-5 flex flex-wrap items-baseline justify-between gap-2 border-t border-white/12 pt-4">
-				<span className="text-plum-100">
+			<div className="mt-5 flex flex-wrap items-baseline justify-between gap-2 border-t border-line pt-4">
+				<span className="text-ink-soft">
 					{kept > 0
 						? payFirst
 							? t("Sent out first")
 							: t("Kept aside for savings first")
 						: t("Daily amount")}
 				</span>
-				<span className="num font-display text-[1.4rem] font-extrabold">
+				<span className="num text-[1.35rem] font-bold tracking-[-0.02em]">
 					{income > 0 ? (
 						kept > 0 ? (
 							<Glide minor={kept} currency={currency} />
 						) : (
 							<>
 								<Glide minor={daily} currency={currency} />
-								<span className="text-[0.9rem] font-semibold text-plum-200">
+								<span className="text-[0.9rem] font-medium text-ink-soft">
 									{" "}
 									{t("a day")}
 								</span>
@@ -227,7 +225,7 @@ export function LivePreview({
 				</span>
 			</div>
 			{income > 0 && kept > 0 && (
-				<p className="mt-1 text-right text-[0.9rem] text-plum-200">
+				<p className="mt-1 text-right text-[0.9rem] text-ink-soft">
 					{t("then about {amount} a day", {
 						amount: formatMinor(daily, currency),
 					})}

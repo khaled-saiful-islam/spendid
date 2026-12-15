@@ -1,6 +1,6 @@
 import type { Category } from "@spendid/shared";
 import { z } from "zod";
-import { type AskContext, localToday } from "./context";
+import { type AskContext, closestWord, localToday, SLUGS } from "./context";
 import { PERIODS, periodRange } from "./period";
 
 /** The date part of a read tool: a named period, or both dates. */
@@ -148,4 +148,21 @@ export function resolveCategory(
 	return {
 		error: `"${word}" isn't a category. Categories: ${categories.map((c) => `${c.slug} (${c.name})`).join(", ")}. To look for a shop or item instead, use search.`,
 	};
+}
+
+/**
+ * The category a write tool means: one of the person's own by its name first (they're named
+ * freely, so only a real match counts), otherwise the nearest built-in slug.
+ */
+export function pickCategory(
+	word: string,
+	categories: Category[],
+): Category | undefined {
+	const own = resolveCategory(
+		word,
+		categories.filter((c) => c.own),
+	);
+	if ("ok" in own) return own.ok;
+	const slug = closestWord(word, SLUGS);
+	return categories.find((c) => c.slug === slug);
 }

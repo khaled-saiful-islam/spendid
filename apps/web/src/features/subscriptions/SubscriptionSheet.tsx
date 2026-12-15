@@ -214,7 +214,7 @@ function SubscriptionForm({
 					type="checkbox"
 					checked={d.amountVaries}
 					onChange={(e) => patch({ amountVaries: e.target.checked })}
-					className="size-5 accent-plum-500"
+					className="size-5 shrink-0 accent-(--accent)"
 				/>
 				{t("The amount changes each time (like electricity)")}
 			</label>
@@ -265,7 +265,7 @@ function SubscriptionForm({
 				<select
 					value={categoryId}
 					onChange={(e) => patch({ categoryId: e.target.value })}
-					className="h-13 w-full rounded-tile border-2 border-line bg-surface px-4"
+					className="h-13 w-full rounded-tile border border-line bg-surface px-4 text-[1.02rem] outline-none transition-[border-color,box-shadow] focus:border-accent focus:ring-4 focus:ring-accent/15"
 				>
 					{categories.map((c) => (
 						<option key={c.id} value={c.id}>
@@ -339,10 +339,10 @@ function Chip({
 			aria-pressed={on}
 			onClick={onClick}
 			className={cn(
-				"h-10 rounded-full border-2 px-4 text-[0.92rem] font-semibold transition-colors",
+				"h-10 rounded-full px-4 text-[0.92rem] font-semibold transition-colors",
 				on
-					? "border-plum-500 bg-plum-500/12 text-ink"
-					: "border-line text-ink-soft hover:text-ink",
+					? "bg-accent-soft text-accent ring-1 ring-accent ring-inset"
+					: "bg-surface-2 text-ink-soft hover:text-ink",
 			)}
 		>
 			{children}
@@ -376,7 +376,7 @@ function BrandPicker({
 			<button
 				type="button"
 				onClick={() => onPick(b.key)}
-				className="flex h-full w-full flex-col items-center gap-2 rounded-tile border border-line p-3 text-center hover:border-plum-300 hover:bg-surface-2"
+				className="flex h-full w-full flex-col items-center gap-2 rounded-tile p-3 text-center transition-colors hover:bg-surface-2"
 			>
 				<BrandTile sub={{ brand: b.key, name: b.name }} />
 				<span className="text-[0.82rem] leading-tight font-semibold break-words">
@@ -402,15 +402,15 @@ function BrandPicker({
 					placeholder={t("Search {n} services", {
 						n: SUBSCRIPTION_BRANDS.length,
 					})}
-					className="h-12 w-full rounded-full border-2 border-line bg-surface pr-4 pl-12 outline-none focus:border-plum-500"
+					className="h-12 w-full rounded-full bg-surface-2 pr-4 pl-12 text-[1.02rem] outline-none transition-shadow placeholder:text-ink-faint focus:ring-4 focus:ring-accent/15"
 				/>
 			</label>
 			<button
 				type="button"
 				onClick={() => onPick(null, query.trim())}
-				className="flex w-full items-center gap-3 rounded-tile border-2 border-dashed border-line p-3 text-left hover:border-plum-300"
+				className="flex w-full items-center gap-3 rounded-tile bg-surface-2 p-3 text-left transition-colors hover:bg-accent-soft"
 			>
-				<span className="grid size-12 shrink-0 place-items-center rounded-[28%] bg-surface-2 text-plum-500">
+				<span className="grid size-12 shrink-0 place-items-center rounded-[28%] bg-accent-soft text-accent">
 					<Plus className="size-6" aria-hidden="true" />
 				</span>
 				<span>
@@ -431,11 +431,11 @@ function BrandPicker({
 					<section key={g.key} aria-labelledby={`group-${g.key}`}>
 						<h3
 							id={`group-${g.key}`}
-							className="mb-2 font-sans text-[0.85rem] font-bold text-ink-soft"
+							className="mb-1 font-sans text-[0.85rem] font-semibold text-ink-soft"
 						>
 							{t(g.name)}
 						</h3>
-						<ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+						<ul className="-mx-1 grid grid-cols-3 gap-1 sm:grid-cols-4">
 							{g.brands.map(tile)}
 						</ul>
 					</section>

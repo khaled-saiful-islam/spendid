@@ -53,7 +53,7 @@ export function ResetPage({ token, linkError }: ResetPageProps) {
 				broken ? (
 					<Link
 						to="/forgot"
-						className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4"
+						className="font-semibold text-accent underline-offset-4 hover:underline"
 					>
 						{t("Ask for a new link")}
 					</Link>

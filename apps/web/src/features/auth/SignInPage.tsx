@@ -100,7 +100,7 @@ export function SignInPage({ notice }: SignInPageProps) {
 					New to Spendid?{" "}
 					<Link
 						to="/signup"
-						className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4"
+						className="font-semibold text-accent underline-offset-4 hover:underline"
 					>
 						{t("Create an account")}
 					</Link>
@@ -166,14 +166,10 @@ export function SignInPage({ notice }: SignInPageProps) {
 			<button
 				type="button"
 				onClick={signInWithPasskey}
-				className="group flex w-full items-center gap-3 rounded-tile border-2 border-line bg-surface-2/60 p-3 text-left transition-colors hover:border-plum-300"
+				className="flex w-full items-center gap-3 rounded-tile bg-surface-2 p-3 text-left transition-colors hover:bg-accent-soft"
 			>
-				<span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-marigold text-plum-900">
-					<span
-						aria-hidden="true"
-						className="absolute -inset-1 animate-pulse rounded-full ring-4 ring-marigold/35 motion-reduce:hidden"
-					/>
-					<Fingerprint className="relative size-6" aria-hidden="true" />
+				<span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-white">
+					<Fingerprint className="size-6" aria-hidden="true" />
 				</span>
 				<span className="min-w-0 flex-1">
 					<span className="block font-semibold">

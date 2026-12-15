@@ -10,11 +10,12 @@ import { categoriesQuery } from "@/lib/money-api";
 
 type GroupKey = "need" | "want" | "saved" | "free";
 
+/** The chart's blue for needs, its lighter blue for wants, teal for money set aside. */
 const GROUP: Record<GroupKey, { label: string; color: string }> = {
-	need: { label: "Needs", color: "var(--color-jade)" },
-	want: { label: "Wants", color: "var(--color-sky)" },
-	saved: { label: "Kept for savings", color: "var(--color-marigold)" },
-	free: { label: "Not spent yet", color: "var(--color-plum-300)" },
+	need: { label: "Needs", color: "var(--chart-1)" },
+	want: { label: "Wants", color: "var(--chart-2)" },
+	saved: { label: "Kept for savings", color: "var(--tint-teal)" },
+	free: { label: "Not spent yet", color: "var(--surface-2)" },
 };
 
 const KIND_GROUP = { need: "need", want: "want", saving: "saved" } as const;
@@ -73,17 +74,17 @@ export function MoneyFlow({
 	return (
 		<section
 			aria-labelledby="flow-title"
-			className="rounded-panel border border-line bg-surface p-4 sm:p-5"
+			className="rounded-panel bg-surface p-5 shadow-lift"
 		>
-			<h2 id="flow-title" className="text-[1.1rem] font-bold">
+			<h2 id="flow-title" className="text-[1.05rem] font-semibold">
 				{t("Where your money flowed")}
 			</h2>
-			<p data-money className="text-[0.9rem] text-ink-soft">
+			<p data-money className="mt-0.5 text-[0.9rem] text-ink-soft">
 				{t("{amount} came in this month.", { amount: money(income) })}
 			</p>
 
 			<div
-				className="mt-3 flex h-4 gap-[2px] overflow-hidden rounded-full"
+				className="mt-4 flex h-3 gap-0.5 overflow-hidden rounded-full"
 				role="img"
 				aria-label={groups
 					.map(
@@ -104,20 +105,26 @@ export function MoneyFlow({
 					/>
 				))}
 			</div>
-			<ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
+			<ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
 				{groups.map((g) => (
 					<li key={g.key} className="min-w-0">
 						<span className="flex items-center gap-1.5 text-[0.82rem] text-ink-soft">
 							<span
-								className="size-2.5 shrink-0 rounded-full"
+								className={cn(
+									"size-2 shrink-0 rounded-full",
+									g.key === "free" && "ring-1 ring-ink/15 ring-inset",
+								)}
 								style={{ background: GROUP[g.key].color }}
 								aria-hidden="true"
 							/>
 							{labelOf(g.key)}
 						</span>
-						<span data-money className="num block text-[0.92rem] font-semibold">
+						<span
+							data-money
+							className="num mt-0.5 block text-[1.05rem] font-semibold"
+						>
 							{money(g.minor)}{" "}
-							<span className="font-normal text-ink-soft">
+							<span className="text-[0.85rem] font-normal text-ink-soft">
 								{pct(g.minor, income)}%
 							</span>
 						</span>
@@ -126,25 +133,25 @@ export function MoneyFlow({
 			</ul>
 
 			<div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-3 border-t border-line pt-4">
-				<h3 className="font-sans text-[0.95rem] font-semibold">
+				<h3 className="font-sans text-[1rem] font-semibold">
 					{t("By category")}
 				</h3>
 				<p data-money className="num text-[0.85rem] text-ink-soft">
 					{t("{amount} spent", { amount: money(spent) })}
 				</p>
 			</div>
-			<ol className="mt-1">
+			<ol className="-mx-2 mt-1">
 				{shown.map((c, i) => {
 					const id = idOf.get(c.name);
 					const row = (
 						<>
 							<span className="flex items-baseline justify-between gap-3">
 								<span className="min-w-0 font-medium break-words">
-									<span className="num mr-1.5 text-ink-soft">{i + 1}</span>
+									<span className="num mr-1.5 text-ink-faint">{i + 1}</span>
 									{t(c.name)}
 								</span>
 								<span data-money className="num shrink-0 text-[0.92rem]">
-									<strong>{money(c.minor)}</strong>{" "}
+									<span className="font-semibold">{money(c.minor)}</span>{" "}
 									<span className="text-ink-soft">{pct(c.minor, spent)}%</span>
 								</span>
 							</span>
@@ -165,12 +172,12 @@ export function MoneyFlow({
 								<Link
 									to="/app/activity"
 									search={{ category: id }}
-									className="group flex items-center gap-2 rounded-tile px-2 py-2 hover:bg-surface-2"
+									className="group flex items-center gap-2 rounded-tile px-2 py-2 transition-colors hover:bg-surface-2/60"
 								>
 									<span className="min-w-0 flex-1">{row}</span>
 									<span className="sr-only">{t("See these expenses")}</span>
 									<ChevronRight
-										className="size-4 shrink-0 text-ink-soft transition-transform group-hover:translate-x-0.5"
+										className="size-4 shrink-0 text-ink-faint transition-transform group-hover:translate-x-0.5"
 										aria-hidden="true"
 									/>
 								</Link>
@@ -186,7 +193,7 @@ export function MoneyFlow({
 					type="button"
 					aria-expanded={showAll}
 					onClick={() => setShowAll((v) => !v)}
-					className="mt-1 inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-[0.9rem] font-semibold text-ink-soft hover:bg-surface-2 hover:text-ink"
+					className="mt-1 -ml-2 inline-flex min-h-10 items-center gap-1 rounded-full px-2 text-[0.92rem] font-medium text-accent hover:bg-accent-soft"
 				>
 					<ChevronDown
 						className={cn(

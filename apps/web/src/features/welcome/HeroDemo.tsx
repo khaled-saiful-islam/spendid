@@ -2,9 +2,9 @@ import { formatMinor } from "@spendid/shared";
 import { RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
+import { CategoryIcon } from "@/components/money/CategoryIcon";
 import { SafeDial } from "@/components/money/SafeDial";
 import { t } from "@/i18n";
-import { cn } from "@/lib/cn";
 
 export const DEMO_CURRENCY = "MYR";
 export const DEMO_LOCALE = "en-MY";
@@ -14,7 +14,8 @@ export interface DemoSpend {
 	id: string;
 	label: string;
 	minor: number;
-	emoji: string;
+	/** A category icon name and palette key, as the app shows them. */
+	icon: string;
 	tint: string;
 }
 
@@ -22,8 +23,8 @@ const BREAKFAST: DemoSpend = {
 	id: "breakfast",
 	label: t("Nasi lemak"),
 	minor: 1180,
-	emoji: "🍳",
-	tint: "from-orange-300 to-pink-400",
+	icon: "UtensilsCrossed",
+	tint: "orange",
 };
 
 const CHOICES: DemoSpend[] = [
@@ -31,22 +32,22 @@ const CHOICES: DemoSpend[] = [
 		id: "lunch",
 		label: t("Lunch"),
 		minor: 1200,
-		emoji: "🍜",
-		tint: "from-orange-300 to-rose-400",
+		icon: "UtensilsCrossed",
+		tint: "orange",
 	},
 	{
 		id: "grab",
 		label: t("Grab ride"),
 		minor: 950,
-		emoji: "🚗",
-		tint: "from-sky-300 to-indigo-400",
+		icon: "Car",
+		tint: "sky",
 	},
 	{
 		id: "teh",
 		label: t("Teh tarik"),
 		minor: 380,
-		emoji: "🧋",
-		tint: "from-amber-200 to-orange-400",
+		icon: "Coffee",
+		tint: "amber",
 	},
 ];
 
@@ -65,18 +66,18 @@ interface HeroDemoProps {
 	demo: ReturnType<typeof useDemoSpending>;
 }
 
-/** Try-it panel: tap a spend, watch the dial and the headline number react. */
+/** Try-it panel: tap a spend, watch the ring and the headline number react. */
 export function HeroDemo({ demo }: HeroDemoProps) {
 	const remainingChoices = CHOICES.filter(
 		(c) => !demo.logged.some((l) => l.id === c.id),
 	);
 
 	return (
-		<div className="rounded-panel border border-line bg-surface p-5 shadow-lift sm:p-6">
+		<div className="rounded-panel bg-surface p-5 shadow-lift sm:p-6">
 			<SafeDial
 				remainingMinor={demo.remaining}
 				allowanceMinor={DEMO_ALLOWANCE}
-				className="mx-auto w-[min(15rem,70vw)]"
+				className="mx-auto w-[min(13rem,60vw)]"
 			/>
 
 			<p className="mt-5 text-center text-[0.95rem] text-ink-soft">
@@ -94,10 +95,13 @@ export function HeroDemo({ demo }: HeroDemoProps) {
 							exit={{ scale: 0.6, opacity: 0 }}
 							whileTap={{ scale: 0.92 }}
 							onClick={() => demo.log(c)}
-							className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-bg px-4 font-medium hover:border-plum-300"
+							className="inline-flex h-11 items-center gap-2 rounded-full bg-surface-2 pr-4 pl-1.5 font-medium transition-colors hover:bg-accent-soft hover:text-accent"
 						>
-							<span aria-hidden="true">{c.emoji}</span>
-							{c.label} {formatMinor(c.minor, DEMO_CURRENCY, DEMO_LOCALE)}
+							<CategoryIcon icon={c.icon} tint={c.tint} size="sm" />
+							{c.label}{" "}
+							<span className="num">
+								{formatMinor(c.minor, DEMO_CURRENCY, DEMO_LOCALE)}
+							</span>
 						</motion.button>
 					))}
 					{remainingChoices.length === 0 && (
@@ -107,7 +111,7 @@ export function HeroDemo({ demo }: HeroDemoProps) {
 							initial={{ opacity: 0, y: 6 }}
 							animate={{ opacity: 1, y: 0 }}
 							onClick={demo.reset}
-							className="inline-flex h-11 items-center gap-2 rounded-full px-4 font-medium text-ink-soft hover:text-ink"
+							className="inline-flex h-11 items-center gap-2 rounded-full px-4 font-medium text-accent hover:bg-accent-soft"
 						>
 							<RotateCcw className="size-4" aria-hidden="true" />{" "}
 							{t("Start over")}
@@ -116,7 +120,10 @@ export function HeroDemo({ demo }: HeroDemoProps) {
 				</AnimatePresence>
 			</div>
 
-			<ul className="mt-5 space-y-2" aria-label={t("Logged today")}>
+			<ul
+				className="mt-5 divide-y divide-line border-t border-line"
+				aria-label={t("Logged today")}
+			>
 				<AnimatePresence initial={false}>
 					{demo.logged.map((s) => (
 						<motion.li
@@ -124,18 +131,10 @@ export function HeroDemo({ demo }: HeroDemoProps) {
 							layout
 							initial={{ opacity: 0, y: -14, scale: 0.96 }}
 							animate={{ opacity: 1, y: 0, scale: 1 }}
-							transition={{ type: "spring", stiffness: 380, damping: 28 }}
-							className="flex items-center gap-3 rounded-tile bg-bg px-3 py-2.5"
+							transition={{ type: "spring", stiffness: 380, damping: 39 }}
+							className="flex items-center gap-3 py-3"
 						>
-							<span
-								className={cn(
-									"grid size-10 shrink-0 place-items-center rounded-full bg-linear-to-br text-lg",
-									s.tint,
-								)}
-								aria-hidden="true"
-							>
-								{s.emoji}
-							</span>
+							<CategoryIcon icon={s.icon} tint={s.tint} />
 							<span className="flex-1 font-medium">{s.label}</span>
 							<span className="num font-semibold">
 								{formatMinor(-s.minor, DEMO_CURRENCY, DEMO_LOCALE)}

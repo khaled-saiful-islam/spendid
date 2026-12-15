@@ -41,7 +41,7 @@ function TheirSide({ person }: { person: FamilyPerson }) {
 		return <div className="h-48 animate-pulse rounded-panel bg-surface-2" />;
 	if (error || !data)
 		return (
-			<p className="rounded-panel border-2 border-dashed border-line p-5 text-ink-soft">
+			<p className="rounded-panel bg-surface p-5 text-ink-soft shadow-lift">
 				{tr("{name} isn't sharing anything with you yet.", {
 					name: person.name,
 				})}
@@ -102,7 +102,7 @@ function MySide({ person }: { person: FamilyPerson }) {
 	return (
 		<div className="space-y-6">
 			<form
-				className="space-y-4 rounded-panel border border-line bg-surface p-5"
+				className="space-y-4 rounded-panel bg-surface p-5 shadow-lift"
 				onSubmit={(e) => {
 					e.preventDefault();
 					void save(
@@ -135,7 +135,11 @@ function MySide({ person }: { person: FamilyPerson }) {
 								: tr("Sharing with {name} is paused.", { name: person.name }),
 						)
 					}
-					className={buttonClass("ghost", "lg", "w-full border-2 border-line")}
+					className={buttonClass(
+						"ghost",
+						"lg",
+						"w-full bg-accent-soft text-accent hover:bg-accent-soft/70",
+					)}
 				>
 					{paused ? (
 						<PlayCircle className="size-5" aria-hidden="true" />
@@ -146,24 +150,19 @@ function MySide({ person }: { person: FamilyPerson }) {
 				</button>
 			</form>
 
-			<section
-				aria-labelledby="preview-heading"
-				className="relative rounded-panel border-2 border-plum-300 bg-surface p-5"
-			>
-				<span className="absolute -top-3.5 left-5 inline-flex items-center gap-1.5 rounded-full bg-plum-500 px-3 py-1 text-[0.85rem] font-semibold text-white dark:text-plum-950">
-					<Eye className="size-4" aria-hidden="true" />{" "}
+			<section aria-labelledby="preview-heading" className="space-y-2.5">
+				<h3
+					id="preview-heading"
+					className="flex items-center gap-2 px-1 text-[1.2rem] leading-tight font-semibold tracking-[-0.01em]"
+				>
+					<Eye className="size-5 shrink-0 text-accent" aria-hidden="true" />
 					{tr("Exactly what {name} sees", { name: person.name })}
-				</span>
-				<h3 id="preview-heading" className="sr-only">
-					{tr("What {name} sees", { name: person.name })}
 				</h3>
-				<div className="pt-3">
-					{preview ? (
-						<SharedViewCard view={preview} ownerId={null} />
-					) : (
-						<div className="h-40 animate-pulse rounded-tile bg-surface-2" />
-					)}
-				</div>
+				{preview ? (
+					<SharedViewCard view={preview} ownerId={null} />
+				) : (
+					<div className="h-40 animate-pulse rounded-panel bg-surface-2" />
+				)}
 			</section>
 
 			<button
@@ -189,7 +188,7 @@ function MySide({ person }: { person: FamilyPerson }) {
 					<button
 						type="button"
 						onClick={() => void leave()}
-						className="h-14 w-full rounded-full bg-coral font-semibold text-white"
+						className="h-14 w-full rounded-full bg-over font-semibold text-white"
 					>
 						{tr("Leave circle")}
 					</button>
@@ -222,7 +221,7 @@ export function PersonPage({ userId }: { userId: string }) {
 		<div className="space-y-6">
 			<Link
 				to="/app/family"
-				className="inline-flex items-center gap-2 font-semibold text-ink-soft hover:text-ink"
+				className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 font-medium text-accent hover:bg-accent-soft"
 			>
 				<ArrowLeft className="size-5" aria-hidden="true" /> {tr("Family")}
 			</Link>
@@ -237,7 +236,7 @@ export function PersonPage({ userId }: { userId: string }) {
 			<div
 				role="tablist"
 				aria-label={tr("Sharing")}
-				className="relative grid grid-cols-2 rounded-full bg-surface-2 p-1"
+				className="relative grid grid-cols-2 rounded-full bg-surface p-1 shadow-lift"
 			>
 				{(["theirs", "mine"] as const).map((t) => (
 					<button
@@ -255,7 +254,7 @@ export function PersonPage({ userId }: { userId: string }) {
 							<motion.span
 								layoutId="person-tab"
 								className="absolute inset-0 -z-10 rounded-full bg-plum-900 dark:bg-plum-50"
-								transition={{ type: "spring", stiffness: 420, damping: 34 }}
+								transition={{ type: "spring", stiffness: 420, damping: 41 }}
 							/>
 						)}
 						{t === "theirs"

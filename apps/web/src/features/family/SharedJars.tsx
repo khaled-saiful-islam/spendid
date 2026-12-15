@@ -13,7 +13,6 @@ import { useState } from "react";
 import { MaybeAlert } from "@/components/form/Alert";
 import { Field } from "@/components/form/Field";
 import { SubmitButton } from "@/components/form/SubmitButton";
-import { TINTS } from "@/components/money/CategoryIcon";
 import { buttonClass } from "@/components/ui/Button";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Sheet } from "@/components/ui/Sheet";
@@ -24,7 +23,7 @@ import { familyApi, jarsQuery, refreshFamily } from "@/lib/family-api";
 import { ApiError } from "@/lib/http";
 import { currencySymbol } from "../onboarding/options";
 import { GoalJar } from "../plan/GoalJar";
-import { Avatar, personGradient } from "./parts";
+import { Avatar, personColor } from "./parts";
 
 const errorText = (err: unknown) =>
 	err instanceof ApiError ? err.message : t("That didn't work. Try again.");
@@ -60,7 +59,7 @@ function DepositSheet({
 					particleCount: 160,
 					spread: 100,
 					origin: { y: 0.6 },
-					colors: ["#FFB224", "#12B886", "#7A4FC4", "#FF5C7A"],
+					colors: ["#2563EB", "#16A34A", "#F5B53D", "#0EA5E9"],
 				});
 			toast(
 				t("Added {amount} to {name}.", {
@@ -100,7 +99,11 @@ function DepositSheet({
 							key={q}
 							type="button"
 							onClick={() => void add(q)}
-							className={buttonClass("ghost", "md", "border-2 border-line")}
+							className={buttonClass(
+								"ghost",
+								"md",
+								"bg-accent-soft text-accent hover:bg-accent-soft/70",
+							)}
 						>
 							+{formatMinor(toMinor(q, cur), cur)}
 						</button>
@@ -186,14 +189,14 @@ function MembersSheet({
 							<li key={p.userId}>
 								<label
 									className={cn(
-										"flex cursor-pointer items-center gap-3 rounded-tile border-2 px-4 py-3",
-										on ? "border-plum-500 bg-plum-500/8" : "border-line",
+										"flex min-h-13 cursor-pointer items-center gap-3 rounded-tile border px-4 py-3",
+										on ? "border-accent bg-accent-soft" : "border-line",
 									)}
 								>
 									<input
 										type="checkbox"
 										checked={on}
-										className="size-5 accent-[var(--color-plum-500)]"
+										className="size-5 accent-[var(--accent)]"
 										onChange={() =>
 											setPicked((list) =>
 												on
@@ -228,28 +231,24 @@ function JarCard({
 	const queryClient = useQueryClient();
 	const ratio = jar.targetMinor > 0 ? jar.savedMinor / jar.targetMinor : 0;
 	return (
-		<li className="relative flex flex-col gap-4 overflow-hidden rounded-panel border border-line bg-surface p-4 sm:p-5">
-			<span
-				aria-hidden="true"
-				className={cn(
-					"pointer-events-none absolute inset-0 bg-linear-to-br opacity-[0.15] dark:opacity-[0.11]",
-					TINTS.amber,
-				)}
-			/>
-			<div className="relative flex items-start gap-4">
+		<li className="flex flex-col gap-4 rounded-panel bg-surface p-4 shadow-lift sm:p-5">
+			<div className="flex items-start gap-4">
 				<GoalJar
 					ratio={ratio}
 					emoji={jar.emoji}
 					className="h-28 w-24 shrink-0"
 				/>
 				<div className="min-w-0 flex-1">
-					<h3 className="text-[1.2rem] font-bold break-words">
+					<h3 className="text-[1.05rem] font-semibold break-words">
 						{jar.emoji} {jar.name}
 					</h3>
-					<p className="num mt-1 text-[1.5rem] font-extrabold">
+					<p
+						data-money
+						className="num mt-1 text-[1.6rem] leading-tight font-bold tracking-[-0.02em]"
+					>
 						{formatMinor(jar.savedMinor, jar.currency)}
 					</p>
-					<p className="text-[0.9rem] text-ink-soft">
+					<p data-money className="text-[0.9rem] text-ink-soft">
 						{t("of {amount}, {pct}%", {
 							amount: formatMinor(jar.targetMinor, jar.currency),
 							pct: Math.min(100, Math.round(ratio * 100)),
@@ -262,9 +261,9 @@ function JarCard({
 					)}
 				</div>
 			</div>
-			<div className="relative">
+			<div>
 				<span
-					className="flex h-3 gap-[2px] overflow-hidden rounded-full bg-ink/10"
+					className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-surface-2"
 					aria-hidden="true"
 				>
 					{jar.members
@@ -272,10 +271,8 @@ function JarCard({
 						.map((m) => (
 							<motion.span
 								key={m.userId}
-								className={cn(
-									"h-full bg-linear-to-r",
-									personGradient(m.userId),
-								)}
+								className="h-full"
+								style={{ backgroundColor: personColor(m.userId) }}
 								initial={{ width: 0 }}
 								animate={{
 									width: `${(m.givenMinor / Math.max(jar.targetMinor, jar.savedMinor, 1)) * 100}%`,
@@ -285,18 +282,18 @@ function JarCard({
 						))}
 				</span>
 			</div>
-			<ul className="relative space-y-1.5" aria-label={t("Who put in what")}>
+			<ul className="space-y-1.5" aria-label={t("Who put in what")}>
 				{jar.members.map((m) => (
 					<li key={m.userId} className="flex items-center gap-2 text-[0.92rem]">
 						<Avatar name={m.name} seed={m.userId} size="sm" />
 						<span className="min-w-0 flex-1 break-words">{m.name}</span>
-						<span className="num font-semibold">
+						<span data-money className="num font-semibold">
 							{formatMinor(m.givenMinor, jar.currency)}
 						</span>
 					</li>
 				))}
 			</ul>
-			<div className="relative mt-auto flex flex-wrap gap-2">
+			<div className="mt-auto flex flex-wrap gap-2">
 				<button
 					type="button"
 					onClick={onAdd}
@@ -308,7 +305,11 @@ function JarCard({
 					<button
 						type="button"
 						onClick={onMembers}
-						className={buttonClass("ghost", "md", "border-2 border-line")}
+						className={buttonClass(
+							"ghost",
+							"md",
+							"bg-accent-soft text-accent hover:bg-accent-soft/70",
+						)}
 					>
 						<UsersRound className="size-5" aria-hidden="true" /> {t("People")}
 					</button>
@@ -355,29 +356,31 @@ export function SharedJars({ people }: { people: FamilyPerson[] }) {
 				icon={HandCoins}
 				tint="amber"
 				sub={
-					data.jars.length > 0
-						? t("{amount} saved together", {
+					data.jars.length > 0 ? (
+						<span data-money>
+							{t("{amount} saved together", {
 								amount: formatMinor(
 									data.jars.reduce((n, j) => n + j.savedMinor, 0),
 									data.jars[0]?.currency ?? "MYR",
 								),
-							})
-						: undefined
+							})}
+						</span>
+					) : undefined
 				}
 				action={
 					canShare ? (
 						<button
 							type="button"
 							onClick={() => setChoosing(true)}
-							className={buttonClass("ghost", "md", "border-2 border-line")}
+							className="inline-flex min-h-10 items-center gap-0.5 rounded-full px-2 text-[0.92rem] font-medium text-accent hover:bg-accent-soft"
 						>
-							<Plus className="size-5" aria-hidden="true" /> {t("Share a goal")}
+							<Plus className="size-4" aria-hidden="true" /> {t("Share a goal")}
 						</button>
 					) : undefined
 				}
 			/>
 			{data.jars.length === 0 ? (
-				<p className="rounded-panel border-2 border-dashed border-line p-5 text-ink-soft">
+				<p className="rounded-panel bg-surface p-5 shadow-lift text-ink-soft">
 					{people.length === 0
 						? t(
 								"Once someone joins your circle, you can save for a goal together and watch the jar fill.",
@@ -414,7 +417,7 @@ export function SharedJars({ people }: { people: FamilyPerson[] }) {
 				onClose={() => setChoosing(false)}
 				title={t("Which goal?")}
 			>
-				<ul className="space-y-2">
+				<ul className="divide-y divide-line overflow-hidden rounded-tile border border-line">
 					{data.myGoals.map((g) => (
 						<li key={g.id}>
 							<button
@@ -423,7 +426,7 @@ export function SharedJars({ people }: { people: FamilyPerson[] }) {
 									setChoosing(false);
 									setMembersFor({ ...g, current: [] });
 								}}
-								className="flex w-full items-center gap-3 rounded-tile border-2 border-line px-4 py-3 text-left font-semibold hover:bg-surface-2"
+								className="flex min-h-13 w-full items-center gap-3 px-4 py-3 text-left font-medium hover:bg-surface-2/60"
 							>
 								<span className="text-[1.5rem]" aria-hidden="true">
 									{g.emoji}

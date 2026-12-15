@@ -132,12 +132,13 @@ test("pay yourself first: transfers set in setup show everywhere, and the sums a
 	await expect(page.getByText(/800\.50 for transfers/)).toBeVisible();
 
 	await page.goto("/app/plan");
-	const hero = page.locator("section").filter({ has: page.getByRole("heading", { name: "Monthly income" }) });
-	await expect(hero.getByRole("button", { name: /Pay yourself first/ })).toBeVisible();
-	await expect(hero.getByText("E2E Savings", { exact: true })).toBeVisible();
-	await expect(hero.getByText("E2E Mum", { exact: true })).toBeVisible();
+	const hero = page.getByRole("region", { name: "Pay yourself first" });
+	await expect(hero.getByText(/monthly income/)).toBeVisible();
 	await expect(hero.getByText("To spend", { exact: true })).toBeVisible();
-	await expect(hero.getByText("sent out first", { exact: true })).toHaveCount(2);
+	await expect(hero.getByText("2 transfers", { exact: true })).toBeVisible();
+	await expect(hero.getByText("Set aside first", { exact: true })).toBeVisible();
+	await expect(page.getByRole("textbox", { name: "Transfer 1 name" })).toHaveValue("E2E Savings");
+	await expect(page.getByRole("textbox", { name: "Transfer 2 name" })).toHaveValue("E2E Mum");
 	await expect(page.getByRole("heading", { name: "Your transfers" })).toBeVisible();
 	await expect(page.getByRole("heading", { name: "Limits by category" })).toHaveCount(0);
 	await expectNoSidewaysScroll(page, "/app/plan");
@@ -285,7 +286,7 @@ test("in Bahasa Melayu the new plan and its words are translated", async ({ page
 
 	await page.goto("/app/plan");
 	await expect(page.getByRole("heading", { name: "Pindahan anda" })).toBeVisible();
-	await expect(page.getByRole("button", { name: /Bayar diri sendiri dahulu/ })).toBeVisible();
+	await expect(page.getByRole("heading", { name: /Bayar diri sendiri dahulu/ })).toBeVisible();
 	await expect(page.getByRole("button", { name: "Simpan pindahan" })).toBeVisible();
 	await page.goto("/onboarding?edit=true");
 	await page.getByRole("button", { name: "Teruskan" }).click();

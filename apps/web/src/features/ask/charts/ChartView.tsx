@@ -1,7 +1,7 @@
 import { type ChartSpec, formatMinor } from "@spendid/shared";
 import { Table2 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { type PointerEvent, useId, useState } from "react";
+import { type PointerEvent, useState } from "react";
 import { t } from "@/i18n";
 import { cn } from "@/lib/cn";
 
@@ -20,9 +20,9 @@ function Bars({ chart, fmt }: { chart: ChartSpec; fmt: Format }) {
 					className="grid grid-cols-[minmax(0,7.5rem)_1fr_6.5rem] items-center gap-3 text-[0.9rem]"
 				>
 					<span className="break-words text-ink-soft">{p.label}</span>
-					<span className="h-3 rounded-r-[4px] bg-surface-2">
+					<span className="h-2.5 overflow-hidden rounded-full bg-surface-2">
 						<motion.span
-							className="block h-full rounded-r-[4px] bg-[var(--chart-1)]"
+							className="block h-full rounded-full bg-(--chart-1)"
 							initial={{
 								width: reduce ? `${(Math.abs(p.value) / max) * 100}%` : 0,
 							}}
@@ -31,11 +31,13 @@ function Bars({ chart, fmt }: { chart: ChartSpec; fmt: Format }) {
 								delay: i * 0.05,
 								type: "spring",
 								stiffness: 90,
-								damping: 18,
+								damping: 19,
 							}}
 						/>
 					</span>
-					<span className="num font-semibold text-ink">{fmt(p.value)}</span>
+					<span data-money className="num text-right font-semibold text-ink">
+						{fmt(p.value)}
+					</span>
 				</li>
 			))}
 		</ul>
@@ -46,9 +48,8 @@ const W = 320;
 const H = 140;
 const PAD = { l: 8, r: 8, t: 12, b: 22 };
 
-/** One 2px line with a soft area and a crosshair tooltip that follows the pointer. */
+/** One 2px line over a flat, faint area, with a crosshair tooltip that follows the pointer. */
 function Line({ chart, fmt }: { chart: ChartSpec; fmt: Format }) {
-	const gradient = useId();
 	const [active, setActive] = useState<number | null>(null);
 	const values = chart.points.map((p) => p.value);
 	const max = Math.max(...values, 1);
@@ -89,21 +90,15 @@ function Line({ chart, fmt }: { chart: ChartSpec; fmt: Format }) {
 				role="img"
 				aria-label={chart.title}
 			>
-				<defs>
-					<linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
-						<stop offset="0%" stopColor="var(--chart-1)" stopOpacity="0.22" />
-						<stop offset="100%" stopColor="var(--chart-1)" stopOpacity="0" />
-					</linearGradient>
-				</defs>
 				<line
 					x1={PAD.l}
 					x2={W - PAD.r}
 					y1={H - PAD.b}
 					y2={H - PAD.b}
-					stroke="var(--line)"
+					stroke="var(--chart-grid)"
 					strokeWidth="1"
 				/>
-				<path d={area} fill={`url(#${gradient})`} />
+				<path d={area} fill="var(--chart-1)" fillOpacity="0.1" />
 				<motion.path
 					d={line}
 					fill="none"
@@ -136,23 +131,27 @@ function Line({ chart, fmt }: { chart: ChartSpec; fmt: Format }) {
 						/>
 					</>
 				)}
-				<text x={PAD.l} y={H - 6} fontSize="10" fill="var(--ink-soft)">
+				<text x={PAD.l} y={H - 6} fontSize="10" fill="var(--ink-faint)">
 					{chart.points[0]?.label}
 				</text>
 				<text
 					x={W - PAD.r}
 					y={H - 6}
 					fontSize="10"
-					fill="var(--ink-soft)"
+					fill="var(--ink-faint)"
 					textAnchor="end"
 				>
 					{chart.points.at(-1)?.label}
 				</text>
 			</svg>
 			{point && (
-				<div className="pointer-events-none absolute top-0 right-0 rounded-tile bg-plum-900 px-3 py-1.5 text-[0.85rem] text-plum-50 shadow-lift dark:bg-plum-50 dark:text-plum-900">
-					<span className="block text-[0.75rem] opacity-80">{point.label}</span>
-					<span className="num font-bold">{fmt(point.value)}</span>
+				<div className="pointer-events-none absolute top-0 right-0 rounded-tile bg-surface px-3 py-1.5 text-[0.85rem] shadow-float">
+					<span className="block text-[0.75rem] text-ink-soft">
+						{point.label}
+					</span>
+					<span data-money className="num font-semibold">
+						{fmt(point.value)}
+					</span>
 				</div>
 			)}
 		</div>
@@ -170,9 +169,9 @@ export function ChartView({
 	const fmt: Format = format ?? ((v) => formatMinor(v, chart.currency));
 	const [table, setTable] = useState(false);
 	return (
-		<figure className="rounded-panel border border-line bg-surface p-4">
+		<figure className="rounded-panel bg-surface p-4 shadow-lift">
 			<div className="mb-3 flex items-start justify-between gap-3">
-				<figcaption className="font-display text-[1.05rem] font-bold">
+				<figcaption className="text-[1.05rem] font-semibold">
 					{chart.title}
 				</figcaption>
 				<button
@@ -180,8 +179,10 @@ export function ChartView({
 					onClick={() => setTable((t) => !t)}
 					aria-pressed={table}
 					className={cn(
-						"inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.8rem] font-medium",
-						table ? "bg-surface-2 text-ink" : "text-ink-soft hover:text-ink",
+						"-my-1.5 inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.82rem] font-medium",
+						table
+							? "bg-surface-2 text-ink"
+							: "text-accent hover:bg-accent-soft",
 					)}
 				>
 					<Table2 className="size-4" aria-hidden="true" />{" "}
@@ -195,11 +196,11 @@ export function ChartView({
 							<tr key={p.label} className="border-b border-line last:border-0">
 								<th
 									scope="row"
-									className="py-1.5 text-left font-normal text-ink-soft"
+									className="py-2 text-left font-normal text-ink-soft"
 								>
 									{p.label}
 								</th>
-								<td className="num py-1.5 text-right font-semibold">
+								<td data-money className="num py-2 text-right font-semibold">
 									{fmt(p.value)}
 								</td>
 							</tr>

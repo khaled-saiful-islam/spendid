@@ -30,7 +30,7 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
 						type="button"
 						aria-label={t("Close")}
 						tabIndex={-1}
-						className="absolute inset-0 bg-plum-950/50 backdrop-blur-sm"
+						className="absolute inset-0 bg-black/40"
 						initial={{ opacity: 0 }}
 						animate={{ opacity: 1 }}
 						exit={{ opacity: 0 }}
@@ -42,16 +42,19 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
 						aria-modal="true"
 						aria-labelledby={titleId}
 						tabIndex={-1}
-						className="relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-panel bg-surface p-5 pb-safe shadow-lift outline-none sm:max-w-lg sm:rounded-panel sm:pb-6"
+						className="relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-panel bg-surface p-5 pb-safe shadow-float outline-none sm:max-w-lg sm:rounded-panel sm:pb-6"
 						initial={{ y: "100%" }}
 						animate={{ y: 0 }}
 						exit={{ y: "100%" }}
 						transition={{ type: "spring", stiffness: 420, damping: 38 }}
 					>
-						<div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line sm:hidden" />
+						<div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-ink/15 sm:hidden" />
 						{/* Stays at the top while the sheet scrolls, so Close is always in reach. */}
 						<div className="sticky -top-5 z-10 -mx-5 mb-4 flex items-center justify-between gap-3 bg-surface px-5 py-1">
-							<h2 id={titleId} className="text-[1.6rem] font-bold">
+							<h2
+								id={titleId}
+								className="text-[1.35rem] font-semibold tracking-[-0.01em]"
+							>
 								{title}
 							</h2>
 							<button

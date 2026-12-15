@@ -1,6 +1,6 @@
 import { formatMinor, type PeriodKind } from "@spendid/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import {
 	AnimatePresence,
 	motion,
@@ -14,7 +14,8 @@ import { t } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { ApiError } from "@/lib/http";
 import { moneyApi, refreshMoney, transfersQuery } from "@/lib/money-api";
-import { periodLabel, TransferHistory } from "./TransferHistory";
+import { TransferHistory } from "./TransferHistory";
+import { periodLabel } from "./TransferParts";
 import {
 	blankDraft,
 	draftsTotal,
@@ -63,7 +64,7 @@ function TransferRow({ draft, index, currency, onUpdate, onRemove }: RowProps) {
 				onChange={(e) => onUpdate({ name: e.target.value })}
 				placeholder={t("e.g. Savings, Mum, ASB")}
 				aria-label={t("Transfer {n} name", { n })}
-				className="h-11 w-0 min-w-0 flex-[3] rounded-full border-2 border-line bg-bg px-4 outline-none focus:border-plum-500"
+				className="h-11 w-0 min-w-0 flex-[3] rounded-xl border border-line bg-surface px-3.5 outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
 			/>
 			<input
 				value={draft.amount}
@@ -73,7 +74,7 @@ function TransferRow({ draft, index, currency, onUpdate, onRemove }: RowProps) {
 				}
 				placeholder={t("Amount")}
 				aria-label={t("Transfer {n} amount in {currency}", { n, currency })}
-				className="num h-11 w-0 min-w-0 flex-[2] rounded-full border-2 border-line bg-bg px-4 outline-none focus:border-plum-500"
+				className="num h-11 w-0 min-w-0 flex-[2] rounded-xl border border-line bg-surface px-3.5 outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
 			/>
 			<button
 				type="button"
@@ -115,7 +116,7 @@ export function TransfersEditor({ currency, drafts, onChange }: EditorProps) {
 				<button
 					type="button"
 					onClick={() => onChange([...rows, blankDraft()])}
-					className="inline-flex h-11 items-center gap-2 rounded-full px-3 font-semibold text-plum-500 hover:bg-surface-2"
+					className="inline-flex h-11 items-center gap-2 rounded-full px-3 font-medium text-accent hover:bg-accent-soft"
 				>
 					<Plus className="size-4" aria-hidden="true" />
 					{t("Add a transfer")}
@@ -139,7 +140,7 @@ export function TransfersLoading({
 			<button
 				type="button"
 				onClick={onRetry}
-				className="h-11 rounded-full px-4 font-semibold text-plum-500 hover:bg-surface-2"
+				className="h-11 rounded-full px-4 font-semibold text-accent hover:bg-accent-soft"
 			>
 				{t("Try again")}
 			</button>
@@ -198,13 +199,11 @@ export function TransfersSection({
 		<section
 			id="transfers"
 			aria-labelledby="transfers-heading"
-			className="scroll-mt-24 space-y-3"
+			className="scroll-mt-24 space-y-2.5"
 		>
 			<SectionHeader
 				id="transfers-heading"
 				title={t("Your transfers")}
-				icon={ArrowUpRight}
-				tint="amber"
 				sub={
 					kind === "cycle"
 						? t("What goes out each cycle when salary lands")
@@ -212,12 +211,12 @@ export function TransfersSection({
 				}
 			/>
 			{saved === undefined ? (
-				<div className="rounded-panel border border-line bg-surface p-3 sm:p-4">
+				<div className="rounded-panel bg-surface p-4 shadow-lift">
 					<TransfersLoading failed={isError} onRetry={() => void refetch()} />
 				</div>
 			) : (
 				<form
-					className="space-y-3 rounded-panel border border-line bg-surface p-3 sm:p-4"
+					className="space-y-3 rounded-panel bg-surface p-4 shadow-lift"
 					onSubmit={(e) => {
 						e.preventDefault();
 						void save();
@@ -243,19 +242,19 @@ export function TransfersSection({
 									? t("Transfers each cycle")
 									: t("Transfers each month")}
 							</dt>
-							<dd data-money className="num text-[1.1rem] font-bold">
+							<dd data-money className="num text-[1.05rem] font-bold">
 								{formatMinor(total, currency)}
 							</dd>
 						</div>
 						<div>
 							<dt className="text-[0.85rem] text-ink-soft">
-								{t("Left for spending")}
+								{t("Income after transfers")}
 							</dt>
 							<dd
 								data-money
 								className={cn(
-									"num text-[1.1rem] font-bold",
-									left < 0 ? "text-over" : "text-safe",
+									"num text-[1.05rem] font-bold",
+									left < 0 ? "text-over" : "text-ink",
 								)}
 							>
 								{formatMinor(left, currency)}
@@ -272,7 +271,7 @@ export function TransfersSection({
 						<button
 							type="submit"
 							disabled={pending || drafts === null}
-							className="h-11 rounded-full bg-plum-900 px-5 font-semibold text-plum-50 disabled:opacity-50 dark:bg-plum-50 dark:text-plum-900"
+							className="h-11 rounded-full bg-accent px-5 font-semibold text-white transition-transform active:scale-[0.97] disabled:opacity-50"
 						>
 							{pending ? t("Saving…") : t("Save transfers")}
 						</button>

@@ -1,5 +1,4 @@
 import { motion, useReducedMotion } from "motion/react";
-import { useId } from "react";
 
 export type ConnectionMode = "offline" | "server" | "trying";
 
@@ -21,8 +20,6 @@ const REACH_TIMES = [0, 0.35, 0.5, 0.7, 1];
  */
 export function ConnectionScene({ mode }: { mode: ConnectionMode }) {
 	const reduce = useReducedMotion() ?? false;
-	const id = useId();
-	const cloud = `${id}-cloud`;
 	const trying = mode === "trying";
 	const loop = (keyframes: number[]) =>
 		reduce ? { x: keyframes[1] ?? 0 } : { x: keyframes };
@@ -33,13 +30,6 @@ export function ConnectionScene({ mode }: { mode: ConnectionMode }) {
 			className="mx-auto w-full max-w-[22rem]"
 			aria-hidden="true"
 		>
-			<defs>
-				<linearGradient id={cloud} x1="0" y1="0" x2="1" y2="1">
-					<stop offset="0%" stopColor="#a78bfa" />
-					<stop offset="100%" stopColor="#6366f1" />
-				</linearGradient>
-			</defs>
-
 			{/* Spendid's side: cable into a socket, drawn under the cloud. */}
 			<motion.g
 				animate={trying ? { x: 0 } : loop([0, -6, 0, -6, 0])}
@@ -51,7 +41,7 @@ export function ConnectionScene({ mode }: { mode: ConnectionMode }) {
 			>
 				<path
 					d="M268 70 C 262 104, 230 106, 196 106"
-					className="fill-none stroke-plum-500"
+					className="fill-none stroke-accent"
 					strokeWidth="4"
 					strokeLinecap="round"
 				/>
@@ -86,13 +76,13 @@ export function ConnectionScene({ mode }: { mode: ConnectionMode }) {
 				animate={trying ? { x: 24 } : loop([0, 16, 2, 14, 0])}
 				transition={
 					trying || reduce
-						? { type: "spring", stiffness: 260, damping: 18 }
+						? { type: "spring", stiffness: 260, damping: 33 }
 						: { ...REACH, times: REACH_TIMES }
 				}
 			>
 				<path
 					d="M40 104 C 90 104, 100 106, 132 106"
-					className="fill-none stroke-plum-500"
+					className="fill-none stroke-accent"
 					strokeWidth="4"
 					strokeLinecap="round"
 				/>
@@ -110,7 +100,7 @@ export function ConnectionScene({ mode }: { mode: ConnectionMode }) {
 					width="9"
 					height="4"
 					rx="1.5"
-					className="fill-plum-300"
+					className="fill-ink-faint"
 				/>
 				<rect
 					x="148"
@@ -118,7 +108,7 @@ export function ConnectionScene({ mode }: { mode: ConnectionMode }) {
 					width="9"
 					height="4"
 					rx="1.5"
-					className="fill-plum-300"
+					className="fill-ink-faint"
 				/>
 			</motion.g>
 
@@ -134,7 +124,7 @@ export function ConnectionScene({ mode }: { mode: ConnectionMode }) {
 						...REACH,
 						times: [0, 0.3, 0.35, 0.44, 0.65, 0.7, 0.79, 1],
 					}}
-					className="stroke-marigold"
+					className="stroke-warn"
 					strokeWidth="3"
 					strokeLinecap="round"
 				>
@@ -152,7 +142,7 @@ export function ConnectionScene({ mode }: { mode: ConnectionMode }) {
 				<motion.circle
 					cx="178"
 					cy="106"
-					className="fill-none stroke-jade"
+					className="fill-none stroke-safe"
 					strokeWidth="3"
 					initial={{ r: 8, opacity: 0.8 }}
 					animate={{ r: 30, opacity: 0 }}
@@ -171,7 +161,7 @@ export function ConnectionScene({ mode }: { mode: ConnectionMode }) {
 				width="62"
 				height="110"
 				rx="13"
-				className="fill-surface stroke-plum-300"
+				className="fill-surface stroke-ink-faint"
 				strokeWidth="3"
 			/>
 			<rect
@@ -180,7 +170,7 @@ export function ConnectionScene({ mode }: { mode: ConnectionMode }) {
 				width="20"
 				height="3.5"
 				rx="1.75"
-				className="fill-plum-200"
+				className="fill-line"
 			/>
 			<motion.g
 				animate={
@@ -201,12 +191,12 @@ export function ConnectionScene({ mode }: { mode: ConnectionMode }) {
 				}
 				style={{ transformOrigin: "51px 64px" }}
 			>
-				<circle cx="51" cy="64" r="17" className="fill-marigold" />
+				<circle cx="51" cy="64" r="17" className="fill-coin" />
 				<path
 					d={COIN_S}
 					transform="translate(34 47) scale(0.53)"
 					fill="none"
-					stroke="#2A1446"
+					stroke="var(--color-coin-ink)"
 					strokeWidth="5"
 					strokeLinecap="round"
 				/>
@@ -219,7 +209,7 @@ export function ConnectionScene({ mode }: { mode: ConnectionMode }) {
 					animate={reduce ? undefined : { scale: [1, 1.12, 1] }}
 					transition={{ duration: 1.4, repeat: Number.POSITIVE_INFINITY }}
 				>
-					<circle cx="80" cy="24" r="13" className="fill-coral" />
+					<circle cx="80" cy="24" r="13" className="fill-over" />
 					<path
 						d="M73 22.5a10 10 0 0 1 14 0M76 26a5.5 5.5 0 0 1 8 0"
 						fill="none"
@@ -246,7 +236,7 @@ export function ConnectionScene({ mode }: { mode: ConnectionMode }) {
 					ease: "easeInOut",
 				}}
 			>
-				<g fill={`url(#${cloud})`}>
+				<g className="fill-accent">
 					<circle cx="248" cy="62" r="17" />
 					<circle cx="272" cy="50" r="22" />
 					<circle cx="294" cy="64" r="15" />
@@ -287,7 +277,7 @@ export function ConnectionScene({ mode }: { mode: ConnectionMode }) {
 						key={i}
 						x={282 + i * 10}
 						y={30 - i * 6}
-						className="fill-plum-500 font-display font-bold"
+						className="fill-ink-faint font-display font-bold"
 						fontSize={11 + i * 3}
 						initial={{ opacity: 0, y: 0 }}
 						animate={{ opacity: [0, 1, 0], y: [0, -14] }}

@@ -73,7 +73,7 @@ function Highlight({ text, term }: { text: string; term: string }) {
 	return (
 		<>
 			{text.slice(0, at)}
-			<mark className="rounded bg-marigold/40 px-0.5 text-ink">
+			<mark className="rounded bg-accent-soft px-0.5 text-accent">
 				{text.slice(at, at + term.length)}
 			</mark>
 			{text.slice(at + term.length)}
@@ -143,14 +143,14 @@ export function ChatsPanel({
 					value={search}
 					onChange={(e) => setSearch(e.target.value)}
 					placeholder={t("Search your chats")}
-					className="h-11 w-full rounded-full border-2 border-line bg-bg pr-10 pl-10 outline-none placeholder:text-ink-soft focus:border-plum-300 [&::-webkit-search-cancel-button]:hidden"
+					className="h-11 w-full rounded-full bg-surface-2 pr-11 pl-10 outline-none placeholder:text-ink-soft focus:ring-2 focus:ring-accent/50 [&::-webkit-search-cancel-button]:hidden"
 				/>
 				{search && (
 					<button
 						type="button"
 						onClick={() => setSearch("")}
 						aria-label={t("Clear search")}
-						className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-full text-ink-soft hover:bg-surface-2"
+						className="absolute top-1/2 right-0 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink-soft hover:text-ink"
 					>
 						<X className="size-4" />
 					</button>
@@ -172,7 +172,7 @@ export function ChatsPanel({
 						aria-label={group.label}
 						className="space-y-1"
 					>
-						<h3 className="px-2 text-[0.8rem] font-semibold text-ink-soft">
+						<h3 className="px-3 text-[0.8rem] font-medium text-ink-soft">
 							{group.label}
 						</h3>
 						<ul className="space-y-0.5">
@@ -185,27 +185,26 @@ export function ChatsPanel({
 											layout
 											exit={{ opacity: 0, x: -20, height: 0 }}
 											className={cn(
-												"group relative flex items-start gap-1 rounded-tile",
-												current ? "bg-plum-500/10" : "hover:bg-surface-2",
+												"group flex items-start gap-1 rounded-tile transition-colors",
+												current ? "bg-accent-soft" : "hover:bg-surface-2",
 											)}
 										>
-											{current && (
-												<motion.span
-													layoutId="chat-current"
-													className="absolute inset-y-2 left-0 w-1 rounded-full bg-plum-500"
-												/>
-											)}
 											<button
 												type="button"
 												onClick={() => void open(th.id)}
 												aria-current={current ? "true" : undefined}
 												className="min-w-0 flex-1 px-3 py-2.5 text-left"
 											>
-												<span className="block font-semibold break-words">
+												<span
+													className={cn(
+														"block font-medium break-words",
+														current && "text-accent",
+													)}
+												>
 													<Highlight text={th.title} term={term} />
 												</span>
 												{term && th.preview && (
-													<span className="mt-0.5 block text-[0.88rem] break-words text-ink-soft">
+													<span className="mt-0.5 block text-[0.92rem] break-words text-ink-soft">
 														<Highlight text={th.preview} term={term} />
 													</span>
 												)}
@@ -244,7 +243,7 @@ export function ChatsPanel({
 												aria-label={t("Delete chat: {title}", {
 													title: th.title,
 												})}
-												className="m-1.5 grid size-9 shrink-0 place-items-center rounded-full text-ink-soft opacity-100 hover:bg-coral/12 hover:text-over focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+												className="m-0.5 grid size-11 shrink-0 place-items-center rounded-full text-ink-soft opacity-100 hover:bg-over/12 hover:text-over focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
 											>
 												<Trash2 className="size-4" aria-hidden="true" />
 											</button>
@@ -273,9 +272,7 @@ function Badge({
 		<span
 			className={cn(
 				"inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 font-medium",
-				tone === "safe"
-					? "bg-jade/12 text-safe"
-					: "bg-plum-500/10 text-plum-500",
+				tone === "safe" ? "bg-safe/12 text-safe" : "bg-accent-soft text-accent",
 			)}
 		>
 			{icon}
@@ -293,12 +290,12 @@ export function ChatsDrawerButton(props: Omit<PanelProps, "onOpened">) {
 			<button
 				type="button"
 				onClick={() => setOpen(true)}
-				className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3 font-semibold shadow-sm hover:bg-surface-2 sm:px-3.5 lg:hidden"
+				className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-surface px-3 font-semibold shadow-lift transition-colors hover:bg-surface-2 sm:px-3.5 lg:hidden"
 			>
-				<MessagesSquare className="size-5 text-plum-500" aria-hidden="true" />
+				<MessagesSquare className="size-5 text-accent" aria-hidden="true" />
 				<span className="max-sm:sr-only">{t("Chats")}</span>
 				{threads.length > 0 && (
-					<span className="num min-w-6 rounded-full bg-plum-500 px-1.5 text-center text-[0.8rem] text-white dark:text-plum-950">
+					<span className="num min-w-6 rounded-full bg-accent-soft px-1.5 text-center text-[0.8rem] font-semibold text-accent">
 						{threads.length}
 					</span>
 				)}
