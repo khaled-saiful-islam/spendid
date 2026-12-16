@@ -1,6 +1,6 @@
 // Spendid's service worker: an offline app shell, nothing more.
 // Never caches /api — money and personal data always come fresh from the server.
-const SHELL = "spendid-shell-v7";
+const SHELL = "spendid-shell-v8";
 const ASSETS = "spendid-assets-v2";
 // Voice and scanner models (several MB). Bump when the VAD or OpenCV packages change.
 const MODELS = "spendid-models-v1";
@@ -12,12 +12,16 @@ const PRECACHE = [
 	"/splash.js",
 	"/manifest.webmanifest",
 	"/icons/icon-192.png",
+	"/icons/icon-512.png",
+	"/icons/maskable-512.png",
 	"/icons/badge-96.png",
 	"/favicon.svg",
 ];
 
 self.addEventListener("install", (event) => {
-	event.waitUntil(caches.open(SHELL).then((c) => c.addAll(PRECACHE)));
+	// "reload" skips the browser's own cache and refreshes it, so a logo the browser once kept
+	// for a year (notifications read from there too) gives way to the current one.
+	event.waitUntil(caches.open(SHELL).then((c) => c.addAll(PRECACHE.map((u) => new Request(u, { cache: "reload" })))));
 	self.skipWaiting();
 });
 
@@ -81,7 +85,8 @@ self.addEventListener("fetch", (event) => {
 	// the logo changes: fresh online, cached for offline.
 	if (url.pathname === "/theme.js" || url.pathname === "/splash.js" || url.pathname.startsWith("/icons/")) {
 		event.respondWith(
-			fetch(request)
+			// Asks the server even when the browser holds a copy it was once told never changes.
+			fetch(request, { cache: "no-cache" })
 				.then((res) => {
 					if (res.ok) {
 						const copy = res.clone();
