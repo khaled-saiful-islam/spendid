@@ -1,7 +1,7 @@
 // Spendid's service worker: an offline app shell, nothing more.
 // Never caches /api — money and personal data always come fresh from the server.
-const SHELL = "spendid-shell-v6";
-const ASSETS = "spendid-assets-v1";
+const SHELL = "spendid-shell-v7";
+const ASSETS = "spendid-assets-v2";
 // Voice and scanner models (several MB). Bump when the VAD or OpenCV packages change.
 const MODELS = "spendid-models-v1";
 // A receipt shared into Spendid from another app waits here until the app picks it up.
@@ -77,8 +77,9 @@ self.addEventListener("fetch", (event) => {
 		return;
 	}
 
-	// The theme and splash scripts run before every page: fresh online, cached for offline.
-	if (url.pathname === "/theme.js" || url.pathname === "/splash.js") {
+	// The theme and splash scripts run before every page, and the icons keep their names when
+	// the logo changes: fresh online, cached for offline.
+	if (url.pathname === "/theme.js" || url.pathname === "/splash.js" || url.pathname.startsWith("/icons/")) {
 		event.respondWith(
 			fetch(request)
 				.then((res) => {
@@ -94,7 +95,7 @@ self.addEventListener("fetch", (event) => {
 	}
 
 	// Built files have content hashes: cache first, they never change.
-	if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/icons/")) {
+	if (url.pathname.startsWith("/assets/")) {
 		event.respondWith(cacheFirst(request, ASSETS));
 		return;
 	}
