@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Play, Sparkles } from "lucide-react";
 import { useState } from "react";
+import { buttonClass } from "@/components/ui/Button";
 import { t } from "@/i18n";
 import {
 	heatmapQuery,
@@ -19,32 +20,29 @@ import { MoneyFlow } from "./MoneyFlow";
 import { Subscriptions } from "./Subscriptions";
 
 /**
- * The month's Wrapped as a poster: the one deep-blue card in the app, with the coin's dotted
- * rim as its mark, the month's personality, and four numbers from the story.
+ * The month's Wrapped, in plain words: what was spent, how often, the month's personality
+ * (what kind of month it was), and the way into the full story.
  */
 function WrappedTeaser({ month }: { month: string }) {
 	const { data } = useQuery(wrappedQuery(month));
 	if (!data)
 		return <div className="h-52 animate-pulse rounded-panel bg-surface-2" />;
 	const name = monthName(month, { month: "long" });
-	const money = (m: number) => formatMinor(m, data.currency);
-	const stats = [
-		{ label: t("Spent"), value: money(data.totalMinor) },
-		{ label: t("Expenses"), value: String(data.count) },
-		{ label: t("No-spend days"), value: String(data.noSpendDays) },
-		...(data.topMerchant
-			? [{ label: t("Top shop"), value: data.topMerchant.name }]
-			: []),
-	];
+	const facts = [
+		t(data.count === 1 ? "1 expense" : "{n} expenses", { n: data.count }),
+		t(data.noSpendDays === 1 ? "1 no-spend day" : "{n} no-spend days", {
+			n: data.noSpendDays,
+		}),
+	].join(" · ");
 	return (
 		<Link
 			to="/app/wrapped"
 			search={{ month }}
-			className="group relative block overflow-hidden rounded-panel bg-poster p-5 text-white shadow-lift"
+			className="group relative block overflow-hidden rounded-panel bg-accent-soft p-5 shadow-lift transition-transform hover:-translate-y-0.5"
 		>
 			<svg
 				viewBox="0 0 64 64"
-				className="pointer-events-none absolute -top-16 -right-16 size-56 text-white/15 transition-transform duration-700 group-hover:rotate-12"
+				className="pointer-events-none absolute -top-14 -right-14 size-48 text-accent/20 transition-transform duration-700 group-hover:rotate-12"
 				aria-hidden="true"
 			>
 				<circle
@@ -57,37 +55,41 @@ function WrappedTeaser({ month }: { month: string }) {
 					strokeDasharray="2 5"
 				/>
 			</svg>
-			<span className="relative flex items-center gap-1.5 text-[0.85rem] font-medium text-white/80">
+			<span className="relative flex items-center gap-1.5 text-[0.85rem] font-semibold text-accent">
 				<Sparkles className="size-4" aria-hidden="true" />
 				{data.inProgress
-					? t("Money Wrapped · {month} so far", { month: name })
-					: t("Money Wrapped · your {month}", { month: name })}
+					? t("Spent in {month} so far", { month: name })
+					: t("Spent in {month}", { month: name })}
 			</span>
-			<span className="relative mt-2 block text-[1.6rem] leading-tight font-bold tracking-[-0.02em]">
-				{t(data.personality.title)}
+			<span
+				data-money
+				className="num relative mt-1 block text-[2rem] leading-tight font-bold tracking-[-0.02em]"
+			>
+				{formatMinor(data.totalMinor, data.currency)}
 			</span>
-			<span className="relative mt-1 block max-w-[34ch] text-[0.92rem] leading-snug text-white/85">
-				{personalityLine(data)}
+			<span className="relative mt-0.5 block text-[0.92rem] text-ink-soft">
+				{facts}
 			</span>
-			<dl className="relative mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/20 pt-4">
-				{stats.map((x) => (
-					<div
-						key={x.label}
-						className="flex min-w-0 flex-col-reverse justify-end"
-					>
-						<dt className="mt-0.5 text-[0.75rem] text-white/85">{x.label}</dt>
-						<dd
-							data-money
-							className="num text-[1rem] leading-tight font-semibold break-words"
-						>
-							{x.value}
-						</dd>
-					</div>
-				))}
-			</dl>
-			<span className="relative mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[0.92rem] font-semibold text-poster transition-transform group-active:scale-[0.97]">
+			<span className="relative mt-4 block rounded-tile bg-surface p-3.5">
+				<span className="block text-[0.75rem] font-medium text-ink-soft">
+					{t("Your money personality")}
+				</span>
+				<span className="mt-0.5 block font-semibold">
+					{t(data.personality.title)}
+				</span>
+				<span className="block text-[0.88rem] leading-snug text-ink-soft">
+					{personalityLine(data)}
+				</span>
+			</span>
+			<span
+				className={buttonClass(
+					"coin",
+					"md",
+					"relative mt-4 transition-transform group-active:scale-[0.97]",
+				)}
+			>
 				<Play className="size-3.5 fill-current" aria-hidden="true" />
-				{t("Play the story")}
+				{t("Watch your month's story")}
 			</span>
 		</Link>
 	);

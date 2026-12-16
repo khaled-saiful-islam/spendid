@@ -109,7 +109,6 @@ export const msB: Record<string, string> = {
 	"Pick an icon": "Pilih ikon",
 	"Pick another day": "Pilih hari lain",
 	"Pick who you're inviting.": "Pilih siapa yang anda jemput.",
-	"Play the story": "Mainkan cerita",
 	"Point your camera, it captures by itself":
 		"Halakan kamera, ia tangkap sendiri",
 	Popular: "Popular",

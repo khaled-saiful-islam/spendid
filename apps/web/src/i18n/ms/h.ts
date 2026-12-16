@@ -202,12 +202,11 @@ export const msH: Record<string, string> = {
 		"Berapa banyak saya sudah belanja dalam kitaran ini?",
 
 	// Activity: the spending card
-	"No-spend days": "Hari tanpa belanja",
 
 	// Insights: the Wrapped poster
-	"Top shop": "Kedai utama",
-	"Money Wrapped · {month} so far": "Money Wrapped · {month} setakat ini",
-	"Money Wrapped · your {month}": "Money Wrapped · {month} anda",
+	"Spent in {month} so far": "Dibelanjakan pada {month} setakat ini",
+	"Your money personality": "Personaliti wang anda",
+	"Watch your month's story": "Tonton kisah bulan anda",
 
 	// Categories: spending by kind
 	"This month by kind": "Bulan ini mengikut jenis",
