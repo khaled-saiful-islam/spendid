@@ -1,7 +1,11 @@
 import { formatMinor, type Transaction } from "@spendid/shared";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import {
+	keepPreviousData,
+	useInfiniteQuery,
+	useQuery,
+} from "@tanstack/react-query";
 import { ChevronDown, LoaderCircle, Plus, SearchX } from "lucide-react";
-import { AnimatePresence } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useDeferredValue, useState } from "react";
 import { buttonClass } from "@/components/ui/Button";
 import { t } from "@/i18n";
@@ -57,12 +61,19 @@ export function ExpensesView({
 	const { data: categories = [] } = useQuery(categoriesQuery);
 	const { data: summary } = useQuery(summaryQuery);
 	const categoryMap = useCategoryMap();
-	const query = useInfiniteQuery(
-		transactionsQuery({
+	const reduce = useReducedMotion();
+	// The last list stays up (dimmed) while the next one loads, instead of a blank skeleton.
+	const query = useInfiniteQuery({
+		...transactionsQuery({
 			q: q || undefined,
 			categoryId: categoryId || undefined,
 		}),
-	);
+		placeholderData: keepPreviousData,
+	});
+	// The category whose expenses are on screen; it moves once the new list has arrived, which
+	// swaps the list with a fade instead of a jump.
+	const [shown, setShown] = useState(categoryId);
+	if (!query.isPlaceholderData && shown !== categoryId) setShown(categoryId);
 	const items = query.data?.pages.flatMap((p) => p.items) ?? [];
 	const total = query.data?.pages[0]?.total ?? items.length;
 	const filtering = Boolean(q || categoryId);
@@ -81,44 +92,71 @@ export function ExpensesView({
 
 			{query.isPending ? (
 				<div className="h-64 animate-pulse rounded-panel bg-surface" />
-			) : items.length === 0 ? (
-				<Empty filtering={filtering} />
 			) : (
-				<div className="space-y-5">
-					{groupByDay(items).map((g) => (
-						<section key={g.day} aria-label={dayLabel(g.day)}>
-							<div className="sticky top-0 z-10 flex items-baseline justify-between bg-bg px-1 pt-1 pb-2">
-								<h2 className="text-[0.95rem] font-semibold">
-									{dayLabel(g.day)}
-								</h2>
-								<span
-									data-money
-									className="num text-[0.92rem] font-medium text-ink-soft"
-								>
-									{formatMinor(g.totalMinor, g.currency)}
-								</span>
+				<AnimatePresence mode="wait" initial={false}>
+					<motion.div
+						key={shown}
+						aria-busy={query.isPlaceholderData}
+						initial={reduce ? false : { opacity: 0, y: 14 }}
+						animate={{ opacity: query.isPlaceholderData ? 0.5 : 1, y: 0 }}
+						exit={
+							reduce
+								? { opacity: 0, transition: { duration: 0 } }
+								: { opacity: 0, y: -6, transition: { duration: 0.12 } }
+						}
+						transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+					>
+						{items.length === 0 ? (
+							<Empty filtering={filtering} />
+						) : (
+							<div className="space-y-5">
+								{groupByDay(items).map((g, i) => (
+									<motion.section
+										key={g.day}
+										aria-label={dayLabel(g.day)}
+										initial={reduce ? false : { opacity: 0, y: 10 }}
+										animate={{ opacity: 1, y: 0 }}
+										transition={{
+											delay: reduce ? 0 : Math.min(i, 6) * 0.05,
+											duration: 0.35,
+											ease: [0.16, 1, 0.3, 1],
+										}}
+									>
+										<div className="sticky top-0 z-10 flex items-baseline justify-between bg-bg px-1 pt-1 pb-2">
+											<h2 className="text-[0.95rem] font-semibold">
+												{dayLabel(g.day)}
+											</h2>
+											<span
+												data-money
+												className="num text-[0.92rem] font-medium text-ink-soft"
+											>
+												{formatMinor(g.totalMinor, g.currency)}
+											</span>
+										</div>
+										<ul className="divide-y divide-line overflow-hidden rounded-panel bg-surface shadow-lift">
+											<AnimatePresence initial={false}>
+												{g.items.map((tx) => (
+													<TransactionRow
+														key={tx.id}
+														t={tx}
+														category={categoryMap.get(tx.categoryId)}
+													/>
+												))}
+											</AnimatePresence>
+										</ul>
+									</motion.section>
+								))}
+								<MoreFooter
+									shown={items.length}
+									total={total}
+									hasNextPage={query.hasNextPage}
+									loading={query.isFetchingNextPage}
+									onMore={() => void query.fetchNextPage()}
+								/>
 							</div>
-							<ul className="divide-y divide-line overflow-hidden rounded-panel bg-surface shadow-lift">
-								<AnimatePresence initial={false}>
-									{g.items.map((tx) => (
-										<TransactionRow
-											key={tx.id}
-											t={tx}
-											category={categoryMap.get(tx.categoryId)}
-										/>
-									))}
-								</AnimatePresence>
-							</ul>
-						</section>
-					))}
-					<MoreFooter
-						shown={items.length}
-						total={total}
-						hasNextPage={query.hasNextPage}
-						loading={query.isFetchingNextPage}
-						onMore={() => void query.fetchNextPage()}
-					/>
-				</div>
+						)}
+					</motion.div>
+				</AnimatePresence>
 			)}
 		</div>
 	);
