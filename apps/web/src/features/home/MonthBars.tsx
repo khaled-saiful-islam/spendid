@@ -1,23 +1,27 @@
 import { addDays, formatMinor, type Summary } from "@spendid/shared";
 import { motion, useReducedMotion } from "motion/react";
-import { type KeyboardEvent, type PointerEvent, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
 import { t } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { shortDay } from "@/lib/period-words";
 import { formatDay } from "@/lib/time";
 import { useWidth } from "@/lib/use-width";
+import { DayExpensesSheet } from "../insights/DayExpenses";
 import { periodPace } from "./flow";
 
 const BARS_H = 72;
 /** Matches the bars' `gap-[2px]`, so the line's points sit on each bar's centre. */
 const GAP = 2;
+/** A second tap on the same day within this long opens that day's expenses. */
+const DOUBLE_TAP_MS = 350;
 
 /**
  * Every day of the period as a bar against its fair share (the dashed line: the period's
  * money spread evenly over its days). Green under it, red over it, grey for nothing spent,
  * stubs for days to come, today ringed. The share is fixed for the period, so a day keeps its
  * colour; today's own amount is the big number above. The line is the average a day so far:
- * under the dashed line, the period is on track. Tap a bar, or drag, to read that day.
+ * under the dashed line, the period is on track. Tap a bar, or drag, to read that day;
+ * double-tap it (or press Enter) to see that day's expenses.
  */
 export function MonthBars({ summary }: { summary: Summary }) {
 	const reduce = useReducedMotion();
@@ -28,6 +32,8 @@ export function MonthBars({ summary }: { summary: Summary }) {
 	const top = Math.max(share * 1.6, ...dailyMinor, 1);
 	const todayN = dailyMinor.length;
 	const [picked, setPicked] = useState(todayN - 1);
+	const [openDay, setOpenDay] = useState<string | null>(null);
+	const lastTap = useRef<{ day: number; at: number } | null>(null);
 
 	// The average a day up to each day. Same scale as the bars and the dashed line, so the
 	// three read against each other (an average never tops the biggest day, so it fits).
@@ -51,7 +57,15 @@ export function MonthBars({ summary }: { summary: Summary }) {
 			? t("Today")
 			: formatDay(dayOf(i), { day: "numeric", month: "short" });
 
-	const pick = (i: number) => setPicked(Math.min(Math.max(i, 0), todayN - 1));
+	const clampDay = (i: number) => Math.min(Math.max(i, 0), todayN - 1);
+	const pick = (i: number) => setPicked(clampDay(i));
+	const dayAt = (e: PointerEvent<HTMLDivElement>) =>
+		clampDay(
+			Math.floor(
+				(e.clientX - e.currentTarget.getBoundingClientRect().left) /
+					(col + GAP),
+			),
+		);
 	const readout =
 		picked >= 0
 			? t("{date}: {spent} spent, averaging {average} a day", {
@@ -64,12 +78,33 @@ export function MonthBars({ summary }: { summary: Summary }) {
 	/** Tap or drag across the bars to move through the days so far. */
 	function scrub(e: PointerEvent<HTMLDivElement>) {
 		if (e.pointerType === "mouse" && e.buttons !== 1) return;
-		const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
-		pick(Math.floor(x / (col + GAP)));
+		setPicked(dayAt(e));
 	}
 
-	/** The arrow keys move a day at a time; Home and End jump to the first day and today. */
+	/**
+	 * A tap picks a day; a second tap on the same day soon after opens its expenses. Timed by
+	 * hand rather than with dblclick, which phones don't fire reliably.
+	 */
+	function tap(e: PointerEvent<HTMLDivElement>) {
+		if (todayN === 0 || !e.isPrimary || e.button !== 0) return;
+		const day = dayAt(e);
+		setPicked(day);
+		const prev = lastTap.current;
+		const again = prev?.day === day && e.timeStamp - prev.at < DOUBLE_TAP_MS;
+		lastTap.current = again ? null : { day, at: e.timeStamp };
+		if (again) setOpenDay(dayOf(day));
+	}
+
+	/**
+	 * The arrow keys move a day at a time; Home and End jump to the first day and today; Enter
+	 * opens the picked day's expenses.
+	 */
 	function step(e: KeyboardEvent<HTMLDivElement>) {
+		if (e.key === "Enter" && picked >= 0) {
+			e.preventDefault();
+			setOpenDay(dayOf(picked));
+			return;
+		}
 		const to: Record<string, number> = {
 			ArrowLeft: picked - 1,
 			ArrowDown: picked - 1,
@@ -106,9 +141,10 @@ export function MonthBars({ summary }: { summary: Summary }) {
 				aria-valuemax={Math.max(1, todayN)}
 				aria-valuenow={picked + 1}
 				aria-valuetext={readout}
-				className="relative mt-3 cursor-pointer touch-pan-y rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
+				aria-keyshortcuts="Enter"
+				className="relative mt-3 cursor-pointer touch-pan-y rounded-sm outline-none select-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
 				style={{ height: BARS_H }}
-				onPointerDown={scrub}
+				onPointerDown={tap}
 				onPointerMove={scrub}
 				onKeyDown={step}
 			>
@@ -230,6 +266,11 @@ export function MonthBars({ summary }: { summary: Summary }) {
 					{t("Daily average")}
 				</span>
 			</p>
+			<DayExpensesSheet
+				day={openDay}
+				currency={homeCurrency}
+				onClose={() => setOpenDay(null)}
+			/>
 		</figure>
 	);
 }

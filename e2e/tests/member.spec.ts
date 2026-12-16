@@ -337,6 +337,25 @@ test("Home's month chart reads any day so far, by arrow keys or a tap", async ({
 	if (!box) throw new Error("the chart has no size");
 	await page.mouse.click(box.x + 3, box.y + box.height / 2);
 	await expect(chart).toHaveAttribute("aria-valuenow", "1");
+	await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("Home's month chart opens a day's expenses on a double tap, or Enter", async ({ page }) => {
+	await page.goto("/app");
+	const chart = page.getByRole("slider", { name: "Spending day by day" });
+	const box = await chart.boundingBox();
+	if (!box) throw new Error("the chart has no size");
+	await page.mouse.dblclick(box.x + 3, box.y + box.height / 2);
+	const sheet = page.getByRole("dialog");
+	await expect(sheet).toBeVisible();
+	await expect(chart).toHaveAttribute("aria-valuenow", "1");
+	await page.keyboard.press("Escape");
+	await expect(sheet).toBeHidden();
+	await chart.focus();
+	await page.keyboard.press("End");
+	await page.keyboard.press("Enter");
+	await expect(sheet.getByRole("heading")).toBeVisible();
+	await expect(sheet).toContainText(/expenses?$|No spending on this day\./m);
 });
 
 test("insights: tap a day for its expenses, tap a category for its list", async ({ page }) => {
