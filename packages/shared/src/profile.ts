@@ -1,8 +1,6 @@
 import { z } from "zod";
 
 export const BUDGET_METHODS = [
-	"envelope",
-	"zero_based",
 	"fifty_thirty_twenty",
 	"pay_yourself_first",
 ] as const;

@@ -72,32 +72,6 @@ export const METHODS: MethodOption[] = [
 		],
 	},
 	{
-		id: "envelope",
-		title: t("Envelopes"),
-		body: t(
-			"Set an amount for each category. When an envelope is empty, that spending waits.",
-		),
-		bars: [
-			{ share: 30, color: "bg-(--tint-orange)", label: t("Food") },
-			{ share: 25, color: "bg-(--tint-sky)", label: t("Transport") },
-			{ share: 25, color: "bg-(--tint-pink)", label: t("Shopping") },
-			{ share: 20, color: "bg-(--tint-slate)", label: t("Other") },
-		],
-	},
-	{
-		id: "zero_based",
-		title: t("Every bit has a job"),
-		body: t(
-			"Plan where all of your income goes before the month starts, down to zero left over.",
-		),
-		bars: [
-			{ share: 35, color: "bg-(--tint-amber)", label: t("Bills") },
-			{ share: 20, color: "bg-(--tint-orange)", label: t("Food") },
-			{ share: 15, color: "bg-(--tint-sky)", label: t("Travel") },
-			{ share: 30, color: "bg-(--tint-teal)", label: t("Goals") },
-		],
-	},
-	{
 		id: "pay_yourself_first",
 		title: t("Pay yourself first"),
 		body: t(

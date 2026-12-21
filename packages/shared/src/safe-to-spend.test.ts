@@ -90,11 +90,11 @@ describe("reservedSavings", () => {
 		).toBe(150_000);
 	});
 
-	it("reserves only goal amounts for other styles", () => {
+	it("reserves only goal amounts without a plan", () => {
 		expect(
 			reservedSavings({
 				incomeMinor: 500_000,
-				method: "envelope",
+				method: null,
 				goalsMonthlyMinor: 30_000,
 			}),
 		).toBe(30_000);

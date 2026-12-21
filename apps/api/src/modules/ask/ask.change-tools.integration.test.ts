@@ -326,12 +326,15 @@ describe.skipIf(!url)("ask change tools (real database)", () => {
 		const { call, actions } = run(maya);
 		await call("propose_plan_change", {
 			monthlyIncome: 7000,
-			style: "envelopes",
+			style: "50/30/20",
 		});
 		expect(actions[0]).toMatchObject({
 			kind: "plan",
 			before: { incomeMinor: 600_000 },
-			input: { monthlyIncomeMinor: 700_000, budgetMethod: "envelope" },
+			input: {
+				monthlyIncomeMinor: 700_000,
+				budgetMethod: "fifty_thirty_twenty",
+			},
 		});
 		await call("propose_budget", { category: "food", remove: true });
 		expect(actions[1]).toMatchObject({ kind: "budget", limitMinor: null });

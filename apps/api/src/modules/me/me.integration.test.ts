@@ -49,9 +49,9 @@ describe.skipIf(!url)("profile (real database)", () => {
 		const later = await me.saveProfile(fresh, {
 			...base,
 			homeCurrency: "MYR",
-			budgetMethod: "envelope",
+			budgetMethod: "pay_yourself_first",
 		});
-		expect(later.profile.budgetMethod).toBe("envelope");
+		expect(later.profile.budgetMethod).toBe("pay_yourself_first");
 	});
 
 	it("keeps the home currency once spending exists, so totals never mix currencies", async () => {

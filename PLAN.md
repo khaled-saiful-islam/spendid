@@ -45,7 +45,7 @@ Dev: `make up` → web http://localhost:8600 · API http://localhost:8601 · Mai
 - Categories (seeded, gradients + icons), transactions (manual add / edit / delete / undo), list with filters.
 - Money math in `packages/shared` (minor units, FX conversion) with unit tests.
 - FX rates daily job; travel currency entry.
-- **Safe-to-spend orb** on home; budgets (envelope / zero-based / 50-30-20); savings goals.
+- **Safe-to-spend orb** on home; budgets (50-30-20 / pay yourself first); savings goals.
 - **Test**: add expenses in two currencies, watch the orb change, set a budget, create a goal.
 - Formula (`packages/shared/src/safe-to-spend.ts`): (income − savings kept aside − spent before today) ÷ days left, minus today's spending. 50/30/20 keeps max(20% of income, what goals need) aside.
 - Exchange rates: ECB via Frankfurter, refreshed by the worker every 6 hours (29 currencies; others must be logged in the home currency).

@@ -1,6 +1,5 @@
 import {
 	addDays,
-	type BudgetLine,
 	type Category,
 	formatMinor,
 	type Summary,
@@ -19,9 +18,6 @@ import {
 	planVerdict,
 	type Verdict,
 } from "./plan-buckets";
-
-/** Lines shown on the card; the sections below hold the rest. */
-const SHOWN = 4;
 
 function verdictLine(
 	v: Verdict,
@@ -72,22 +68,18 @@ function verdictLine(
 export function PlanHero({
 	summary,
 	categoryMap,
-	categories,
-	budgets,
 	methodTitle,
 	onChangePlan,
 }: {
 	summary: Summary;
 	categoryMap: Map<string, Category>;
-	categories: Category[];
-	budgets: BudgetLine[];
 	methodTitle: string;
 	/** Opens the "Your plan" sheet. */
 	onChangePlan: () => void;
 }) {
 	const cur = summary.homeCurrency;
 	const money = (m: number) => formatMinor(m, cur);
-	const buckets = planBuckets(summary, categoryMap, categories, budgets);
+	const buckets = planBuckets(summary, categoryMap);
 	const pace = periodPace(summary)?.pace;
 	const runsOutOn =
 		pace?.runsOutOn != null
@@ -105,7 +97,6 @@ export function PlanHero({
 		period.kind === "cycle"
 			? cycleDates(period.start, period.end, appToday())
 			: formatDay(period.start, { month: "long", year: "numeric" });
-	const hidden = buckets.length - SHOWN;
 
 	return (
 		<section
@@ -133,45 +124,29 @@ export function PlanHero({
 				</button>
 			</div>
 
-			{buckets.length === 0 ? (
-				<p className="mt-4 text-[0.95rem] text-ink-soft">
-					{t("Set a limit on a category below to see your plan here.")}
+			<>
+				<p
+					data-money
+					className="mt-3 flex items-start gap-2 text-[0.92rem] leading-snug font-medium"
+				>
+					<span
+						aria-hidden="true"
+						className={cn("mt-1.5 size-2 shrink-0 rounded-full", verdict.dot)}
+					/>
+					{verdict.text}
 				</p>
-			) : (
-				<>
-					<p
-						data-money
-						className="mt-3 flex items-start gap-2 text-[0.92rem] leading-snug font-medium"
-					>
-						<span
-							aria-hidden="true"
-							className={cn("mt-1.5 size-2 shrink-0 rounded-full", verdict.dot)}
+				<ul className="mt-4 space-y-4 border-t border-line pt-4">
+					{buckets.map((b, i) => (
+						<BucketRow
+							key={b.key}
+							bucket={b}
+							index={i}
+							elapsed={elapsed}
+							money={money}
 						/>
-						{verdict.text}
-					</p>
-					<ul className="mt-4 space-y-4 border-t border-line pt-4">
-						{buckets.slice(0, SHOWN).map((b, i) => (
-							<BucketRow
-								key={b.key}
-								bucket={b}
-								index={i}
-								elapsed={elapsed}
-								money={money}
-							/>
-						))}
-					</ul>
-					{hidden > 0 && (
-						<p className="mt-3 text-[0.85rem] text-ink-soft">
-							{t(
-								hidden === 1
-									? "1 more line in the sections below."
-									: "{n} more lines in the sections below.",
-								{ n: hidden },
-							)}
-						</p>
-					)}
-				</>
-			)}
+					))}
+				</ul>
+			</>
 		</section>
 	);
 }

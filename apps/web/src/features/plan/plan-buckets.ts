@@ -1,4 +1,4 @@
-import type { BudgetLine, Category, Summary } from "@spendid/shared";
+import type { Category, Summary } from "@spendid/shared";
 import { t } from "@/i18n";
 
 /** One line of the plan: money planned for something, and how much of it is used. */
@@ -65,41 +65,6 @@ function fiftyThirtyTwenty(
 	];
 }
 
-function byLimits(
-	summary: Summary,
-	categories: Category[],
-	budgets: BudgetLine[],
-): Bucket[] {
-	const spent = new Map(
-		summary.byCategory.map((c) => [c.categoryId, c.spentMinor]),
-	);
-	const lines: Bucket[] = budgets
-		.map((b) => {
-			const c = categories.find((x) => x.id === b.categoryId);
-			return {
-				key: b.categoryId,
-				label: c?.name ?? t("Category"),
-				plannedMinor: b.monthlyLimitMinor,
-				usedMinor: spent.get(b.categoryId) ?? 0,
-				color: `var(--tint-${c?.tint ?? "slate"}, var(--tint-slate))`,
-			};
-		})
-		.sort((a, b) => b.plannedMinor - a.plannedMinor);
-	return summary.reservedMinor > 0
-		? [
-				...lines,
-				{
-					key: "save",
-					label: t("Savings"),
-					plannedMinor: summary.reservedMinor,
-					usedMinor: summary.reservedMinor,
-					color: "var(--accent)",
-					locked: true,
-				},
-			]
-		: lines;
-}
-
 /**
  * Pay yourself first: what's left after transfers and bills still due is "To spend" (the
  * same "left" Home shows); transfers are one line.
@@ -137,13 +102,11 @@ function payYourselfFirst(summary: Summary): Bucket[] {
 export function planBuckets(
 	summary: Summary,
 	categoryMap: Map<string, Category>,
-	categories: Category[],
-	budgets: BudgetLine[],
 ): Bucket[] {
 	if (summary.method === "fifty_thirty_twenty")
 		return fiftyThirtyTwenty(summary, categoryMap);
 	if (summary.method === "pay_yourself_first") return payYourselfFirst(summary);
-	return byLimits(summary, categories, budgets);
+	return [];
 }
 
 export type Verdict =

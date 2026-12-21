@@ -99,7 +99,7 @@ describe("/api/me", () => {
 				locale: "en",
 				timeZone: "UTC",
 				monthlyIncomeMinor: null,
-				budgetMethod: "envelope",
+				budgetMethod: "fifty_thirty_twenty",
 			},
 		});
 		expect(res.statusCode).toBe(400);

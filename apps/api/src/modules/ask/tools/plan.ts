@@ -18,10 +18,6 @@ import {
 const STYLE_WORDS: Record<string, (typeof BUDGET_METHODS)[number]> = {
 	"50/30/20": "fifty_thirty_twenty",
 	"fifty-thirty-twenty": "fifty_thirty_twenty",
-	envelope: "envelope",
-	envelopes: "envelope",
-	"zero-based": "zero_based",
-	zero: "zero_based",
 	"pay yourself first": "pay_yourself_first",
 	"pay-yourself-first": "pay_yourself_first",
 	"transfers first": "pay_yourself_first",
@@ -77,7 +73,7 @@ export function planTools(deps: ToolDeps, ctx: AskContext, side: SideChannel) {
 		},
 		{
 			name: "propose_plan_change",
-			description: `Change the person's take-home income ("my salary is now 6000"; on a cycle, this cycle's salary) or budget style ("switch to envelopes"): 50/30/20, envelope, zero-based or pay yourself first (salary minus monthly transfers is what's left to spend). Amount in ${cur}. Safe-to-spend is worked out from these.`,
+			description: `Change the person's take-home income ("my salary is now 6000"; on a cycle, this cycle's salary) or budget style ("switch to 50/30/20"): 50/30/20 or pay yourself first (salary minus monthly transfers is what's left to spend). Amount in ${cur}. Safe-to-spend is worked out from these.`,
 			schema: z.object({
 				monthlyIncome: z.number().min(0).nullish(),
 				style: WordSchema(Object.keys(STYLE_WORDS)).nullish(),

@@ -35,8 +35,6 @@ export const msF: Record<string, string> = {
 		"{name} mendahului bulan: {used}% digunakan, {gone}% bulan sudah berlalu.",
 	"Day {day} of {days}: everything is on pace. Nicely done.":
 		"Hari {day} daripada {days}: semuanya mengikut kadar. Syabas.",
-	"Set a limit on a category below to see your plan here.":
-		"Tetapkan had pada kategori di bawah untuk melihat rancangan anda di sini.",
 	"{amount} over": "{amount} terlebih",
 	"{amount} left": "baki {amount}",
 	"Where an even pace would be today": "Kedudukan kadar sekata hari ini",

@@ -169,6 +169,13 @@
       "when": 1796178846947,
       "tag": "0023_certain_forgotten_one",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797833781190,
+      "tag": "0024_retire_two_plans",
+      "breakpoints": true
     }
   ]
 }

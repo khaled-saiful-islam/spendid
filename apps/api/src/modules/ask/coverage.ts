@@ -408,8 +408,14 @@ export function answerCategoryProblems(input: {
 	];
 }
 
-/** Each plan's name in English and Malay, as the app shows it. */
-const PLAN_NAMES: Record<BudgetMethod, { label: string; re: RegExp }> = {
+/** Plans Spendid used to offer: no one is on them now, so naming one is always wrong. */
+type RetiredPlan = "envelope" | "zero_based";
+
+/** Each plan's name in English and Malay, as the app shows (or showed) it. */
+const PLAN_NAMES: Record<
+	BudgetMethod | RetiredPlan,
+	{ label: string; re: RegExp }
+> = {
 	fifty_thirty_twenty: { label: "50/30/20", re: /50\s*\/\s*30\s*\/\s*20/ },
 	envelope: { label: "envelopes", re: /\benvelopes?\b|\bsampul\b/i },
 	zero_based: {
@@ -427,7 +433,7 @@ const ADVICE =
 	/\b(should|recommend|suggest|best|better|options?|alternatives?|compare|versus|vs|switch|change|patut|cadang|sesuai|pilihan|banding|tukar)\b/i;
 
 const plansIn = (text: string) =>
-	(Object.keys(PLAN_NAMES) as BudgetMethod[]).filter((m) =>
+	(Object.keys(PLAN_NAMES) as (BudgetMethod | RetiredPlan)[]).filter((m) =>
 		PLAN_NAMES[m].re.test(text),
 	);
 

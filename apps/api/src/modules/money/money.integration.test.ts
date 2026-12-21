@@ -315,7 +315,7 @@ describe.skipIf(!url)("money API (real database)", () => {
 		const me = await createPerson(db, { incomeMinor: 400_000 });
 		await db
 			.update(profile)
-			.set({ budgetMethod: "envelope" })
+			.set({ budgetMethod: null })
 			.where(eq(profile.userId, me));
 		await call(me, "PUT", "/transfers", [{ name: "Mum", amountMinor: 30_000 }]);
 		const s = (await call<Summary>(me, "GET", "/summary")).body.data;

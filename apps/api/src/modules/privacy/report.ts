@@ -43,8 +43,6 @@ const capital = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
 const METHOD_LABEL: Record<string, string> = {
 	fifty_thirty_twenty: "50 / 30 / 20",
-	envelope: "Envelopes",
-	zero_based: "Every ringgit a job (zero-based)",
 	pay_yourself_first: "Pay yourself first",
 };
 

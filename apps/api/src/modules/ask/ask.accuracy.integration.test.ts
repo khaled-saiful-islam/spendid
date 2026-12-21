@@ -402,10 +402,10 @@ describe.skipIf(!url)("ask accuracy (real database)", () => {
 		// Another plan says plainly there are no transfers, so none get made up.
 		await db
 			.update(profile)
-			.set({ budgetMethod: "envelope" })
+			.set({ budgetMethod: "fifty_thirty_twenty" })
 			.where(eq(profile.userId, payer));
 		const other = JSON.parse(await tool.invoke({}));
-		expect(other.budgetStyle).toBe("envelopes");
+		expect(other.budgetStyle).toBe("50/30/20");
 		expect(other.monthlyTransfers).toMatch(/^none/);
 		expect(other.monthlyTransfersOutFirst).toBeUndefined();
 	});
@@ -414,7 +414,7 @@ describe.skipIf(!url)("ask accuracy (real database)", () => {
 		const who = await createPerson(db);
 		await db
 			.update(profile)
-			.set({ period: "cycle", budgetMethod: "envelope" })
+			.set({ period: "cycle", budgetMethod: null })
 			.where(eq(profile.userId, who));
 		await db.insert(payCycle).values({
 			userId: who,

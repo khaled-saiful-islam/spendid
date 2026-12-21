@@ -72,8 +72,6 @@ export function PlanPage() {
 				<PlanHero
 					summary={summary}
 					categoryMap={categoryMap}
-					categories={categories}
-					budgets={budgets}
 					methodTitle={method?.title ?? t("Budget")}
 					onChangePlan={plan.open}
 				/>
@@ -88,24 +86,23 @@ export function PlanPage() {
 					/>
 				)}
 
-			{summary.incomeMinor !== null &&
-				(summary.method === "envelope" || summary.method === "zero_based") && (
-					<section aria-labelledby="limits-heading" className="space-y-3">
-						<SectionHeader
-							id="limits-heading"
-							title={t("Limits by category")}
-							sub={t("Tap an amount to change it")}
+			{/* Limits outlived the envelope plans: whoever has one can still see and change it. */}
+			{budgets.length > 0 && (
+				<section aria-labelledby="limits-heading" className="space-y-3">
+					<SectionHeader
+						id="limits-heading"
+						title={t("Limits by category")}
+						sub={t("Tap an amount to change it")}
+					/>
+					<div className="rounded-panel bg-surface p-3 shadow-lift sm:p-4">
+						<CategoryBudgets
+							summary={summary}
+							categories={categories}
+							budgets={budgets}
 						/>
-						<div className="rounded-panel bg-surface p-3 shadow-lift sm:p-4">
-							<CategoryBudgets
-								summary={summary}
-								categories={categories}
-								budgets={budgets}
-								zeroBased={summary.method === "zero_based"}
-							/>
-						</div>
-					</section>
-				)}
+					</div>
+				</section>
+			)}
 
 			<GoalsSection
 				goals={goals}

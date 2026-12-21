@@ -70,7 +70,7 @@ describe.skipIf(!url)("plan setup API (real database)", () => {
 		startsOn: string,
 		endsOn: string,
 		incomeMinor = 450_000,
-		method: string | null = "envelope",
+		method: string | null = null,
 	) => ({ period: "cycle", cycle: { startsOn, endsOn }, incomeMinor, method });
 	const rows = async (userId: string) =>
 		(
@@ -129,7 +129,7 @@ describe.skipIf(!url)("plan setup API (real database)", () => {
 			period: "month",
 			cycle: null,
 			incomeMinor: 600_000,
-			method: "envelope",
+			method: null,
 			today,
 		});
 	});

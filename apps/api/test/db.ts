@@ -33,7 +33,7 @@ export async function createPerson(
 		timeZone: "Asia/Kuala_Lumpur",
 		monthlyIncomeMinor:
 			opts.incomeMinor === undefined ? 600_000 : opts.incomeMinor,
-		budgetMethod: "envelope",
+		budgetMethod: null,
 		onboardedAt: new Date(),
 	});
 	return id;

@@ -102,8 +102,6 @@ export const msD: Record<string, string> = {
 	"You left {name}.": "Anda telah keluar daripada {name}.",
 	"You put {amount} into your goals.":
 		"Anda masukkan {amount} ke dalam matlamat anda.",
-	"You've planned {amount} more than you earn.":
-		"Anda merancang {amount} lebih daripada pendapatan anda.",
 	"Your {month}": "{month} anda",
 	"Your {month} summary card": "Kad ringkasan {month} anda",
 	"Your {month}, wrapped": "Imbasan {month} anda",
@@ -132,7 +130,6 @@ export const msD: Record<string, string> = {
 	"{amount} more than {month}.": "{amount} lebih daripada {month}.",
 	"{amount} not spent thanks to waiting":
 		"{amount} tidak dibelanjakan kerana menunggu",
-	"{amount} still needs a job.": "{amount} masih belum diberi tugas.",
 	"{amount} still needs someone.": "{amount} masih belum ada pemilik.",
 	"{amount}, {n} expenses": "{amount}, {n} perbelanjaan",
 	"{amount}, {pct}% of the month": "{amount}, {pct}% daripada bulan ini",
@@ -344,18 +341,12 @@ export const msD: Record<string, string> = {
 	// Onboarding methods and money setup
 	"Home currency": "Mata wang utama",
 	"Monthly income": "Pendapatan bulanan",
-	Envelopes: "Sampul",
-	"Every bit has a job": "Setiap ringgit ada tugasnya",
 	Food: "Makanan",
 	"Half for needs, some for fun, the rest saved. Simple and a great place to start.":
 		"Separuh untuk keperluan, sedikit untuk hiburan, selebihnya disimpan. Mudah dan permulaan yang baik.",
 	"Needs 50%": "Keperluan 50%",
 	"Wants 30%": "Kehendak 30%",
 	"Savings 20%": "Simpanan 20%",
-	"Plan where all of your income goes before the month starts, down to zero left over.":
-		"Rancang ke mana semua pendapatan anda pergi sebelum bulan bermula, sehingga tiada baki.",
-	"Set an amount for each category. When an envelope is empty, that spending waits.":
-		"Tetapkan jumlah untuk setiap kategori. Apabila sampul kosong, perbelanjaan itu perlu menunggu.",
 
 	// Auth errors
 	"Something went wrong. Try again.": "Ada masalah. Cuba lagi.",

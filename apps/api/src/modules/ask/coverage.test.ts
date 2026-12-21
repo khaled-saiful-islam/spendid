@@ -325,7 +325,7 @@ describe("planNameProblems", () => {
 			check(
 				"What budget style am I using?",
 				"You use envelopes.",
-				"zero_based",
+				"pay_yourself_first",
 			),
 		).toHaveLength(1);
 		expect(check("What's my plan?", "You're on 50/30/20.", null)).toHaveLength(

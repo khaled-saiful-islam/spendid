@@ -11,8 +11,6 @@ import {
 import { user } from "./auth";
 
 export const budgetMethod = pgEnum("budget_method", [
-	"envelope",
-	"zero_based",
 	"fifty_thirty_twenty",
 	"pay_yourself_first",
 ]);

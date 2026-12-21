@@ -106,7 +106,7 @@ export const transaction = pgTable(
 	],
 );
 
-/** Monthly limit per category (envelope / zero-based styles). */
+/** Monthly limit per category, set on Categories; drives the 80% / 100% alerts. */
 export const budget = pgTable(
 	"budget",
 	{

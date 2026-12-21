@@ -34,4 +34,17 @@ describe("ProfileInputSchema", () => {
 				.success,
 		).toBe(false);
 	});
+
+	it("offers only 50/30/20 and pay yourself first", () => {
+		for (const gone of ["envelope", "zero_based"])
+			expect(
+				ProfileInputSchema.safeParse({ ...valid, budgetMethod: gone }).success,
+			).toBe(false);
+		expect(
+			ProfileInputSchema.safeParse({
+				...valid,
+				budgetMethod: "pay_yourself_first",
+			}).success,
+		).toBe(true);
+	});
 });

@@ -135,9 +135,6 @@ export const msH: Record<string, string> = {
 	Flower: "Bunga",
 
 	// Plan hero
-	"1 more line in the sections below.": "1 lagi baris dalam bahagian di bawah.",
-	"{n} more lines in the sections below.":
-		"{n} lagi baris dalam bahagian di bawah.",
 	"Set aside first": "Diketepikan dahulu",
 	"Income after transfers": "Pendapatan selepas pindahan",
 	"{used} of {planned}": "{used} daripada {planned}",

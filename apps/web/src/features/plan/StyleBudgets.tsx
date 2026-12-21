@@ -42,15 +42,13 @@ interface CategoryBudgetsProps {
 	summary: Summary;
 	categories: Category[];
 	budgets: BudgetLine[];
-	zeroBased: boolean;
 }
 
-/** Envelope and zero-based styles: a limit per category, set inline. */
+/** A monthly limit per category, set inline; limits drive the 80% / 100% alerts. */
 export function CategoryBudgets({
 	summary,
 	categories,
 	budgets,
-	zeroBased,
 }: CategoryBudgetsProps) {
 	const queryClient = useQueryClient();
 	const [editing, setEditing] = useState<string | null>(null);
@@ -64,10 +62,6 @@ export function CategoryBudgets({
 	const spentOf = new Map(
 		summary.byCategory.map((c) => [c.categoryId, c.spentMinor]),
 	);
-	const assigned =
-		budgets.reduce((s, b) => s + b.monthlyLimitMinor, 0) +
-		summary.reservedMinor;
-	const unassigned = (summary.incomeMinor ?? 0) - assigned;
 
 	async function save(categoryId: string) {
 		const n = parseAmount(value);
@@ -86,29 +80,6 @@ export function CategoryBudgets({
 
 	return (
 		<div className="space-y-3">
-			{zeroBased && summary.incomeMinor !== null && (
-				<p
-					data-money
-					className={cn(
-						"rounded-tile px-3.5 py-2.5 text-[0.92rem] font-medium",
-						unassigned === 0
-							? "bg-safe/12 text-safe"
-							: unassigned > 0
-								? "bg-warn/14 text-warn"
-								: "bg-over/12 text-over",
-					)}
-				>
-					{unassigned === 0
-						? t("Every bit of income has a job. Nicely done.")
-						: unassigned > 0
-							? t("{amount} still needs a job.", {
-									amount: formatMinor(unassigned, cur),
-								})
-							: t("You've planned {amount} more than you earn.", {
-									amount: formatMinor(-unassigned, cur),
-								})}
-				</p>
-			)}
 			<ul className="divide-y divide-line">
 				{categories.map((c) => {
 					const limit = limitOf.get(c.id);

@@ -214,8 +214,20 @@ describe("PlanSetupInputSchema", () => {
 				period: "month",
 				cycle: null,
 				incomeMinor: 450_000,
-				method: "envelope",
+				method: "fifty_thirty_twenty",
 			}).period,
 		).toBe("month");
+	});
+
+	it("refuses the retired styles", () => {
+		for (const method of ["envelope", "zero_based"])
+			expect(
+				PlanSetupInputSchema.safeParse({
+					period: "month",
+					cycle: null,
+					incomeMinor: 450_000,
+					method,
+				}).success,
+			).toBe(false);
 	});
 });

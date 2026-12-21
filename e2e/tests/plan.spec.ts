@@ -9,7 +9,7 @@ import { expectNoSeriousIssues } from "./support/axe";
 
 test.use({ storageState: stateFile("maya") });
 
-type Method = "envelope" | "zero_based" | "fifty_thirty_twenty" | "pay_yourself_first";
+type Method = "fifty_thirty_twenty" | "pay_yourself_first";
 
 interface Profile {
 	homeCurrency: string;
@@ -257,17 +257,20 @@ test("another plan doesn't count transfers; switching back brings them", async (
 	await setTransfers(request, [{ name: "ASB", amountMinor: 20_000 }]);
 
 	await toPlanStep(page);
-	await planCard(page, "Envelopes").click();
+	await planCard(page, "50 / 30 / 20").click();
 	await expect(page.getByText("What goes out when salary lands?")).toHaveCount(0);
 	await page.getByRole("button", { name: "Show my safe-to-spend" }).click();
 	await expect(page.getByRole("button", { name: "Let's go" })).toBeVisible();
 	let s = await getSummary(request);
-	expect(s.method).toBe("envelope");
+	expect(s.method).toBe("fifty_thirty_twenty");
 	expect(s.transfers).toEqual([]);
-	expect(s.reservedMinor).toBe(await goalsMonthly(request));
+	// 50/30/20 keeps 20% of income aside, or what dated goals need if that's more.
+	expect(s.reservedMinor).toBe(
+		Math.max(Math.round((s.incomeMinor ?? 0) * 0.2), await goalsMonthly(request)),
+	);
 	expectSumsUp(s);
 	await page.goto("/app/plan");
-	await expect(page.getByRole("heading", { name: "Limits by category" })).toBeVisible();
+	await expect(page.getByRole("heading", { name: "50 / 30 / 20" })).toBeVisible();
 	await expect(page.getByRole("heading", { name: "Your transfers" })).toHaveCount(0);
 
 	await toPlanStep(page);
@@ -278,6 +281,14 @@ test("another plan doesn't count transfers; switching back brings them", async (
 	s = await getSummary(request);
 	expect(s.reservedMinor).toBe(20_000);
 	expectSumsUp(s);
+});
+
+test("only 50/30/20 and pay yourself first are offered", async ({ page }) => {
+	await toPlanStep(page);
+	await expect(planCard(page, "50 / 30 / 20")).toBeVisible();
+	await expect(planCard(page, "Pay yourself first")).toBeVisible();
+	await expect(planCard(page, "Envelopes")).toHaveCount(0);
+	await expect(planCard(page, "Every bit has a job")).toHaveCount(0);
 });
 
 test("in Bahasa Melayu the new plan and its words are translated", async ({ page, request }) => {

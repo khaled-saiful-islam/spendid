@@ -57,7 +57,7 @@ describe("periodElapsed", () => {
 
 describe("planBuckets (pay yourself first)", () => {
 	it("shows what's left after transfers and bills still due, then the transfers as one locked line", () => {
-		const lines = planBuckets(pyf, new Map(), [], []);
+		const lines = planBuckets(pyf, new Map());
 		expect(
 			lines.map((b) => [b.key, b.plannedMinor, b.usedMinor, b.locked ?? false]),
 		).toEqual([
@@ -70,10 +70,28 @@ describe("planBuckets (pay yourself first)", () => {
 		const lines = planBuckets(
 			{ ...pyf, transfers: [], reservedMinor: 0 },
 			new Map(),
-			[],
-			[],
 		);
 		expect(lines.map((b) => b.key)).toEqual(["spend"]);
+	});
+});
+
+describe("planBuckets (50/30/20 and no plan)", () => {
+	it("splits the income into needs, wants and savings", () => {
+		const lines = planBuckets(
+			{ ...pyf, method: "fifty_thirty_twenty" } as Summary,
+			new Map(),
+		);
+		expect(lines.map((b) => [b.key, b.plannedMinor])).toEqual([
+			["need", 250_000],
+			["want", 150_000],
+			["save", 100_000],
+		]);
+	});
+
+	it("has no lines without a plan", () => {
+		expect(planBuckets({ ...pyf, method: null } as Summary, new Map())).toEqual(
+			[],
+		);
 	});
 });
 

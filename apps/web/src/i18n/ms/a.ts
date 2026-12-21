@@ -145,8 +145,6 @@ export const msA: Record<string, string> = {
 	"Enter the total from the receipt.": "Masukkan jumlah daripada resit.",
 	"Enter your email and we'll send a link to choose a new one.":
 		"Masukkan e-mel anda dan kami akan hantar pautan untuk memilih yang baharu.",
-	"Every bit of income has a job. Nicely done.":
-		"Setiap ringgit pendapatan ada tugasnya. Bagus!",
 	"Every month": "Setiap bulan",
 	"Every week": "Setiap minggu",
 	"Every year": "Setiap tahun",

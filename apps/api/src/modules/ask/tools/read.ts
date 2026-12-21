@@ -17,8 +17,6 @@ import { spendingTools } from "./spending";
 /** The plan in the words people use, so answers never show an internal id. */
 const STYLE_NAME: Record<string, string> = {
 	fifty_thirty_twenty: "50/30/20",
-	envelope: "envelopes",
-	zero_based: "every bit has a job (zero-based)",
 	pay_yourself_first: "pay yourself first",
 };
 

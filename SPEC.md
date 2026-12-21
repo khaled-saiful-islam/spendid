@@ -50,7 +50,7 @@ Seeded admin: `admin` / `admin` (dev only; prod refuses insecure defaults).
 
 ### Plan
 - **SP-13 Safe to spend today** — `(income − bills − savings goals − spent) ÷ days left`, shown as a living orb.
-- **SP-14 Budgets** — envelope, zero-based or 50/30/20.
+- **SP-14 Budgets** — 50/30/20 or pay yourself first (or no plan). Monthly limits per category stay, with 80% / 100% alerts.
 - **SP-16 Savings goals** (no round-ups in v1).
 - ✨ **Impulse pause** (SP-19) — wishlist with a 48-hour cooldown and "hours of work" cost.
 
