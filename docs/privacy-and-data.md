@@ -13,21 +13,20 @@ Spendid holds people's money lives, so the rules here are strict and enforced in
 ## Download everything (Me → Your data)
 
 1. **Download my data** queues a job (`POST /api/me/export`).
-2. The API builds a zip, encrypts it with the receipt key, and keeps it for 24 hours.
+2. The API builds one PDF report (`apps/api/src/modules/privacy/report.ts`), encrypts it with the
+   receipt key, and keeps it for 24 hours.
 3. The page updates live (server-sent event `export`) and an email says it's ready.
 4. `GET /api/me/exports/:id/download` streams it to the signed-in owner only.
 
-The zip contains a `README.txt` plus:
+The report is made to be read: account and settings, spending, goals, limits, subscriptions, family,
+receipts and the rest, each in its own section. The raw data is attached inside the PDF (open the
+attachments panel in your PDF reader):
 
-| File | What |
+| Attached file | What |
 |---|---|
-| `account.json` | Account, settings, email choices |
-| `transactions.csv` / `.json` | Every expense (CSV opens in Excel, Numbers, Google Sheets) |
-| `categories.json`, `budgets.json`, `goals.json` | Plan data, goal deposits included |
-| Budget cycles | The dates and salary of each cycle, if you budget by your own dates |
-| `receipts.json` + `receipts/` | What was read from each receipt, and the photos |
-| `warranties.json`, `wishlist.json`, `check-ins.json` | Reminders, impulse-pause items, nightly check-ins |
-| `family.json` | Circle members, relation, and what each side shares |
+| `spendid-expenses-<date>.csv` | Every expense, for Excel, Numbers or Google Sheets |
+| `spendid-data-<date>.json` | Everything, with every field |
+| `receipt-<id>.<ext>` | Each receipt photo, one file per photo |
 
 ## Receipt photos
 
