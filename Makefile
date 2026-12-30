@@ -7,8 +7,13 @@ NODE_RUN := $(COMPOSE) run --rm --no-deps deps
 help: ## Show commands
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
 
-env: ## Create .env from .env.example if missing
+env: ## Create .env from .env.example if missing, and give it its own receipt key
 	@test -f .env || (cp .env.example .env && echo "Created .env")
+	@if grep -q '^RECEIPT_ENCRYPTION_KEY=$$' .env; then \
+	  key=$$(openssl rand -base64 32) && \
+	  sed -i.bak "s|^RECEIPT_ENCRYPTION_KEY=.*|RECEIPT_ENCRYPTION_KEY=$$key|" .env && rm -f .env.bak && \
+	  echo "Made a receipt key in .env"; \
+	fi
 
 up: env ## Start everything (installs deps on first run)
 	$(COMPOSE) up -d --build
