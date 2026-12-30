@@ -15,7 +15,7 @@ Share money life with family, only with consent.
 
 **Live:** [spendid.stream](https://spendid.stream) (works best on a phone; add it to your home screen)
 
-<img src="docs/screenshots/home-desktop.png" alt="Spendid home on a laptop: safe to spend today with the last 7 days, and colour tiles for today, the month and bills" width="760">
+<img src="docs/screenshots/home-desktop.png" alt="Spendid home on a laptop: safe to spend today, the month day by day, and tiles for today, the month and bills" width="760">
 
 </div>
 
@@ -49,18 +49,18 @@ currency, with automatic exchange rates.
 | | |
 |---|---|
 | <img src="docs/screenshots/home-phone.png" alt="Home on a phone" width="300"> | <img src="docs/screenshots/capture.png" alt="Add spending: say it, scan a receipt or type it" width="300"> |
-| **Home.** Today's safe amount with your last 7 days, what's left this month, bills still due and where the month is heading. | **Capture.** Say it, scan a receipt (or share a PDF), or type it ("grab 9 3 days ago" works too). Everything stays editable before it's saved. |
-| <img src="docs/screenshots/ask-phone.png" alt="Ask Spendid on a phone: questions previewing this month's real numbers" width="300"> | <img src="docs/screenshots/plan.png" alt="Plan: monthly income split into needs, wants and savings, and goals" width="300"> |
-| **Ask Spendid.** Questions that preview your real numbers, a live demo of logging by message, and Roast or Hype for your month. | **Plan.** Your income as one bar split by your budget style, goals with a date, challenges checked from your spending. |
-| <img src="docs/screenshots/subscriptions.png" alt="Subscriptions and bills" width="300"> | <img src="docs/screenshots/family.png" alt="Family circle: who sees what, shared jars and the family pulse" width="300"> |
+| **Home.** Today's safe amount with your month day by day, what's left this month, bills still due and where the month is heading. | **Capture.** Say it, scan a receipt (or share a PDF), or type it ("grab 9 3 days ago" works too). Everything stays editable before it's saved. |
+| <img src="docs/screenshots/ask-phone.png" alt="Ask Spendid on a phone: questions about your own month" width="300"> | <img src="docs/screenshots/plan.png" alt="Plan: monthly income split into needs, wants and savings, and goals" width="300"> |
+| **Ask Spendid.** Questions that preview your real numbers, a live demo of logging by message, and Roast or Hype for your month. | **Plan.** Your income split by your budget style, goals with a date, challenges checked from your spending. |
+| <img src="docs/screenshots/subscriptions.png" alt="Subscriptions and bills" width="300"> | <img src="docs/screenshots/family.png" alt="Family circle: who sees what, and a savings jar two people share" width="300"> |
 | **Subscriptions.** Netflix, Unifi, the gym: kept aside each month, a reminder before each is due, one tap to mark paid. | **Family.** A map of who sees what (two-way consent), shared jars, bill splits and a live pulse. |
 
-<img src="docs/screenshots/ask.png" alt="Ask Spendid answering from real numbers" width="760">
+<img src="docs/screenshots/ask.png" alt="Ask Spendid on a laptop: questions about your month, and spending logged by typing it like a text" width="760">
 
 **Ask Spendid** answers in English or Malay from your own spending ("how am I doing this month?",
 "can I afford headphones for 899?") and can roast or hype your month.
 
-<img src="docs/screenshots/insights.png" alt="Insights: where the money flowed, heatmap and recurring charges" width="760">
+<img src="docs/screenshots/insights.png" alt="Insights: what you spent this month and where the money flowed" width="760">
 
 **Insights**: where your money flowed (one bar of what came in, then every category ranked; tap one
 for its expenses), a month calendar (tap a day to see its expenses), subscriptions found from your
@@ -68,7 +68,7 @@ spending (with price rises), and a Money Wrapped story you can download as a PDF
 
 <p align="center">
   <img src="docs/screenshots/home-dark.png" alt="Home in dark mode" width="260">
-  <img src="docs/screenshots/wrapped.png" alt="Money Wrapped" width="260">
+  <img src="docs/screenshots/wrapped.png" alt="The month's story: where most of the money went" width="260">
 </p>
 
 ## Under the hood
