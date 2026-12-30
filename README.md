@@ -260,6 +260,11 @@ docs/           Feature docs
 - **Docs**: privacy and data, languages, installing as an app, deploying, testing:
   [docs/](docs/README.md). Product spec: [SPEC.md](SPEC.md). Build plan: [PLAN.md](PLAN.md).
 
+## Contributing
+
+New here? [CONTRIBUTING.md](CONTRIBUTING.md) takes you from a fresh clone to a pull request. Issues marked
+[good first issue](https://github.com/khaled-saiful-islam/spendid/labels/good%20first%20issue) are a good place to start.
+
 ## License
 
 [MIT](LICENSE) © 2026 Khaled Saiful Islam
